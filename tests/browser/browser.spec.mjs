@@ -1128,6 +1128,35 @@ test('chat menu archive Undo restores the original chat without replacing a newe
   await expect(editor(page)).toHaveText('Keep this newer draft')
 })
 
+test('archive explains when the standalone Hermes listener cannot reach the owner', async ({ page }) => {
+  const writes = []
+  await page.route(/\/api\/sessions\/preview-(idea|week)(?:\?.*)?$/, route => {
+    if (route.request().method() !== 'PATCH') return route.fallback()
+    writes.push(route.request().postDataJSON())
+    return route.fulfill({ status: 503, json: {
+      detail: 'owner_unavailable: unsafe_control_path: Exclusive maintenance refused: Gateway runtime already owns profile /synthetic/hermes/profiles/research. Drain and stop the gateway, then retry.'
+    } })
+  })
+  await open(page)
+  const draft = 'Keep this draft when the gateway refuses an archive'
+  await editor(page).fill(draft)
+  const row = page.locator('[data-web-session-id="preview-idea"]').first()
+  const explanation = 'Hermes could not reach the gateway that owns this chat. Check the control socket or use the gateway’s Webapp listener. (unsafe_control_path)'
+  await row.hover()
+  await row.getByRole('button', { name: 'Archive', exact: true }).click()
+  await expect(page.getByText(explanation, { exact: true })).toBeVisible()
+  await expect(row).toBeVisible()
+  await page.getByRole('button', { name: 'Dismiss notification', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Chat actions', exact: true }).click()
+  await page.getByRole('menuitem', { name: /^Archive/ }).click()
+  await expect(page.getByRole('alert').filter({ hasText: explanation })).toBeVisible()
+  await expect(page.locator('.browser-archive-toast')).toHaveCount(0)
+  await expect(page).toHaveURL(/#\/preview-week$/)
+  await expect(editor(page)).toHaveText(draft)
+  expect(writes).toEqual([expect.objectContaining({ archived: true }), expect.objectContaining({ archived: true })])
+})
+
 test('archiving the open chat on mobile shows the chat list and leaves Undo explicit', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   try {
