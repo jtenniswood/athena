@@ -27,14 +27,14 @@ test('update preparation drains existing fetches and holds new requests until re
   assert.equal(calls.length, 1)
   finish(response)
   assert.equal(await running, response)
-  assert.equal(await prepared, true)
+  await prepared
   assert.equal(calls.length, 1)
   barrier.resume()
   assert.equal(await queued, response)
   assert.deepEqual(calls[1], ['/queued', options])
 })
 
-test('aborting preparation releases queued requests and invalidates its pending readiness', async () => {
+test('aborting preparation releases queued requests', async () => {
   let calls = 0, finish
   const { window, barrier } = network(() => ++calls === 1 ? new Promise(resolve => { finish = resolve }) : Promise.resolve('queued response'))
   const running = window.fetch('/running')
@@ -44,34 +44,28 @@ test('aborting preparation releases queued requests and invalidates its pending 
   assert.equal(await queued, 'queued response')
   finish('original response')
   assert.equal(await running, 'original response')
-  assert.equal(await prepared, false)
+  await prepared
 })
 
-test('a request that remains pending refuses preparation without cancelling that request', async () => {
-  let finish
-  const { window, barrier } = network(() => new Promise(resolve => { finish = resolve }))
+test('the grace period ends with an in-flight request still pending and new requests still held', async () => {
+  let finish, calls = 0
+  const { window, barrier } = network(() => ++calls === 1 ? new Promise(resolve => { finish = resolve }) : Promise.resolve('queued response'))
   const running = window.fetch('/running')
-  assert.equal(await barrier.pause(), false)
+  const settling = barrier.pause()
+  const queued = window.fetch('/queued')
+  await settling
+  assert.equal(calls, 1)
   barrier.resume()
+  assert.equal(await queued, 'queued response')
   finish('completed normally')
   assert.equal(await running, 'completed normally')
-})
-
-test('a completed preparation cannot be reused after abort and a new preparation', async () => {
-  const { barrier } = network(async () => 'response')
-  const old = barrier.pause()
-  barrier.resume()
-  const current = barrier.pause()
-  assert.equal(await old, false)
-  assert.equal(await current, true)
-  barrier.resume()
 })
 
 test('aborting a queued request rejects immediately without sending it after resume', async () => {
   for (const requestObject of [false, true]) {
     let calls = 0
     const { window, barrier } = network(async () => { calls++; return 'response' })
-    assert.equal(await barrier.pause(), true)
+    await barrier.pause()
     const controller = new AbortController()
     const request = requestObject ? new Request('https://example.test/queued', { signal: controller.signal }) : '/queued'
     const queued = window.fetch(request, requestObject ? undefined : { signal: controller.signal })
@@ -84,10 +78,10 @@ test('aborting a queued request rejects immediately without sending it after res
   }
 })
 
-test('failed fetches drain normally and an explicit null signal overrides a Request signal', async () => {
+test('failed fetches settle normally and an explicit null signal overrides a Request signal', async () => {
   const { window, barrier } = network(async () => { throw new Error('network failed') })
   await assert.rejects(window.fetch('/failed'), /network failed/)
-  assert.equal(await barrier.pause(), true)
+  await barrier.pause()
   const controller = new AbortController()
   controller.abort(new Error('overridden signal'))
   const queued = window.fetch(new Request('https://example.test/queued', { signal: controller.signal }), { signal: null })
