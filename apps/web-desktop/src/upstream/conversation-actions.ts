@@ -11,6 +11,7 @@ import type { SessionOwnerRoute } from '@/store/session-request-router'
 import { deleteSession, renameSession, setSessionArchived } from '@/api/sessions'
 import { $unreadWriteGuard, markSessionUnread, pendingUnreadValue } from './browser-unread'
 import { reportActionFailure } from '../experience/action-errors'
+import { ArchiveOwnerUnavailableError } from '../platform/archive-errors'
 import { notifyConversationArchived } from '../experience/conversation-navigation'
 import { prepareBrowserArchiveUndo } from './archive-undo'
 import { confirmAndStopBrowserArchive } from './archive-running'
@@ -65,8 +66,8 @@ export function useBrowserSessionActions(conversation: BrowserConversationModel)
         navigate('/')
         if (action === 'archive') notifyConversationArchived()
       }
-    } catch {
-      reportActionFailure(`Could not ${action} conversation.`)
+    } catch (error) {
+      reportActionFailure(error instanceof ArchiveOwnerUnavailableError ? error.message : `Could not ${action} conversation.`)
     }
   }
 
