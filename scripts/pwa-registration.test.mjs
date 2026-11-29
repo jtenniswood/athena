@@ -4,7 +4,7 @@ import vm from 'node:vm'
 import { test } from 'node:test'
 import ts from 'typescript'
 
-function registration(network = { pause: async () => true, resume() {} }) {
+function registration(network = { pause: async () => {}, resume() {} }) {
   const listeners = new Map()
   const windowListeners = new Map(), documentListeners = new Map()
   let poll, pollInterval, updates = 0, update = async () => {}
@@ -246,17 +246,6 @@ test('update notices keep progress during a retry and show the final cross-tab b
   assert.equal(app.notice().message, 'Update postponed. Another Hermes tab needs attention. Finish recording or transcribing first.')
 })
 
-test('a tab reports the pending-network blocker and preserves it with an older coordinator', async () => {
-  const app = registration({ pause: async () => false, resume() {} })
-  app.worker.waiting = { postMessage() {} }
-  await waitFor(() => !!app.notice())
-  const reply = await app.ask('HERMES_FLUSH_UPDATE')
-  assert.equal(reply.ready, false)
-  assert.match(reply.reason, /pending browser requests/)
-  await app.ask('HERMES_ABORT_UPDATE')
-  assert.equal(app.notice().message, reply.reason)
-})
-
 test('an update with no worker response times out and can be retried', async () => {
   const app = registration()
   let requests = 0
@@ -359,14 +348,28 @@ test('an abort during the final persistence check prevents controller-change rel
   assert.equal(app.root.inert, false)
 })
 
-test('pending network activity refuses update and resumes requests without reloading', async () => {
+test('after the network grace period expires, the update verifies drafts and reloads', async () => {
+  let finish
   let resumed = 0
-  const app = registration({ pause: async () => false, resume: () => { resumed++ } })
-  assert.equal((await app.ask('HERMES_FLUSH_UPDATE')).ready, false)
-  assert.equal(app.root.inert, false)
-  assert.equal(resumed, 1)
+  const app = registration({ pause: () => new Promise(resolve => { finish = resolve }), resume: () => { resumed++ } })
+  await discoverUpdate(app)
+  await app.notice().update()
+  const preparing = app.ask('HERMES_FLUSH_UPDATE')
+  await waitFor(() => typeof finish === 'function')
+  finish()
+  assert.equal((await preparing).ready, true)
+  assert.equal((await app.ask('HERMES_VERIFY_UPDATE')).ready, true)
   await app.controllerChange()
-  assert.equal(app.reloads(), 0)
+  assert.equal(app.reloads(), 1)
+  assert.equal(resumed, 0)
+})
+
+test('draft safety is rechecked after the network grace period', async () => {
+  const app = registration({ pause: async () => { app.losePersistedDraft() }, resume() {} })
+  const reply = await app.ask('HERMES_FLUSH_UPDATE')
+  assert.equal(reply.ready, false)
+  assert.match(reply.reason, /draft could not be saved/)
+  assert.equal(app.root.inert, false)
 })
 
 test('an abort while requests drain prevents a late readiness reply from freezing the page', async () => {
@@ -375,7 +378,7 @@ test('an abort while requests drain prevents a late readiness reply from freezin
   const flushing = app.ask('HERMES_FLUSH_UPDATE')
   await waitFor(() => typeof finish === 'function')
   await app.ask('HERMES_ABORT_UPDATE')
-  finish(true)
+  finish()
   assert.equal((await flushing).ready, false)
   assert.equal(app.root.inert, false)
   assert.equal(resumed, 1)
@@ -399,7 +402,7 @@ test('notification routing uses this document and refuses cross-profile or froze
 
 test('a competing page transition keeps its interaction lock through update refusal and cleanup', async () => {
   let paused = 0
-  const app = registration({ pause: async () => { paused++; return true }, resume() {} })
+  const app = registration({ pause: async () => { paused++ }, resume() {} })
   const release = app.transitions.beginBrowserTransition()
   assert.equal(typeof release, 'function')
   assert.equal((await app.ask('HERMES_FLUSH_UPDATE')).ready, false)

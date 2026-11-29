@@ -25,21 +25,22 @@ export function installUpdateNetworkBarrier() {
   }
 
   return {
-    async pause(): Promise<boolean> {
+    async pause(): Promise<void> {
       if (!release) {
         generation++
         resumed = new Promise<void>(resolve => { release = resolve })
       }
       const lease = generation, started = Date.now()
       let quietSince: number | undefined
+      // Give the outgoing worker a chance to settle. A slow request can
+      // outlive this grace period without holding up activation.
       while (release && generation === lease && Date.now() - started < 2000) {
         if (active === 0) quietSince ??= Date.now()
         else quietSince = undefined
         // Allow completed responses to drain from the browser's worker queue.
-        if (quietSince !== undefined && Date.now() - quietSince >= 100) return true
+        if (quietSince !== undefined && Date.now() - quietSince >= 100) return
         await new Promise(resolve => setTimeout(resolve, 25))
       }
-      return false
     },
     resume(): void {
       const resolve = release

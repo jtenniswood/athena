@@ -111,15 +111,15 @@ export function registerPwa(): void {
       if (transaction !== message.transaction) { event.ports[0]?.postMessage({ ready: false }); return }
       // Settings owners may need to finish an ordinary gateway save. Keep the
       // network open until those owners and composer drafts have been flushed.
-      const drained = state.ready && await network.pause()
+      if (state.ready) await network.pause()
       if (transaction !== message.transaction) { event.ports[0]?.postMessage({ ready: false }); return }
-      const verified = drained ? reloadReadiness(true, 'ui-update') : state
-      if (verified.ready && drained) {
+      const verified = state.ready ? reloadReadiness(true, 'ui-update') : state
+      if (verified.ready) {
         snapshot = verified.drafts
         event.ports[0]?.postMessage({ ready: true, texts: snapshot?.texts })
       } else {
         unlock()
-        const reason = verified.reason || 'Wait for pending browser requests to finish, then try again.'
+        const reason = verified.reason
         setStatus(reason)
         event.ports[0]?.postMessage({ ready: false, reason })
       }
