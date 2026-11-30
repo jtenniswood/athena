@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { groupSelectionElsewhere, seatableGroupBots, useGroupCapability, useBrowserBotVisibility } from '../upstream/bots'
 import { cn, Codicon, GatewayKindGlyph, rosterGatewayOptions, SearchField, type RosterActivityFilter, type RosterKindFilter, type RosterRow, type useBots } from '../upstream/browser-api'
+import { BrowserSidebarSectionLabel } from './sidebar-section'
 import { BrowserActionSurface, type BrowserActionGroup, type BrowserActionAnchor } from './ui/action-surface'
 import { BrowserToolbarButton } from './ui/toolbar-button'
 import { useMobileBrowser } from './ui/use-compact-browser'
@@ -75,7 +76,7 @@ function BrowserBotsToolbar({ b, roster, setCreateOpen, setGroupCreateOpen, setS
   ] }]
   return <>
     <div className="browser-bots-heading">
-      <span>Bots</span>
+      <BrowserSidebarSectionLabel label="Bots" />
       <div className="browser-bots-actions">
         <BotsFilterMenu b={b} {...filters} />
         <BotsActionControl title={b.roster.newBotOrGroup} icon="add" groups={create} />

@@ -306,6 +306,15 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
   const profilesOwner = JSON.stringify(path.join(root, 'src/experience/profile-list-visibility'))
   output = replaceBrowserContract(output, [
     ["  const grouping = useStore($sidebarGrouping)", "  const grouping = useStore($sidebarGrouping)\n  const combinedProfiles = useBrowserProfileGrouping()"],
+    ['      <DropdownMenuContent align="start" className="min-w-52">', `      <DropdownMenuContent align="start" className="min-w-52">
+        <DropdownMenuRadioGroup aria-label="Profile layout"
+          value={combinedProfiles ? 'combined' : 'separate'}
+          onValueChange={value => setBrowserProfilesCombined(value === 'combined')}>
+          <DropdownMenuLabel>Profile layout</DropdownMenuLabel>
+          <DropdownMenuRadioItem value="combined" onSelect={keepOpen}>Combined</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="separate" onSelect={keepOpen}>Separate</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />`],
     ["? projects.map(project => project.id)", "? combinedProfiles ? listGroupIds : projects.map(project => project.id)"],
     [sidebarSourceBlock(output, "  const GROUPING_OPTIONS", "  const ROW_META"), ""],
     [sidebarSourceBlock(output, "  const groupings =", "  const rowMetaOptions"), ""],
@@ -319,11 +328,11 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
 }
 
 `, ""],
-    [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger hideChevron>", "          {showsAdvancedChrome"), `          <OptionCheckbox
+    [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger hideChevron>", "          {showsAdvancedChrome"), `          {!combinedProfiles && <OptionCheckbox
             checked={grouping === 'project'}
             onCheck={() => setSidebarGrouping(grouping === 'project' ? 'none' : 'project')}
             option={{ icon: 'root-folder', id: 'show-projects', label: 'Show projects' }}
-          />
+          />}
           <OptionCheckbox
             checked={showArchived}
             onCheck={() => setSidebarShowArchived(!showArchived)}
@@ -334,9 +343,6 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
     [sidebarSourceBlock(output, "\n        <DropdownMenuSeparator />\n\n        <DropdownMenuGroup>\n          <DropdownMenuLabel>{f.filters}</DropdownMenuLabel>", "\n        <DropdownMenuSeparator />\n\n        <BrowserRestoreProfilesItem />"), ""],
     [sidebarSourceBlock(output, "  const PR_FILTERS:", "  const grouping"), ""],
     ["import { sessionDotClassName } from '@/app/chat/session-status-dot'\n", ""],
-    ["  DropdownMenuLabel,\n", ""],
-    ["  DropdownMenuRadioGroup,\n", ""],
-    ["  DropdownMenuRadioItem,\n", ""],
     ["  $sidebarProjectFilter,\n", ""],
     ["  toggleSidebarProjectFilter,\n", ""],
     ["  const projectFilter = useStore($sidebarProjectFilter)\n", ""],
@@ -374,7 +380,7 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
     ['  const showAllSessions = useStore($sidebarShowAllSessions)\n', '']
   ])
   const sectionOwner = JSON.stringify(path.join(root, 'src/upstream/profile-section'))
-  return `import { useBrowserProfileGrouping } from ${sectionOwner}\n` +
+  return `import { useBrowserProfileGrouping, setBrowserProfilesCombined } from ${sectionOwner}\n` +
     `import { BrowserRestoreProfilesItem } from ${profilesOwner}\nimport { browserSidebarActionLabel, useBrowserSidebarShortcuts } from ${owner}\n` + output.replace(target, target + hideDesktopOnlyRows)
 }
 
@@ -419,8 +425,9 @@ export function useBrowserSessionReordering(source: string, surface: 'section' |
   return output
 }
 
-export function enableBrowserUngroupedSessions(source: string): string {
-  return replaceBrowserContract(source, [
+export function enableBrowserUngroupedSessions(source: string, root: string): string {
+  const owner = JSON.stringify(path.join(root, 'src/upstream/profile-project-visibility'))
+  const output = replaceBrowserContract(source, [
     ["const SIDEBAR_SHOW_ALL_SESSIONS_STORAGE_KEY = 'hermes.desktop.sidebarShowAllSessions'\n", ""],
     ["    $sidebarShowAllSessions,\n", ""],
     ["(grouping, ordering, rowMeta, cardRows, showAllSessions, filtersActive)", "(grouping, ordering, rowMeta, cardRows, filtersActive)"],
@@ -434,7 +441,23 @@ export const $sidebarShowAllSessions = atom(true)`],
     ["const SIDEBAR_SORT_KEY_STORAGE_KEY = 'hermes.desktop.sidebarSortKey'\n", ""],
     ["const SIDEBAR_STATUS_FILTER_STORAGE_KEY = 'hermes.desktop.sidebarStatusFilter'\n", ""],
     ["const STATUS_FILTERS: readonly SessionStatusBucket[] = ['needs-input', 'working', 'unread', 'draft', 'idle']\n", ""],
-    ["import { $showAllProfiles, setShowAllProfiles } from './profile'\n", "import { $showAllProfiles } from './profile'\n"],
+    ["import { $showAllProfiles, setShowAllProfiles } from './profile'\n", "import { $activeGatewayProfile, $profileScope, $profiles, ALL_PROFILES, normalizeProfileKey } from './profile'\n"],
+    [sidebarSourceBlock(source, '// The Project-grouping flag, per scope', '/** How the recents list is divided.'), `// Keep the previous scope values as defaults for existing installations.
+const $sidebarFlatAgentsGrouped = persistentAtom(SIDEBAR_AGENTS_GROUPED_STORAGE_KEY, false, Codecs.bool)
+export const $sidebarAllProfilesAgentsGrouped = persistentAtom(SIDEBAR_ALL_PROFILES_AGENTS_GROUPED_STORAGE_KEY, false, Codecs.bool)
+
+export const $sidebarAgentsGrouped: ReadableAtom<boolean> = computed(
+  [$profileScope, $activeGatewayProfile, $profiles, $browserCombinedProfiles, $browserProfileProjectVisibility,
+    $sidebarFlatAgentsGrouped, $sidebarAllProfilesAgentsGrouped],
+  (scope, activeProfile, profiles, combined, visibility, flat, allProfiles) => {
+    if (scope !== ALL_PROFILES) return browserProfileShowsProjects(visibility, scope, flat)
+    if (!combined) return browserProfileShowsProjects(visibility, ALL_PROFILES, allProfiles)
+    return browserProfileShowsProjects(visibility, normalizeProfileKey(activeProfile), allProfiles)
+      || profiles.some(profile => browserProfileShowsProjects(visibility, normalizeProfileKey(profile.name), allProfiles))
+  }
+)
+
+`],
     [sidebarSourceBlock(source, "/** How the recents list is divided.", "/** What ranks rows"), `export const SIDEBAR_GROUPING_ORDER = ['none', 'project'] as const
 export type SidebarGrouping = (typeof SIDEBAR_GROUPING_ORDER)[number] | 'date' | 'status' | 'profile'
 `],
@@ -464,14 +487,27 @@ export const $sidebarOrdering: ReadableAtom<SidebarOrdering> = atom('manual')
 
 `],
     ["    $sidebarOrdering,\n", ""],
-    ["(grouping, ordering, rowMeta, cardRows, filtersActive)", "(grouping, rowMeta, cardRows, filtersActive)"],
+    ["    $sidebarCardRows,\n", "    $sidebarCardRows,\n    $browserProfileProjectVisibility,\n"],
+    ["(grouping, ordering, rowMeta, cardRows, filtersActive)", "(grouping, rowMeta, cardRows, visibility, filtersActive)"],
+    ["    grouping !== SIDEBAR_DEFAULT_GROUPING ||", "    grouping !== SIDEBAR_DEFAULT_GROUPING ||\n    Object.keys(visibility).length > 0 ||"],
     ["    ordering !== SIDEBAR_DEFAULT_ORDERING ||\n", ""],
-    [sidebarSourceBlock(source, "export function setSidebarGrouping", "export function setSidebarShowArchived"), `export function setSidebarGrouping(grouping: SidebarGrouping) {
+    [sidebarSourceBlock(source, "export function setSidebarAgentsGrouped", "export function setSidebarShowArchived"), `function sidebarProjectVisibilityTarget(): string {
+  const scope = $profileScope.get()
+  return scope === ALL_PROFILES && $browserCombinedProfiles.get() ? normalizeProfileKey($activeGatewayProfile.get()) : scope
+}
+
+export function setSidebarAgentsGrouped(grouped: boolean) {
+  setBrowserProfileProjectsVisible(sidebarProjectVisibilityTarget(), grouped)
+}
+
+export function setSidebarGrouping(grouping: SidebarGrouping) {
   setSidebarAgentsGrouped(grouping === 'project')
 }
 
 export function cycleSidebarGrouping() {
-  setSidebarGrouping($sidebarAgentsGrouped.get() ? 'none' : 'project')
+  const fallback = $profileScope.get() === ALL_PROFILES ? $sidebarAllProfilesAgentsGrouped.get() : $sidebarFlatAgentsGrouped.get()
+  const visible = browserProfileShowsProjects($browserProfileProjectVisibility.get(), sidebarProjectVisibilityTarget(), fallback)
+  setSidebarAgentsGrouped(!visible)
 }
 
 `],
@@ -479,8 +515,10 @@ export function cycleSidebarGrouping() {
     [sidebarSourceBlock(source, "/** Every knob the filter menu owns", "  $sidebarRowMeta.set(SIDEBAR_DEFAULT_ROW_META)"), `export function resetSidebarView() {
   $sidebarFlatAgentsGrouped.set(false)
   $sidebarAllProfilesAgentsGrouped.set(false)
+  resetBrowserProfileProjects()
 `],
   ])
+  return `import { $browserCombinedProfiles, $browserProfileProjectVisibility, browserProfileShowsProjects, resetBrowserProfileProjects, setBrowserProfileProjectsVisible } from ${owner}\n` + output
 }
 
 export function disableBrowserSessionTabs(source: string): string {

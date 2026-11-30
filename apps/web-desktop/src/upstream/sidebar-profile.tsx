@@ -9,19 +9,21 @@ import type { SidebarSessionGroup } from '@/app/chat/sidebar/projects/workspace-
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
 import { ProfileGlyph } from '@/components/ui/profile-glyph'
 import type { SessionInfo } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { useBots } from '@/plugins/hermes-bots/i18n'
-import { $sidebarGrouping, $sidebarRowMeta } from '@/store/layout'
+import { $sidebarRowMeta } from '@/store/layout'
 import { $newProjectDropPlacement } from '@/store/projects'
 import { BrowserProfileGroup, BrowserProfileNesting } from '../experience/sidebar-profile'
 import { BrowserHideProfileItem, useHiddenProfileGroups } from '../experience/profile-list-visibility'
 import { useBrowserProfileGrouping, useBrowserProfileSection } from './profile-section'
 import { BrowserProfileEditor } from './profile-editor'
 import { openBrowserProfileProjectCreate } from './project-create'
+import { useBrowserProfileProjectsVisible } from './profile-projects'
+import { setBrowserProfileProjectsVisible } from './profile-project-visibility'
 
 export function useBrowserSidebarFigures(totals?: { tokens: number; costUsd: number }) {
   const meta = useStore($sidebarRowMeta)
@@ -77,19 +79,21 @@ export function BrowserProfileGroupControllerSurface({ model }: { model: Profile
   const { t } = useI18n(), s = t.sidebar, copy = s.gatewayGroups
   const editProfileLabel = useBots().bot.editTitle
   const { group, sessions, sortable } = model
-  const grouping = useStore($sidebarGrouping)
+  const projectsVisible = useBrowserProfileProjectsVisible()
   const canRenameGroup = !group.profile
   const browserProfile = useBrowserProfileSection(group.profile)
   const [editingProfile, setEditingProfile] = useState(false)
   const label = browserProfile?.label || model.label
   const figures = useBrowserSidebarFigures(model.usage ? { tokens: model.usage.tokens, costUsd: model.usage.cost_usd } : undefined)
   const toggle = () => toggleGatewayGroup(group.id)
+  const showProjects = Boolean(browserProfile && group.profile && !model.embedded && projectsVisible(group.profile))
   const actions = <div className="flex items-center gap-1">
     <DropdownMenu>
       <DropdownMenuTrigger asChild><Button aria-label={`${copy.actions}: ${label}`} data-browser-profile-menu={browserProfile && !model.embedded ? '' : undefined} size="icon-xs" variant="ghost"><Codicon name="ellipsis" /></Button></DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         {browserProfile && group.profile && !model.embedded && <>
           <DropdownMenuItem onSelect={() => setEditingProfile(true)}>{editProfileLabel}</DropdownMenuItem>
+          <DropdownMenuCheckboxItem checked={showProjects} onSelect={() => setBrowserProfileProjectsVisible(group.profile!, !showProjects)}>Show projects</DropdownMenuCheckboxItem>
           <BrowserHideProfileItem profile={group.profile} />
         </>}
         {canRenameGroup && <DropdownMenuItem onSelect={() => { model.setDraft(model.alias || ''); model.setRenaming(true) }}>{copy.rename}</DropdownMenuItem>}
@@ -97,14 +101,14 @@ export function BrowserProfileGroupControllerSurface({ model }: { model: Profile
         <DropdownMenuItem disabled={model.last} onSelect={() => model.onMove(1)}>{copy.moveDown}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
-    {browserProfile && group.profile && !model.embedded && grouping === 'project' && <Button
+    {group.profile && showProjects && <Button
       data-browser-profile-create="" aria-label={`${s.projects.newButton} in ${label}`} title={`${s.projects.newButton} in ${label}`} size="icon-xs" variant="ghost"
       onClick={() => void openBrowserProfileProjectCreate(group.profile!, model.route)}
       onPointerDown={event => startNewProjectDrag(placement => $newProjectDropPlacement.set(placement), event,
         { onTap: () => void openBrowserProfileProjectCreate(group.profile!, model.route) })}>
       <Codicon name="new-folder" size="0.75rem" />
     </Button>}
-    {group.profile && !model.embedded && grouping !== 'project' && <Button data-browser-profile-create="" aria-label={s.newSessionIn(label)} title={s.newSessionIn(label)} size="icon-xs" variant="ghost"
+    {group.profile && !model.embedded && !showProjects && <Button data-browser-profile-create="" aria-label={s.newSessionIn(label)} title={s.newSessionIn(label)} size="icon-xs" variant="ghost"
       onClick={model.startSession} onPointerDown={model.onNewSessionSplit ? event => startNewSessionDrag(placement => {
         if (!model.open) toggle()
         model.onNewSessionSplit?.(placement.dir, { anchor: placement.anchor, before: placement.before, profile: group.profile, route: model.route })

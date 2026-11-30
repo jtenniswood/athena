@@ -282,11 +282,12 @@
 /* Let metadata set the resting fade boundary, then reserve room for visible actions. */
 .browser-sessions-pane [data-row-actions]:has(> [data-browser-session-actions]) { min-height:var(--web-control-compact); }
 .browser-sessions-pane [data-browser-session-actions] { position:absolute; right:0; display:flex; align-items:center; gap:var(--web-space-1); opacity:0; pointer-events:none; }
+.browser-sessions-pane [data-browser-archived-actions] { position:relative; opacity:1; pointer-events:auto; }
 .browser-sessions-pane [data-browser-session-actions] > button { color:var(--web-text-subtle); }
 .browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-browser-session-actions] { opacity:1; pointer-events:auto; }
-.browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-row-actions]:has(> [data-browser-session-actions]) { min-width:calc(2 * var(--web-control-compact) + var(--web-space-1)); }
+.browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-row-actions]:has(> [data-browser-session-actions]:not([data-browser-archived-actions])) { min-width:calc(2 * var(--web-control-compact) + var(--web-space-1)); }
 @media (not (pointer: coarse)) or ((width >= 48rem) and (height > 27rem)) {
- .browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-row-actions]:has(> [data-browser-session-actions]) > span:not([data-browser-session-actions]) { visibility:hidden; }
+ .browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-row-actions]:has(> [data-browser-session-actions]:not([data-browser-archived-actions])) > span:not([data-browser-session-actions]) { visibility:hidden; }
 }
 /* Header actions share one square target. Let the filter's grid wrapper grow
    with its button instead of keeping the upstream desktop-only size. */
@@ -409,7 +410,7 @@ body[data-hide-auxiliary-transcript-content] .browser-shell [data-slot="aui_assi
  /* Match the composer's one-rem side gutters without adding a second prose indent. */
  .browser-shell [data-slot="aui_thread-content"]:not(:has([data-slot="aui_intro"])) { --message-text-indent:0px; padding-inline:1rem; }
  .browser-sessions-pane .browser-session-archive { display:none; }
- .browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-row-actions]:has(> [data-browser-session-actions]) { min-width:var(--web-control-compact); }
+ .browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-row-actions]:has(> [data-browser-session-actions]:not([data-browser-archived-actions])) { min-width:var(--web-control-compact); }
  .browser-chat-toolbar .browser-actions { min-width:0; gap:var(--web-space-1); }
  .browser-workspace { --browser-app-navigation-width:3.25rem; }
  .browser-navigation { box-sizing:border-box; position:absolute; inset:0; inset-inline-start:var(--browser-app-navigation-width); inset-inline-end:auto; z-index:61; width:min(var(--browser-navigation-width,19rem),calc(100% - var(--browser-app-navigation-width) - 3rem)); padding:calc(env(safe-area-inset-top,0px) / var(--web-ui-scale,1)) calc(env(safe-area-inset-right,0px) / var(--web-ui-scale,1)) calc(env(safe-area-inset-bottom,0px) / var(--web-ui-scale,1)) calc(env(safe-area-inset-left,0px) / var(--web-ui-scale,1)); transform:translateY(.5rem); opacity:0; visibility:hidden; transition:transform 160ms ease,opacity 160ms ease,visibility 160ms; box-shadow:var(--web-shadow-panel); }
@@ -448,7 +449,7 @@ body[data-hide-auxiliary-transcript-content] .browser-shell [data-slot="aui_assi
  /* Match the profile header inset instead of adding a second row gutter. */
  .browser-sessions-pane [data-gateway-group] [data-web-session-id] { --browser-session-row-padding-start:0px; }
  .browser-sessions-pane [data-browser-session-actions] { position:relative; opacity:1; pointer-events:auto; }
- .browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-row-actions]:has(> [data-browser-session-actions]) { min-width:0; }
+ .browser-sessions-pane [data-web-session-id]:is(:hover,:focus-within,:has([data-state="open"])) [data-row-actions]:has(> [data-browser-session-actions]:not([data-browser-archived-actions])) { min-width:0; }
  /* Keep the desktop status slot visible even when optional figures run out of room. */
  .browser-sessions-pane [data-web-session-id]:has(.browser-session-status-figures) { grid-template-columns:minmax(0,1fr) minmax(0,max-content); }
  .browser-sessions-pane [data-row-actions]:has(> .browser-session-status-figures) { min-width:0; flex-shrink:1; }
@@ -564,7 +565,6 @@ html[data-experience="browser"] span:has(> img[src*="nous-girl.jpg"]) { display:
 
 
 .browser-bots-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--web-space-2); padding:var(--web-space-2) var(--web-space-2) var(--web-space-1); }
-.browser-bots-heading > span { font-size:var(--web-text-label); font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--web-text-subtle); }
 .browser-bots-actions { display:flex; align-items:center; gap:var(--web-space-1); }
 .browser-bots-control[data-active] { color:var(--web-accent); }
 .browser-bots-search { display:flex; min-width:0; align-items:center; gap:var(--web-space-1); padding:0 var(--web-space-2) var(--web-space-1); }
@@ -597,6 +597,7 @@ html[data-experience="browser"] span:has(> img[src*="nous-girl.jpg"]) { display:
 
 .browser-roster-action-row { display: flex; align-items: center; min-width: 0; }
 .browser-roster-action-row > :first-child { flex: 1; min-width: 0; }
+.browser-roster-action-row > [data-roster-key] > div:first-child { overflow:hidden; border-radius:50%; }
 /* Bot rows keep one centered name line. The upstream content column contains
    the name/age row followed by optional handle/message details. */
 .browser-roster-action-row:has(> [data-roster-key]) { position:relative; }
