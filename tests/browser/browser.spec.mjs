@@ -882,17 +882,31 @@ touchTest('phone navigation and contextual sheets stay tappable at 320px and 200
   }).toEqual([0, 320, 700])
 })
 
-test('a touch context-menu gesture does not open sidebar sections', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+test('a tap opens the phone Filters sheet and changes session grouping', async ({ browser }) => {
+  const viewport = { width: 390, height: 844 }
+  const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true })
   try {
     const page = await context.newPage()
+    await page.route('**/api/athena/preferences', route => route.abort())
     await open(page)
     await page.getByRole('button', { name: /^(Open navigation|Back to home|Back to chat history)$/ }).tap()
     const filters = page.getByRole('button', { name: 'Filters', exact: true })
     await filters.dispatchEvent('contextmenu', { pointerType: 'touch' })
     await expect(page.getByRole('dialog', { name: 'Sidebar sections', exact: true })).toHaveCount(0)
     await filters.tap()
-    await expect(page.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })).toBeVisible()
+    const menu = page.getByRole('menu', { name: 'Filters', exact: true })
+    await expect.poll(async () => {
+      const bounds = await menu.boundingBox()
+      return bounds && [Math.round(bounds.x), Math.round(bounds.width), Math.round(bounds.y + bounds.height)]
+    }).toEqual([0, viewport.width, viewport.height])
+    const showProjects = menu.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })
+    await expect(showProjects).not.toBeChecked()
+    await showProjects.tap()
+    await expect(showProjects).toBeChecked()
+    await showProjects.tap()
+    await expect(showProjects).not.toBeChecked()
+    await page.keyboard.press('Escape')
+    await expect(filters).toBeFocused()
   } finally { await context.close() }
 })
 
