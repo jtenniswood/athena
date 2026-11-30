@@ -21,15 +21,27 @@ for (const width of [1440, 390]) {
     test.use({ viewport: { width, height: 960 }, hasTouch: width === 390 })
     test('combined profiles create projects in the chosen profile without losing the draft', async ({ page }) => {
       const writes = [], errors = []
+      let savedProject
       page.on('pageerror', error => errors.push(error.message))
       await useCombinedProfiles(page)
+      await page.route('**/api/profiles/projects/tree?**', route => {
+        const profile = new URL(route.request().url()).searchParams.get('profile')
+        const visible = savedProject && (!profile || profile === 'research')
+        return route.fulfill({ json: {
+          projects: visible ? [{ id: savedProject.id, label: savedProject.name, path: savedProject.primary_path,
+            repos: [], sessionCount: 0, sessionIds: [] }] : [],
+          active_id: null,
+          scoped_session_ids: []
+        } })
+      })
       await page.routeWebSocket(/\/api\/ws/, socket => {
         const server = socket.connectToServer()
         socket.onMessage(data => {
           const frame = JSON.parse(String(data))
           if (frame.method !== 'projects.create') return server.send(data)
           writes.push(frame.params)
-          socket.send(JSON.stringify({ jsonrpc: '2.0', id: frame.id, result: { project: null } }))
+          savedProject = { id: 'p_research', name: frame.params.name, primary_path: '/workspace/research', folders: [] }
+          socket.send(JSON.stringify({ jsonrpc: '2.0', id: frame.id, result: { project: savedProject } }))
         })
         server.onMessage(data => socket.send(data))
       })
@@ -94,6 +106,15 @@ for (const width of [1440, 390]) {
       await dialog.getByRole('button', { name: 'Create', exact: true }).click()
       await expect(dialog).toBeHidden()
       await expect(groups).toHaveCount(3)
+      const project = research.locator('[data-sessions-project="p_research"]')
+      await expect(project).toBeVisible()
+      await expect(project).toContainText('Research project')
+      await expect(project.locator('button[aria-label="New session in Research project"]')).toHaveCount(1)
+      await expect(section.locator('[data-sessions-project="p_research"]')).toHaveCount(1)
+      await expect(research.locator('[data-gateway-group-empty]')).toHaveCount(0)
+      await page.reload()
+      await expect(project).toBeVisible()
+      await expect(section.locator('[data-sessions-project="p_research"]')).toHaveCount(1)
       expect(new URL(page.url()).hash).toBe('#/preview-week')
       if (width === 390) await section.getByRole('button', { name: 'Plan a calmer working week', exact: true }).click()
       await expect(editor).toHaveText('Keep this draft while creating a project')

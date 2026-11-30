@@ -2077,7 +2077,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
     "inputHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
-    "outputHash": "18ea67aec16557604559d6591cbec0e42e370931d6d93c24dcfcd6ae476ee644"
+    "outputHash": "f87a4dc27bf228a9338d0675f7bb35695f05e9653155232453cf05b46e2bc502"
   },
   {
     "name": "browser-cron-jobs-section-styling",

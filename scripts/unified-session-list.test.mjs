@@ -143,15 +143,16 @@ test('combined profiles keep backend project membership and isolate disclosure i
 
 test('combined project rows retain saved menu identity, independent disclosure and captured creation routes', () => {
   const element = (type, props) => ({ type, props }), disclosure = [], creates = [], splits = []
-  const { BrowserProfileProjects, BrowserProfileProjectRow } = load('src/upstream/profile-projects.tsx', () => ({
+  const { renderBrowserProfileProjects, BrowserProfileProjectRow } = load('src/upstream/profile-projects.tsx', () => ({
     jsx: element, jsxs: element, WEB_CONNECTION_ID: 'web-single', useRef: () => ({ current: null }),
     useWorkspaceNodeOpen: id => { disclosure.push(id); return [true, () => {}] },
     BrowserProjectControllerSurface: 'project-surface'
   }))
   const ids = Array.from({ length: 6 }, (_, index) => `chat-${index}`)
   const saved = { id: 'p_saved', label: 'Repairs', path: null, icon: 'tools', color: 'blue', repos: [{ path: '/workspace/repairs', groups: [] }], sessionIds: ids, sessionCount: ids.length }
-  const render = profile => {
-    const [row] = BrowserProfileProjects({ sessions: ids.map(id => ({ id, profile })), projects: [saved], renderRows: rows => rows,
+  const render = (profile, sessions = ids.map(id => ({ id, profile }))) => {
+    const project = sessions.length ? saved : { ...saved, sessionIds: [], sessionCount: 0, savedProfiles: new Set(['research']) }
+    const [row] = renderBrowserProfileProjects({ sessions, projects: [project], profileGroup: { profile }, renderRows: rows => rows,
       onNewSession: (path, owner) => creates.push([path, owner.profile]),
       onNewSessionSplit: (dir, options) => splits.push([dir, options.route.profile]) })
     return BrowserProfileProjectRow(row.props).props.model
@@ -165,5 +166,10 @@ test('combined project rows retain saved menu identity, independent disclosure a
   writer.onNewSession(writer.newSessionPath)
   research.onNewSessionSplit('right', { cwd: research.newSessionPath })
   assert.deepEqual(creates, [['/workspace/repairs', 'research'], ['/workspace/repairs', 'writer']])
+  const empty = render('research', [])
+  assert.equal(empty.hasRows, false)
+  assert.equal(disclosure[2], disclosure[0])
+  empty.onNewSession(empty.newSessionPath)
+  assert.deepEqual(creates.at(-1), ['/workspace/repairs', 'research'])
   assert.deepEqual(splits, [['right', 'research']])
 })
