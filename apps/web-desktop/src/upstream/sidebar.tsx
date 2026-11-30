@@ -38,6 +38,7 @@ import { KANBAN_ROUTE } from '../experience/tool-routes'
 import { useBrowserSidebarChannels } from '../experience/sidebar-sections'
 import { useBrowserProfileGroupProjection } from './profile-groups'
 import { useBrowserProfileGrouping } from './profile-section'
+import { useBrowserProfileProjectOverview } from './profile-projects'
 
 interface MessagingSection { sourceId: string; label: string; sessions: SessionInfo[]; total: number; hasMore: boolean }
 interface SidebarController extends Pick<Parameters<typeof ChatSidebar>[0], 'onNavigate' | 'onResumeSession' | 'onDeleteSession' | 'onArchiveSession' | 'onBranchSession' | 'onNewSessionInWorkspace' | 'onNewSessionSplit' | 'onRetrySessions' | 'onManageCronJob' | 'onTriggerCronJob'> {
@@ -123,6 +124,7 @@ const headerButton = 'text-(--ui-text-tertiary) opacity-0 hover:bg-(--ui-control
 export function BrowserSidebarControllerSurface({ model: c }: { model: SidebarController }) {
   useBrowserSidebarChannels()
   const s = c.labels
+  const projectOverview = useBrowserProfileProjectOverview(c.projectOverview, c.combinedProfiles && c.showAllProfiles)
   const shared = {
     activeSessionId: c.activeSidebarSessionId, onArchiveSession: c.onArchiveSession, onBranchSession: c.onBranchSession,
     onDeleteSession: c.onDeleteSession, onResumeSession: c.onResumeSession, onToggleUnread: c.toggleUnread
@@ -191,7 +193,7 @@ export function BrowserSidebarControllerSurface({ model: c }: { model: SidebarCo
         onEnterProject={c.onEnterProject} onNewSessionInWorkspace={c.onNewSessionInWorkspace} onNewSessionSplit={c.onNewSessionSplit}
         onReorderProjects={c.showAllProfiles ? undefined : c.reorderProjects} onReorderSessions={c.reorderSessions}
         projectBackRow={c.inProject ? <ProjectBackRow label={s.projects.back} onClick={exitProjectScope} /> : undefined}
-        projectContent={c.inProject ? c.enteredProjectContent : undefined} projectOverview={c.projectOverview}
+        projectContent={c.inProject ? c.enteredProjectContent : undefined} projectOverview={projectOverview}
         projectOverviewHidden={c.overviewHidden} projectOverviewPreviews={c.overviewPreviews} projectRepoWorktrees={c.inProject ? c.scopedRepoWorktrees : undefined}
         projectsLoading={c.worktreeGroupingActive ? c.projectTreeLoading : false} removedSessionIds={c.inProject ? c.removedSessionIds : undefined}
         sessions={c.displayAgentSessions} sortable={c.agentSessions.length > 1} />
