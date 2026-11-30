@@ -1,7 +1,7 @@
 import { arrayMove } from '@dnd-kit/sortable'
 import { compactNumber } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
-import { useState, type ReactNode } from 'react'
+import { Children, useState, type ReactNode } from 'react'
 import { startNewProjectDrag, startNewSessionDrag, type NewSessionSplitHandler } from '@/app/chat/new-session-drag'
 import { renameGatewayGroup, reorderGatewayGroups, toggleGatewayGroup } from '@/app/chat/sidebar/gateway-group-preferences'
 import { ReorderableList, useSortableBindings } from '@/app/chat/sidebar/reorderable-list'
@@ -68,7 +68,7 @@ interface ProfileGroupController {
   onNewSessionSplit?: NewSessionSplitHandler
   route?: { connectionId: string; profile: string }
   sessions: SessionInfo[]
-  renderRows(sessions: SessionInfo[]): ReactNode
+  renderRows(sessions: SessionInfo[], group?: SidebarSessionGroup): ReactNode
   contribution: ReactNode
   children: ReactNode
 }
@@ -123,14 +123,15 @@ export function BrowserProfileGroupControllerSurface({ model }: { model: Profile
       </DialogFooter>
     </form>
   </DialogContent></Dialog>
+  const rows = model.open ? model.renderRows(sessions, group) : null
   return <BrowserProfileGroup ref={sortable.ref} style={sortable.style}
     data-gateway-group={group.profile ? group.id : undefined} data-gateway-section={!group.profile ? group.id : undefined}
-    empty={Boolean(group.profile) && sessions.length === 0} emptyLabel={s.noSessions}
+    empty={Boolean(group.profile) && sessions.length === 0 && Children.count(rows) === 0} emptyLabel={s.noSessions}
     dialog={<>{dialog}{editingProfile && <BrowserProfileEditor profile={group.profile ?? null} onClose={() => setEditingProfile(false)} />}</>}
     model={{ label, open: model.open, toggle, activate: toggle, toggleLabel: s.projects.toggle(label, !model.open), figures, actions,
       reorder: { label: `${copy.reorder}: ${label}`, dragging: sortable.dragging, bindings: sortable.dragHandleProps },
       icon: group.profile ? browserProfile?.picture ?? <ProfileGlyph className="size-full" color={group.color ?? null} isDefault={group.profile === 'default'} name={group.profile} /> : <Codicon name="remote" /> }}>
-    {model.children}{model.contribution}{model.open && model.renderRows(sessions)}
+    {model.children}{model.contribution}{rows}
   </BrowserProfileGroup>
 }
 
