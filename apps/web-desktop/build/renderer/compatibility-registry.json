@@ -365,7 +365,7 @@
     "kind": "browser-transform",
     "order": 20,
     "module": "store/layout.ts",
-    "reason": "Support the Show projects toggle, default to manual chat ordering, ignore retired status, project, and profile filters, and show every available session.",
+    "reason": "Persist project visibility per profile, default to manual chat ordering, ignore retired status, project, and profile filters, and show every available session.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
       {
@@ -392,14 +392,14 @@
     "sourceHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
     "sourceRoot": "renderer",
     "inputHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
-    "outputHash": "42189241a0367dd22fedd9b6848f21fb700abf1a457763e3bd83e20c3e269d9d"
+    "outputHash": "7bdc3aa97987674cfad08810ed9845dc061e60abb4849230f03fc753eea805aa"
   },
   {
     "name": "browser-session-filters",
     "kind": "browser-transform",
     "order": 20,
     "module": "app/chat/sidebar/filter-menu.tsx",
-    "reason": "Offer Combined and Separate profile layouts alongside project visibility in Filters. Retain sidebar shortcuts and the profile restoration action.",
+    "reason": "Offer profile layout, project visibility in Separate view, and archived conversation filters. Keep profile restoration in Profile actions.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
       {
@@ -424,7 +424,7 @@
       },
       {
         "file": "tests/browser/browser.spec.mjs",
-        "scenario": "profile menus hide groups and filters restore every profile without losing the draft"
+        "scenario": "profile actions restore hidden groups without losing the draft"
       },
       {
         "file": "tests/browser/browser.spec.mjs",
@@ -442,7 +442,7 @@
     "sourceHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
     "sourceRoot": "renderer",
     "inputHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
-    "outputHash": "6ecd35ad3b8a9554f46fcd0099224a78032957b101cd6e04afe02530492f4f09"
+    "outputHash": "0e4bbfb19f4fb82a40ed1de334aeddfe348d367cc2165965093698c329f51a98"
   },
   {
     "name": "hidden-bot-roster",
@@ -2089,7 +2089,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
     "inputHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
-    "outputHash": "f87a4dc27bf228a9338d0675f7bb35695f05e9653155232453cf05b46e2bc502"
+    "outputHash": "a62dbc3fee29fd1d89204018c3619f0d1753f032196fce7a7374332d7e62c84d"
   },
   {
     "name": "browser-cron-jobs-section-styling",
@@ -3197,7 +3197,7 @@
       },
       {
         "file": "tests/browser/browser.spec.mjs",
-        "scenario": "profile menus hide groups and filters restore every profile without losing the draft"
+        "scenario": "profile actions restore hidden groups without losing the draft"
       },
       {
         "file": "tests/browser/browser.spec.mjs",

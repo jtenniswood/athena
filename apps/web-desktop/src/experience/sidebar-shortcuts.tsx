@@ -9,7 +9,7 @@ export function browserSidebarActionLabel(action: SidebarAction, label: string) 
   return <><span>{label}</span><span className="browser-session-shortcut" aria-hidden="true">{formatCombo(shortcuts[action])}</span></>
 }
 
-/** Reuse the filter menu's actions and disabled state without changing chat selection. */
+/** Run sidebar actions without changing chat selection. */
 export function useBrowserSidebarShortcuts(actions: SidebarActions) {
   const latest = useRef(actions)
   latest.current = actions

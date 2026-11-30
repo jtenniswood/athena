@@ -8,6 +8,7 @@ import { BotFace, avatarColor, Codicon, Tooltip, TooltipContent, TooltipTrigger 
 import { useBrowserProfileMenuActions } from '../upstream/profile-menu-actions'
 import { useBrowserEngine } from './engine'
 import { readHideAllProfilesButton, readHiddenProfiles, writeBrowserPreference } from './browser-preferences'
+import { restoreHiddenProfileGroups, useHiddenProfileGroups } from './profile-list-visibility'
 
 function ProfileTip({ label, menuOpen, children }: { label: string; menuOpen: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -36,6 +37,7 @@ export function BrowserProfileNavigation({ hidden = false, vertical = false, com
   const chatTrigger = useRef<HTMLButtonElement>(null)
   const profileActions = useBrowserProfileMenuActions()
   const [hiddenProfiles, setHiddenProfiles] = useState<string[]>(readHiddenProfiles)
+  const hiddenProfileGroups = useHiddenProfileGroups()
   const [hideAllProfilesButton, setHideAllProfilesButton] = useState(readHideAllProfilesButton)
   const [profileContextMenuPosition, setProfileContextMenuPosition] = useState<(BrowserActionAnchor & { profile: string | null }) | null>(null)
   const [editingProfile, setEditingProfile] = useState<string | null>(null)
@@ -150,7 +152,12 @@ export function BrowserProfileNavigation({ hidden = false, vertical = false, com
         },
         {
           key: 'view',
-          actions: combined ? [] : [{
+          actions: [...(combined && hiddenProfileGroups.length > 0 ? [{
+            key: 'restore-profiles',
+            label: 'Restore all profiles',
+            icon: <Codicon name="eye" size="1rem" />,
+            run: restoreHiddenProfileGroups
+          }] : []), ...(!combined ? [{
             key: 'visible-profiles',
             label: 'Profiles',
             icon: <Codicon name="organization" />,
@@ -176,7 +183,7 @@ export function BrowserProfileNavigation({ hidden = false, vertical = false, com
                 }))
               ]
             }]
-          }]
+          }] : [])]
         }
       ]}
     />

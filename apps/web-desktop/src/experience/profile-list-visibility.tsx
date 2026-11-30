@@ -1,5 +1,5 @@
 import { browserPreference, useBrowserPreference } from '../platform/preferences'
-import { Codicon, DropdownMenuItem } from '../upstream/browser-api'
+import { DropdownMenuItem } from '../upstream/browser-api'
 
 export const useHiddenProfileGroups = () => useBrowserPreference('hiddenProfileGroups')
 
@@ -10,9 +10,6 @@ export function BrowserHideProfileItem({ profile }: { profile: string }) {
   }}>Hide profile</DropdownMenuItem>
 }
 
-export function BrowserRestoreProfilesItem() {
-  const hidden = useHiddenProfileGroups()
-  return <DropdownMenuItem disabled={hidden.length === 0} onSelect={() => browserPreference('hiddenProfileGroups').write([])}>
-    <Codicon name="eye" size="0.8125rem" />Restore all profiles
-  </DropdownMenuItem>
+export function restoreHiddenProfileGroups(): void {
+  browserPreference('hiddenProfileGroups').write([])
 }

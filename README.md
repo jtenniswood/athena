@@ -107,14 +107,18 @@ This preserves existing browser sign-in storage, synced preferences and Android
 account ownership while requests go only to `HERMES_GATEWAY_URL`.
 `ATHENA_PREFERENCES_IDENTITY_URL` remains accepted for existing stacks.
 
-If archiving reports `unsafe_control_path` or `unsafe_control_permissions`, the
-standalone Hermes listener cannot use the live gateway's private control socket.
-Check that the listener and gateway run as the same OS user and see the same
-profile home and socket. If the live gateway already serves an authenticated
-Webapp, you can set
-`HERMES_GATEWAY_URL` to that listener and retain the old origin in
-`HERMES_GATEWAY_IDENTITY_URL`. This sends archive requests directly to the
-gateway that owns the profile.
+If deleting or archiving a chat reports `unsafe_control_path` or
+`unsafe_control_permissions`, the standalone Hermes listener cannot use the live
+gateway's private control socket. Look for `gateway owner not reachable` in the
+standalone listener's logs for the failing path, owner or mode. Check that both
+processes run as the same OS user and see the same profile home and socket.
+
+On the Hermes host, `hermes webapp --status` shows where the gateway serves its
+[Webapp](https://hermes-agent.nousresearch.com/docs/user-guide/configuration#webapp).
+If the gateway that owns the profile serves an authenticated Webapp, open it to
+delete the chat there, or set `HERMES_GATEWAY_URL` to that listener and keep the
+prior origin in `HERMES_GATEWAY_IDENTITY_URL`. Athena sends chat changes directly
+to the owning gateway, which can apply them while it is running.
 
 Open <http://localhost:4174/> and sign in to the configured Hermes server.
 Compose publishes Athena's port 80 as 4174 and preserves preferences in the

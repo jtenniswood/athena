@@ -966,7 +966,7 @@ test('Filters switches profile layout by keyboard and Chat opens profile actions
   await filters.press('Enter')
   const filterMenu = page.getByRole('menu', { name: 'Filters', exact: true })
   await expect(filterMenu.getByRole('menuitem', { name: 'Profiles', exact: true })).toHaveCount(0)
-  await expect(filterMenu.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })).toBeVisible()
+  await expect(filterMenu.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })).toHaveCount(0)
   const layout = filterMenu.getByRole('group', { name: 'Profile layout', exact: true })
   const combined = layout.getByRole('menuitemradio', { name: 'Combined', exact: true })
   const separate = layout.getByRole('menuitemradio', { name: 'Separate', exact: true })
@@ -1819,9 +1819,8 @@ for (const platform of ['MacIntel', 'Linux x86_64']) {
     const read = page.getByRole('menuitem', { name: 'Mark all as read', exact: true })
     await filters.click()
     await expect(showArchived.locator('.browser-session-shortcut')).toHaveText(prefix + 'A')
-    await expect(read.locator('.browser-session-shortcut')).toHaveText(prefix + 'R')
     await expect(showArchived).toHaveAttribute('aria-checked', 'false')
-    await expect(read).toBeDisabled()
+    await expect(read).toHaveCount(0)
     await expect(showArchived.locator('xpath=preceding-sibling::*[1]')).toHaveText('Show projects')
     await showArchived.click()
     await expect(hideArchived).toHaveAttribute('aria-checked', 'true')
@@ -3007,51 +3006,23 @@ test('separated profiles replace Chat in the desktop rail and open their own con
   await expect(writer).toHaveAttribute('aria-pressed', 'true')
 })
 
-test('the separated desktop rail adds profiles between the roster and Kanban', async ({ page }) => {
+test('the separated desktop rail has no New profile button or gap', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.route('**/api/athena/preferences', route => route.abort())
-  const createdProfile = { name: 'new-rail-profile', display_name: 'New rail profile', path: '/workspace/new-rail-profile' }
-  let created = false
-  await page.route('**/api/profiles', async route => {
-    if (route.request().method() === 'POST') {
-      expect(route.request().postDataJSON()).toEqual({ name: createdProfile.name, clone_from: 'default' })
-      created = true
-      await route.fulfill({ json: { ok: true, name: createdProfile.name, path: createdProfile.path } })
-      return
-    }
-    if (!created) return route.continue()
-    const response = await route.fetch()
-    const data = await response.json()
-    await route.fulfill({ response, json: { ...data, profiles: [...data.profiles, createdProfile] } })
-  })
   await open(page)
   const rail = page.getByRole('navigation', { name: 'App navigation' })
-  const add = rail.getByRole('button', { name: 'New profile', exact: true })
-  const kanban = rail.getByRole('button', { name: 'Kanban', exact: true })
-  const centers = await rail.locator('img[alt="Athena"], button.browser-profile-choice, button[aria-label="New profile"], button[aria-label="Kanban"]').evaluateAll(items =>
+  await expect(rail.getByRole('button', { name: 'New profile', exact: true })).toHaveCount(0)
+  const controls = rail.locator('img[alt="Athena"], [data-rail-key]:not([data-rail-key="settings"])')
+  await expect(controls).toHaveCount(7)
+  const centers = await controls.evaluateAll(items =>
     items.map(item => {
       const { y, height } = item.getBoundingClientRect()
       return y + height / 2
     })
   )
-  expect(centers).toHaveLength(8)
   for (let i = 2; i < centers.length; i++) {
     expect(centers[i] - centers[i - 1]).toBeCloseTo(centers[1] - centers[0], 1)
   }
-
-  await kanban.click()
-  const dialog = page.getByRole('dialog', { name: 'New profile', exact: true })
-  await add.click()
-  await expect(dialog.getByRole('textbox', { name: 'Name', exact: true })).toBeFocused()
-  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
-  await expect(add).toBeFocused()
-
-  await add.press('Enter')
-  await dialog.getByRole('textbox', { name: 'Name', exact: true }).fill(createdProfile.name)
-  await dialog.getByRole('button', { name: 'Create profile', exact: true }).click()
-  await expect(dialog).toBeHidden()
-  await expect(rail.getByRole('button', { name: createdProfile.display_name, exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page).toHaveURL(/#\/$/)
 })
 
 test('Sessions avatar editing preserves the conversation and targets the clicked profile', async ({ page }) => {
@@ -4043,7 +4014,7 @@ test('Profile grouping replaces presentation controls and switches live without 
   await editor(page).fill('Keep my draft while grouping by profile')
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
   await expect(page.getByRole('menuitemcheckbox', { name: 'Presentation mode', exact: true })).toHaveCount(0)
-  await expect(page.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })).toHaveAttribute('aria-checked', 'false')
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-browser-section-id="sessions"] [data-browser-section-header]')).toContainText('Profiles')
   await expect(page.locator('[data-browser-profile-picture="default"]')).toBeVisible()
@@ -4131,21 +4102,32 @@ for (const width of [1440, 390]) {
     }
     const section = page.locator('[data-browser-section-id="sessions"]')
     const group = profile => section.locator('[data-gateway-group]').filter({ has: page.locator(`[data-browser-profile-picture="${profile}"]`) })
+    const project = profile => group(profile).locator('[data-sessions-project="shared-project"]')
+    const toggleProjects = async (profile, wasVisible) => {
+      await group(profile).getByRole('button', { name: /^Group actions:/ }).click()
+      const toggle = page.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })
+      await expect(toggle).toHaveAttribute('aria-checked', String(wasVisible))
+      await toggle.click()
+    }
+    await expect(group('research').getByRole('button', { name: extra.title, exact: true })).toBeVisible()
+    await toggleProjects('default', false)
+    await expect(project('default')).toBeVisible()
+    await expect(project('research')).toHaveCount(0)
     await expect(group('research').getByRole('button', { name: extra.title, exact: true })).toBeVisible()
     await choose('Separate')
     await expect(page.locator('[data-profile-key="default"]')).toBeVisible()
     await expect(section.locator('[data-gateway-group]')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Filters', exact: true }).click()
+    const separateProjects = page.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })
+    await expect(separateProjects).toBeChecked()
+    await separateProjects.click()
+    await expect(separateProjects).toHaveAttribute('aria-checked', 'false')
+    if (width === 390) await page.mouse.click(width - 8, 8)
+    else await page.keyboard.press('Escape')
     await choose('Combined')
-    const toggleProjects = async () => {
-      await page.getByRole('button', { name: 'Filters', exact: true }).click()
-      await page.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true }).click()
-      if (width === 390) await page.mouse.click(width - 8, 8)
-      else await page.keyboard.press('Escape')
-    }
-    await toggleProjects()
+    await toggleProjects('research', false)
     await expect(section.locator('[data-browser-group-header]').filter({ hasText: /^(Earlier today|Yesterday|Earlier this week|Last week|Earlier this month)$/i })).toHaveCount(0)
-    const project = profile => group(profile).locator('[data-sessions-project="shared-project"]')
-    await expect(project('default')).toBeVisible()
+    await expect(project('default')).toHaveCount(0)
     await expect(project('research')).toBeVisible()
     await openProjectActions(project('research'), width === 390)
     for (const name of ['Rename…', 'Appearance', 'Add folder', 'Set active', 'Copy path', 'Delete…']) {
@@ -4159,18 +4141,19 @@ for (const width of [1440, 390]) {
     expect(projectWrites).toEqual([{ id: 'shared-project', name: 'Renamed shared project', profile: 'research' }])
     await expect(project('research')).toContainText('Renamed shared project')
     await expect(group('research').getByRole('button', { name: 'Plan a calmer working week', exact: true })).toHaveCount(0)
-    await toggleProjects()
-    await expect(project('research')).toHaveCount(0)
-    await expect(group('default')).toBeVisible()
     await page.reload()
-    await expect(group('default')).toBeVisible({ timeout: 30000 })
+    await expect(project('research')).toBeVisible({ timeout: 30000 })
+    await expect(project('default')).toHaveCount(0)
+    await toggleProjects('research', true)
+    await expect(project('research')).toHaveCount(0)
+    await expect(group('research').getByRole('button', { name: extra.title, exact: true })).toBeVisible()
     if (width === 390) await group('default').getByRole('button', { name: 'Plan a calmer working week', exact: true }).click()
     await expect(editor(page)).toHaveText(draft)
     await expect(page).toHaveURL(/#\/preview-week$/)
   })
 }
 
-test('profile menus hide groups and filters restore every profile without losing the draft', async ({ page }) => {
+test('profile actions restore hidden groups without losing the draft', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.route('**/api/athena/preferences', route => route.abort())
   await page.addInitScript(() => {
@@ -4186,7 +4169,7 @@ test('profile menus hide groups and filters restore every profile without losing
   await expect(groups).toHaveCount(3)
   await expect(group('default').getByRole('button', { name: 'Plan a calmer working week', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
-  await expect(restore).toBeDisabled()
+  await expect(restore).toHaveCount(0)
   await expect(page.getByRole('menuitem', { name: 'Profile', exact: true })).toHaveCount(0)
   await expect(page.getByRole('menuitem', { name: 'Profiles', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
@@ -4213,8 +4196,10 @@ test('profile menus hide groups and filters restore every profile without losing
   await expect(section.locator('[data-web-session-id]')).toHaveCount(0)
   await expect(editor(page)).toHaveText(draft)
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
-  await expect(restore).toBeEnabled()
-  await restore.click()
+  await expect(restore).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Chat', exact: true }).click({ button: 'right' })
+  await profileMenu(page).getByRole('menuitem', { name: 'Restore all profiles', exact: true }).click()
   await expect(groups).toHaveCount(3)
   await expect(editor(page)).toHaveText(draft)
   await page.reload()
@@ -4251,8 +4236,8 @@ test('empty profiles stay visible and can start conversations when there are no 
   await research.getByRole('button', { name: /^Group actions:/ }).click()
   await page.getByRole('menuitem', { name: 'Hide profile', exact: true }).click()
   await expect(research).toHaveCount(0)
-  await page.getByRole('button', { name: 'Filters', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Restore all profiles', exact: true }).click()
+  await page.getByRole('button', { name: 'Chat', exact: true }).click({ button: 'right' })
+  await profileMenu(page).getByRole('menuitem', { name: 'Restore all profiles', exact: true }).click()
   await expect(research).toBeVisible()
   await research.hover()
   await research.getByRole('button', { name: /^New (?:session|conversation) in Research$/ }).click()

@@ -70,14 +70,15 @@ export function SidebarSessionsSection({ browserSectionId, ...props }: SidebarSe
     ['<SidebarDateDivider\n          action={action}', '<SidebarDateDivider\n          data-browser-group-header=""\n          action={action && <div data-browser-group-actions="" className="flex shrink-0 items-center">{action}</div>}'],
     ["if (grouping !== 'date' && grouping !== 'status') {", "if (grouping !== 'date' && grouping !== 'status' && !combinedProjects) {"],
     ["$sidebarListGroupIds.set(flatRows.flatMap(row => (row.kind === 'divider' ? [listGroupNodeId(row.key)] : [])))", `$sidebarListGroupIds.set(combinedProjects
-      ? (groups ?? []).flatMap(group => browserProfileProjectGroups(group.sessions, projectOverview ?? [], group).map(project => project.id))
+      ? (groups ?? []).filter(group => projectsVisible(group.profile))
+        .flatMap(group => browserProfileProjectGroups(group.sessions, projectOverview ?? [], group).map(project => project.id))
       : (!embeddedGroups && groups?.length
         ? groups.flatMap(group => browserProfileListRows(group.sessions, grouping, dotStates, statusDividerLabels))
         : flatRows).flatMap(row => row.kind === 'divider' ? [listGroupNodeId(row.key)] : []))`],
-    ['[flatRows, grouping])', '[flatRows, grouping, embeddedGroups, groups, dotStates, statusDividerLabels, combinedProjects, projectOverview])'],
-    ['  const showAllSessions = useStore($sidebarShowAllSessions)', "  const showAllSessions = useStore($sidebarShowAllSessions)\n  const combinedProjects = Boolean(groups?.length && !embeddedGroups && projectOverview)"],
+    ['[flatRows, grouping])', '[flatRows, grouping, embeddedGroups, groups, dotStates, statusDividerLabels, combinedProjects, projectOverview, projectsVisible])'],
+    ['  const showAllSessions = useStore($sidebarShowAllSessions)', "  const showAllSessions = useStore($sidebarShowAllSessions)\n  const combinedProjects = Boolean(groups?.length && !embeddedGroups && projectOverview)\n  const projectsVisible = useBrowserProfileProjectsVisible()"],
     ['} else if (projectOverview?.length) {', '} else if (projectOverview?.length && !combinedProjects) {'],
-    ['        renderRows={renderRows}\n        sensors={dndSensors}', `        renderRows={(items, profileGroup?: SidebarSessionGroup) => combinedProjects
+    ['        renderRows={renderRows}\n        sensors={dndSensors}', `        renderRows={(items, profileGroup?: SidebarSessionGroup) => combinedProjects && projectsVisible(profileGroup?.profile ?? items[0]?.profile)
           ? renderBrowserProfileProjects({ sessions: items, projects: projectOverview ?? [], profileGroup, renderRows, activeProjectId, onEnterProject, onNewSession: onNewSessionInWorkspace, onNewSessionSplit })
           : renderRows(items)}
         sensors={dndSensors}`]
@@ -89,7 +90,7 @@ export function SidebarSessionsSection({ browserSectionId, ...props }: SidebarSe
   }} footer={footer}>{inner}</BrowserSidebarSection>`)
   return `import { BrowserSessionReorderList } from ${JSON.stringify(path.join(root, 'src/upstream/session-reorder-list'))}\n` +
     `import { browserProfileListRows } from ${JSON.stringify(path.join(root, 'src/upstream/profile-list-rows'))}\n` +
-    `import { browserProfileProjectGroups, renderBrowserProfileProjects } from ${JSON.stringify(path.join(root, 'src/upstream/profile-projects'))}\n` +
+    `import { browserProfileProjectGroups, renderBrowserProfileProjects, useBrowserProfileProjectsVisible } from ${JSON.stringify(path.join(root, 'src/upstream/profile-projects'))}\n` +
     `import { BrowserSidebarSection } from ${JSON.stringify(path.join(root, 'src/experience/sidebar-section'))}\n` + source
 }
 
