@@ -28,11 +28,6 @@ export function setBrowserProfilesCombined(combined: boolean): void {
   setSidebarGrouping(grouping === 'profile' ? 'none' : grouping)
 }
 
-export function resetBrowserSidebarView(reset: () => void): void {
-  reset()
-  setBrowserProfilesCombined(true)
-}
-
 /** Reuse the profile's configured picture and display name in session headers. */
 export function useBrowserProfileSection(profile: string | undefined) {
   const model = useBrowserProfiles()

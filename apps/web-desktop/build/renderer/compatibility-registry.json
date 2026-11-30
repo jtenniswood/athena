@@ -392,7 +392,7 @@
     "sourceHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
     "sourceRoot": "renderer",
     "inputHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
-    "outputHash": "42189241a0367dd22fedd9b6848f21fb700abf1a457763e3bd83e20c3e269d9d"
+    "outputHash": "bcd61b531bd0ef67801791beec4ecac3f1b3d42870d91cc888ddb7b8bf6f468e"
   },
   {
     "name": "browser-session-filters",
@@ -434,7 +434,7 @@
     "sourceHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
     "sourceRoot": "renderer",
     "inputHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
-    "outputHash": "c8b86377d3671101b1804127303cd51aedb3f1f1cb0bbd2033f82d5252eac556"
+    "outputHash": "11f55d171776b09012eb25539742e974c6a7ee3fce34367e441b857f78298342"
   },
   {
     "name": "hidden-bot-roster",
