@@ -2348,8 +2348,7 @@ for (const width of [390, 1440]) {
     await expect(page).toHaveURL(/\/settings\?tab=plugins&manage=1$/)
     const manager = frame.getByRole('region', { name: 'Manage plugins', exact: true })
     await expect(manager).toBeVisible()
-    await expect(manager.getByText('Bot Mode', { exact: true })).toHaveCount(0)
-    await expect(manager.getByText('Bots', { exact: true })).toHaveCount(0)
+    await expect(manager.getByText('Bots', { exact: true })).toBeVisible()
     await expect(manager.getByRole('button', { name: 'Research', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('[data-overlay-surface]')).toHaveCount(1)
     await expect(frame.getByRole('main', { name: 'Plugins', exact: true })).toBeVisible()
@@ -2849,7 +2848,7 @@ for (const width of [390, 1440]) {
 
 for (const width of [390, 1440]) {
   for (const scale of [100, 150]) {
-    test.extend({ hasTouch: width === 390 })(`legacy Bots navigation opens chat history and section settings preserve drafts at ${width}px and ${scale}%`, async ({ page }) => {
+    test.extend({ hasTouch: width === 390 })(`the Bots side tab and section settings preserve selection and drafts at ${width}px and ${scale}%`, async ({ page }) => {
       await page.setViewportSize({ width, height: 960 })
       await page.route('**/api/athena/preferences', route => route.abort())
       await page.addInitScript(() => {
@@ -2881,7 +2880,20 @@ for (const width of [390, 1440]) {
         await surface.getByRole('button', { name: 'Chat panel', exact: true }).click()
       }
       const sidebar = page.locator('#browser-navigation')
-      await expect(page.getByRole('button', { name: 'Bots', exact: true })).toHaveCount(0)
+      const shortcuts = page.getByRole('navigation', { name: width === 390 ? 'App shortcuts' : 'App navigation', exact: true })
+      const bots = shortcuts.getByRole('button', { name: 'Bots', exact: true })
+      await expect(bots).toHaveAttribute('aria-pressed', 'false')
+      await expect(sidebar.locator('.browser-sessions-pane')).toBeVisible()
+      if (width !== 390) {
+        await page.getByRole('button', { name: 'Hide navigation', exact: true }).click()
+        await expect(sidebar).toBeHidden()
+      }
+      await bots.click()
+      await expect(bots).toHaveAttribute('aria-pressed', 'true')
+      await expect(sidebar.getByRole('button', { name: /Research · @/ })).toBeVisible()
+      await expect(sidebar.locator('.browser-sessions-pane')).toBeHidden()
+      await bots.click()
+      await expect(bots).toHaveAttribute('aria-pressed', 'false')
       await expect(sidebar.locator('.browser-sessions-pane')).toBeVisible()
       await openChatPanel()
       await expect(surface.getByRole('group')).toHaveCount(1)

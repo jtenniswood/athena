@@ -4,7 +4,7 @@ import { test, editor, openConversation } from './gateway-fixture.mjs'
 test.setTimeout(60000)
 test.use({ viewport: { width: 1440, height: 960 } })
 
-test.extend({ contextOptions: { hasTouch: true } })('phone navigation closes for session changes while preserving drafts', async ({ page, gatewayApp }) => {
+test.extend({ contextOptions: { hasTouch: true } })('phone navigation closes for session and Bot changes while preserving drafts', async ({ page, gatewayApp }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openConversation(page, gatewayApp.origin)
   await editor(page).fill('Keep the first phone conversation draft')
@@ -15,6 +15,14 @@ test.extend({ contextOptions: { hasTouch: true } })('phone navigation closes for
   await expect(page.locator('#browser-navigation')).toBeHidden()
   await editor(page).fill('Keep the second phone conversation draft')
   await openNavigation()
+  const bots = page.getByRole('navigation', { name: 'App shortcuts' }).getByRole('button', { name: 'Bots', exact: true })
+  await bots.tap()
+  await expect(bots).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /Research · @/ }).tap()
+  await expect(page).toHaveURL(/#\/preview-research$/)
+  await expect(page.locator('#browser-navigation')).toBeHidden()
+  await openNavigation()
+  await page.getByRole('button', { name: 'All profiles', exact: true }).click()
   await page.getByRole('button', { name: 'Plan a calmer working week', exact: true }).click()
   await expect(editor(page)).toHaveText('Keep the first phone conversation draft')
   await openNavigation()

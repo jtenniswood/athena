@@ -26,16 +26,21 @@ export function useBrowserNavigation({ selectionKey, path, main, trigger, rail, 
   const [drawerRequested, setDrawerOpen] = useState(mobile)
   const drawerOpen = drawerRequested && !kanban
   const [width, setWidth] = useState(readNavigationWidth)
+  const [botsOpen, setBotsOpen] = useState(false)
   const [searchFocusRequest, setSearchFocusRequest] = useState(0)
   const previous = useRef({ selectionKey, path })
   const focusDrawerOnOpen = useRef(false)
   const preserveNextSelection = useRef(false)
   const preserveTimeout = useRef(0)
-  const showHistory = () => {
+  const showSidebar = () => {
     if (compact) {
       focusDrawerOnOpen.current = true
       setDrawerOpen(true)
     } else sidebar.setOpen(true)
+  }
+  const showHistory = () => {
+    setBotsOpen(false)
+    showSidebar()
   }
   const dismissDrawer = () => {
     setDrawerOpen(false)
@@ -54,6 +59,7 @@ export function useBrowserNavigation({ selectionKey, path, main, trigger, rail, 
     toggleDrawer,
     focusSearch: () => {
       if (coversWorkspace(path)) return
+      setBotsOpen(false)
       if (compact) setDrawerOpen(true)
       setSearchFocusRequest(value => value + 1)
     }
@@ -129,8 +135,14 @@ export function useBrowserNavigation({ selectionKey, path, main, trigger, rail, 
   })
   const open = compact ? drawerOpen : sidebar.open
   return {
-    sections, actionsTrigger, drawer, compact, mobile, drawerOpen, width, setWidth, backToHistory, showHistory, searchFocusRequest,
+    sections, actionsTrigger, drawer, compact, mobile, drawerOpen, width, setWidth, botsOpen, backToHistory, showHistory, searchFocusRequest,
     open,
+    toggleBots(forceOpen: boolean) {
+      if (forceOpen || !open) {
+        setBotsOpen(true)
+        showSidebar()
+      } else setBotsOpen(!botsOpen)
+    },
     toggle: compact ? toggleDrawer : () => sidebar.setOpen(!sidebar.open),
     closeDrawer: () => setDrawerOpen(false),
     dismissDrawer
