@@ -227,26 +227,31 @@ export function saveSyncedPreference(key: string, value: string | null, requireL
   capturePreferenceChanges()
 }
 
+const requestPreferenceSnapshot: Transport = async body => {
+  const headers: Record<string, string> = {}
+  const connection = connectionState().load()
+  if (connection.authMode === 'token' && connection.token) headers['X-Hermes-Session-Token'] = connection.token
+  if (body) headers['Content-Type'] = 'application/json'
+  const response = await fetch('/api/athena/preferences', {
+    method: body ? 'PATCH' : 'GET', headers, credentials: 'same-origin',
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8000),
+    body: body ? JSON.stringify(body) : undefined
+  })
+  if (!response.ok) throw Object.assign(new Error('Settings sync is unavailable'), { accountChanged: response.status === 409 })
+  return response.json()
+}
+
+export async function readBrowserPreferenceAccount(): Promise<string> {
+  return (await requestPreferenceSnapshot()).accountId
+}
+
 export async function initializePreferenceSync(): Promise<void> {
-  const request: Transport = async body => {
-    const headers: Record<string, string> = {}
-    const connection = connectionState().load()
-    if (connection.authMode === 'token' && connection.token) headers['X-Hermes-Session-Token'] = connection.token
-    if (body) headers['Content-Type'] = 'application/json'
-    const response = await fetch('/api/athena/preferences', {
-      method: body ? 'PATCH' : 'GET', headers, credentials: 'same-origin',
-      cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(8000),
-      body: body ? JSON.stringify(body) : undefined
-    })
-    if (!response.ok) throw Object.assign(new Error('Settings sync is unavailable'), { accountChanged: response.status === 409 })
-    return response.json()
-  }
   const storage: Store = {
     getItem: key => window.localStorage.getItem(key),
     setItem: (key, value) => window.localStorage.setItem(key, value),
     removeItem: key => window.localStorage.removeItem(key)
   }
-  sync = createPreferenceSync(storage, runtimeConfig().gateway.id, request, announce)
+  sync = createPreferenceSync(storage, runtimeConfig().gateway.id, requestPreferenceSnapshot, announce)
   await sync.initialize()
   void sync.flush()
   registerPendingBrowserWork({ id: 'browser-preferences', prepare: () => sync!.prepare() })
