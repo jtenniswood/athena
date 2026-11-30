@@ -911,7 +911,7 @@ test('a tap opens the phone Filters sheet and changes session grouping', async (
 })
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
-  test(`profile controls remain available in the touch action sheet at ${viewport.width}px`, async ({ browser }) => {
+  test(`Filters switches profile layout on touch at ${viewport.width}px`, async ({ browser }) => {
     const context = await browser.newContext({ viewport, isMobile: true, hasTouch: true })
     try {
       const page = await context.newPage()
@@ -920,47 +920,67 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
       await page.getByRole('button', { name: 'Back to chat history', exact: true }).tap()
       const trigger = page.getByRole('button', { name: 'Profile actions', exact: true })
       const sheet = page.getByRole('dialog', { name: 'Profile actions', exact: true })
+      const filters = page.getByRole('button', { name: 'Filters', exact: true })
+      const menu = page.getByRole('menu', { name: 'Filters', exact: true })
+      const layout = menu.getByRole('group', { name: 'Profile layout', exact: true })
+      const combined = layout.getByRole('menuitemradio', { name: 'Combined', exact: true })
+      const separate = layout.getByRole('menuitemradio', { name: 'Separate', exact: true })
+      await filters.tap()
+      await expect.poll(async () => {
+        const bounds = await menu.boundingBox()
+        return bounds && [Math.round(bounds.x), Math.round(bounds.width), Math.round(bounds.y + bounds.height)]
+      }).toEqual([0, viewport.width, viewport.height])
+      await expect(combined).toBeChecked()
+      await separate.tap()
+      await expect(separate).toBeChecked()
+      await page.keyboard.press('Escape')
+      await expect(filters).toBeFocused()
+      await expect(page.getByRole('radiogroup', { name: 'Profiles', exact: true })).toBeVisible()
+
       await trigger.tap()
       await expect(sheet.getByRole('button', { name: 'New profile', exact: true })).toBeVisible()
       await expect(sheet.getByRole('button', { name: /^Import profile/ })).toBeVisible()
-      await expect(sheet.getByRole('radio', { name: 'Combined', exact: true })).toHaveCount(0)
-      const layout = await openProfileSubmenu(page, 'Profile layout', true)
-      await expect(layout.getByRole('radio', { name: 'Combined', exact: true })).toBeChecked()
-      await layout.getByRole('radio', { name: 'Separate', exact: true }).tap()
-      await expect(sheet).toBeHidden()
-      await expect(trigger).toBeFocused()
-      await expect(page.getByRole('radiogroup', { name: 'Profiles', exact: true })).toBeVisible()
-      await trigger.tap()
+      await expect(sheet.getByRole('button', { name: 'Profile layout', exact: true })).toHaveCount(0)
       const profiles = await openProfileSubmenu(page, 'Profiles', true)
       await expect(profiles.getByRole('checkbox', { name: 'Research', exact: true })).toBeChecked()
       await profiles.getByRole('button', { name: 'Back to Profile actions', exact: true }).tap()
       await expect(sheet.getByRole('button', { name: 'Profiles', exact: true })).toBeFocused()
-      await openProfileSubmenu(page, 'Profile layout', true)
-      await expect(layout.getByRole('radio', { name: 'Separate', exact: true })).toBeChecked()
-      await layout.getByRole('radio', { name: 'Combined', exact: true }).tap()
-      await expect(sheet).toBeHidden()
+      await page.keyboard.press('Escape')
       await expect(trigger).toBeFocused()
+
+      await filters.tap()
+      await expect(separate).toBeChecked()
+      await combined.tap()
+      await expect(combined).toBeChecked()
+      await page.keyboard.press('Escape')
+      await expect(filters).toBeFocused()
     } finally { await context.close() }
   })
 }
 
-test('Filters keeps session controls and the Chat icon opens profile actions by keyboard', async ({ page }) => {
+test('Filters switches profile layout by keyboard and Chat opens profile actions', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.route('**/api/athena/preferences', route => route.abort())
   await open(page, 'preview-week', { defaultGrouping: true })
-  await page.getByRole('button', { name: 'Filters', exact: true }).click()
-  await expect(page.getByRole('menuitem', { name: 'Profiles', exact: true })).toHaveCount(0)
-  await expect(page.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })).toHaveCount(0)
+  const filters = page.getByRole('button', { name: 'Filters', exact: true })
+  await filters.press('Enter')
+  const filterMenu = page.getByRole('menu', { name: 'Filters', exact: true })
+  await expect(filterMenu.getByRole('menuitem', { name: 'Profiles', exact: true })).toHaveCount(0)
+  await expect(filterMenu.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })).toHaveCount(0)
+  const layout = filterMenu.getByRole('group', { name: 'Profile layout', exact: true })
+  const combined = layout.getByRole('menuitemradio', { name: 'Combined', exact: true })
+  const separate = layout.getByRole('menuitemradio', { name: 'Separate', exact: true })
+  await expect(combined).toBeChecked()
+  await separate.press('Enter')
+  await expect(separate).toBeChecked()
+  await combined.press('Enter')
+  await expect(combined).toBeChecked()
   await page.keyboard.press('Escape')
+  await expect(filters).toBeFocused()
   const chat = page.getByRole('navigation', { name: 'App navigation' }).getByRole('button', { name: 'Chat', exact: true })
   await chat.press('Shift+F10')
   const menu = page.getByRole('menu', { name: 'Profile actions', exact: true })
-  const layout = menu.getByRole('menuitem', { name: 'Profile layout', exact: true })
-  await layout.press('ArrowRight')
-  const submenu = page.locator('[data-slot="dropdown-menu-sub-content"]:visible')
-  await expect(submenu.getByRole('menuitemradio', { name: 'Combined', exact: true })).toBeChecked()
-  await page.keyboard.press('ArrowLeft')
-  await expect(layout).toBeFocused()
+  await expect(menu.getByRole('menuitem', { name: 'Profile layout', exact: true })).toHaveCount(0)
   await menu.getByRole('menuitem', { name: 'New profile', exact: true }).click()
   const create = page.getByRole('dialog', { name: 'New profile', exact: true })
   await expect(create).toBeVisible()
@@ -2348,8 +2368,7 @@ for (const width of [390, 1440]) {
     await expect(page).toHaveURL(/\/settings\?tab=plugins&manage=1$/)
     const manager = frame.getByRole('region', { name: 'Manage plugins', exact: true })
     await expect(manager).toBeVisible()
-    await expect(manager.getByText('Bot Mode', { exact: true })).toHaveCount(0)
-    await expect(manager.getByText('Bots', { exact: true })).toHaveCount(0)
+    await expect(manager.getByText('Bots', { exact: true })).toBeVisible()
     await expect(manager.getByRole('button', { name: 'Research', exact: true })).toHaveAttribute('aria-pressed', 'true')
     await expect(page.locator('[data-overlay-surface]')).toHaveCount(1)
     await expect(frame.getByRole('main', { name: 'Plugins', exact: true })).toBeVisible()
@@ -2849,7 +2868,7 @@ for (const width of [390, 1440]) {
 
 for (const width of [390, 1440]) {
   for (const scale of [100, 150]) {
-    test.extend({ hasTouch: width === 390 })(`legacy Bots navigation opens chat history and section settings preserve drafts at ${width}px and ${scale}%`, async ({ page }) => {
+    test.extend({ hasTouch: width === 390 })(`the Bots side tab and section settings preserve selection and drafts at ${width}px and ${scale}%`, async ({ page }) => {
       await page.setViewportSize({ width, height: 960 })
       await page.route('**/api/athena/preferences', route => route.abort())
       await page.addInitScript(() => {
@@ -2881,7 +2900,20 @@ for (const width of [390, 1440]) {
         await surface.getByRole('button', { name: 'Chat panel', exact: true }).click()
       }
       const sidebar = page.locator('#browser-navigation')
-      await expect(page.getByRole('button', { name: 'Bots', exact: true })).toHaveCount(0)
+      const shortcuts = page.getByRole('navigation', { name: width === 390 ? 'App shortcuts' : 'App navigation', exact: true })
+      const bots = shortcuts.getByRole('button', { name: 'Bots', exact: true })
+      await expect(bots).toHaveAttribute('aria-pressed', 'false')
+      await expect(sidebar.locator('.browser-sessions-pane')).toBeVisible()
+      if (width !== 390) {
+        await page.getByRole('button', { name: 'Hide navigation', exact: true }).click()
+        await expect(sidebar).toBeHidden()
+      }
+      await bots.click()
+      await expect(bots).toHaveAttribute('aria-pressed', 'true')
+      await expect(sidebar.getByRole('button', { name: /Research · @/ })).toBeVisible()
+      await expect(sidebar.locator('.browser-sessions-pane')).toBeHidden()
+      await bots.click()
+      await expect(bots).toHaveAttribute('aria-pressed', 'false')
       await expect(sidebar.locator('.browser-sessions-pane')).toBeVisible()
       await openChatPanel()
       await expect(surface.getByRole('group')).toHaveCount(1)
@@ -4035,10 +4067,11 @@ test('Profile grouping replaces presentation controls and switches live without 
   await expect(page.getByRole('group', { name: 'Session list presentation', exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Close settings', exact: true }).click()
   const rail = page.getByRole('navigation', { name: 'App navigation', exact: true })
-  await rail.getByRole('button', { name: 'Chat', exact: true }).click({ button: 'right' })
-  const layout = await openProfileSubmenu(page, 'Profile layout')
-  await layout.getByRole('menuitemradio', { name: 'Separate', exact: true }).click()
-  await expect.poll(() => rail.locator('.browser-profile-choice:focus').count()).toBe(1)
+  const filters = page.getByRole('button', { name: 'Filters', exact: true })
+  await filters.click()
+  await page.getByRole('menuitemradio', { name: 'Separate', exact: true }).click()
+  await page.keyboard.press('Escape')
+  await expect(filters).toBeFocused()
   await expect(page.locator('[data-browser-profile-picture]')).toHaveCount(0)
   await expect(page.locator('[data-browser-section-id="sessions"] [data-browser-section-header]')).toContainText('Sessions')
   await expect(rail.locator('[data-profile-key]').first()).toBeVisible()
@@ -4090,17 +4123,11 @@ for (const width of [1440, 390]) {
     await editor(page).fill(draft)
     if (width === 390) await page.getByRole('button', { name: 'Back to chat history', exact: true }).click()
     const choose = async value => {
-      if (width === 390) {
-        await page.getByRole('button', { name: 'Profile actions', exact: true }).tap()
-        const layout = await openProfileSubmenu(page, 'Profile layout', true)
-        await layout.getByRole('radio', { name: value, exact: true }).tap()
-      } else {
-        const rail = page.getByRole('navigation', { name: 'App navigation', exact: true })
-        const trigger = value === 'Separate' ? rail.getByRole('button', { name: 'Chat', exact: true }) : rail.locator('.browser-profile-choice').first()
-        await trigger.click({ button: 'right' })
-        const layout = await openProfileSubmenu(page, 'Profile layout')
-        await layout.getByRole('menuitemradio', { name: value, exact: true }).click()
-      }
+      await page.getByRole('button', { name: 'Filters', exact: true }).click()
+      const option = page.getByRole('menuitemradio', { name: value, exact: true })
+      await option.click()
+      await expect(option).toBeChecked()
+      await page.keyboard.press('Escape')
     }
     const section = page.locator('[data-browser-section-id="sessions"]')
     const group = profile => section.locator('[data-gateway-group]').filter({ has: page.locator(`[data-browser-profile-picture="${profile}"]`) })

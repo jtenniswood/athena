@@ -4,7 +4,7 @@ import { test, editor, openConversation } from './gateway-fixture.mjs'
 test.setTimeout(60000)
 test.use({ viewport: { width: 1440, height: 960 } })
 
-test.extend({ contextOptions: { hasTouch: true } })('phone navigation closes for session changes while preserving drafts', async ({ page, gatewayApp }) => {
+test.extend({ contextOptions: { hasTouch: true } })('phone navigation closes for session and Bot changes while preserving drafts', async ({ page, gatewayApp }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openConversation(page, gatewayApp.origin)
   await editor(page).fill('Keep the first phone conversation draft')
@@ -15,6 +15,14 @@ test.extend({ contextOptions: { hasTouch: true } })('phone navigation closes for
   await expect(page.locator('#browser-navigation')).toBeHidden()
   await editor(page).fill('Keep the second phone conversation draft')
   await openNavigation()
+  const bots = page.getByRole('navigation', { name: 'App shortcuts' }).getByRole('button', { name: 'Bots', exact: true })
+  await bots.tap()
+  await expect(bots).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: /Research · @/ }).tap()
+  await expect(page).toHaveURL(/#\/preview-research$/)
+  await expect(page.locator('#browser-navigation')).toBeHidden()
+  await openNavigation()
+  await page.getByRole('button', { name: 'All profiles', exact: true }).click()
   await page.getByRole('button', { name: 'Plan a calmer working week', exact: true }).click()
   await expect(editor(page)).toHaveText('Keep the first phone conversation draft')
   await openNavigation()
@@ -51,6 +59,45 @@ for (const action of ['archive', 'delete']) {
     expect(gatewayApp.sessions.get('preview-week').archived).not.toBe(true)
   })
 }
+
+test('chat deletion explains an inaccessible gateway owner and can be retried', async ({ page, gatewayApp }) => {
+  const detail = 'owner_unavailable: unsafe_control_path: Exclusive maintenance refused: Gateway runtime already owns profile /synthetic/hermes. Drain and stop the gateway, then retry.'
+  const rejectDelete = route => route.request().method() === 'DELETE'
+    ? route.fulfill({ status: 503, json: { detail } })
+    : route.fallback()
+  const sessionPath = /\/api\/sessions\/preview-(idea|week)(?:\?.*)?$/
+  await page.route(sessionPath, rejectDelete)
+  await openConversation(page, gatewayApp.origin)
+  const draft = 'Keep this draft until the gateway confirms deletion'
+  await editor(page).fill(draft)
+
+  const idea = page.locator('[data-web-session-id="preview-idea"]').first()
+  const explanation = page.getByRole('alert').filter({ hasText: 'Hermes could not reach the gateway that owns this chat.' })
+  const deleteFromMenu = async () => {
+    await page.getByRole('menuitem', { name: 'Delete', exact: true }).click()
+    await page.getByRole('dialog', { name: 'Delete session?', exact: true }).getByRole('button', { name: 'Delete', exact: true }).click()
+  }
+
+  await idea.click({ button: 'right' })
+  await deleteFromMenu()
+  await expect(explanation).toContainText('unsafe_control_path')
+  await expect(idea).toBeVisible()
+  await page.getByRole('button', { name: 'Dismiss notification', exact: true }).click()
+
+  await page.getByRole('button', { name: 'Chat actions', exact: true }).click()
+  await deleteFromMenu()
+  await expect(explanation).toContainText('unsafe_control_path')
+  await expect(page).toHaveURL(/#\/preview-week$/)
+  await expect(editor(page)).toHaveText(draft)
+  expect(gatewayApp.sessions.has('preview-week')).toBe(true)
+
+  await page.unroute(sessionPath, rejectDelete)
+  await page.getByRole('button', { name: 'Chat actions', exact: true }).click()
+  await deleteFromMenu()
+  await expect.poll(() => gatewayApp.sessions.has('preview-week')).toBe(false)
+  await expect(page.locator('[data-web-session-id="preview-week"]')).toHaveCount(0)
+  await expect(idea).toBeVisible()
+})
 
 test('rejected approval change restores the confirmed mode and explains the failure', async ({ page, gatewayApp }) => {
   await openConversation(page, gatewayApp.origin)

@@ -18,9 +18,12 @@ export async function startBrowserHost(): Promise<void> {
   const stopBrowserPush = installBrowserPush()
   let stopNotifications = () => {}
   let stopSummaries = () => {}
+  let stopArchiveRetention = () => {}
   try {
     const { installBrowserSessionSummaries } = await import('./session-summaries')
     stopSummaries = installBrowserSessionSummaries()
+    const { installArchiveRetention } = await import('./archive-retention')
+    stopArchiveRetention = installArchiveRetention()
     const { installBrowserNotificationCommands } = await import('./browser-notifications')
     stopNotifications = installBrowserNotificationCommands()
     const { installBrowserWindowCommands } = await import('./browser-windows')
@@ -28,5 +31,5 @@ export async function startBrowserHost(): Promise<void> {
     const { initializeBrowserShell } = await import('./browser-initialize')
     initializeBrowserShell()
     await import('../../../desktop/src/main')
-  } catch (error) { stopSummaries(); stopNotifications(); stopBrowserPush(); stopSessionRoutes(); throw error }
+  } catch (error) { stopArchiveRetention(); stopSummaries(); stopNotifications(); stopBrowserPush(); stopSessionRoutes(); throw error }
 }

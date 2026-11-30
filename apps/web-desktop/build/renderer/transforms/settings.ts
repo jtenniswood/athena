@@ -192,6 +192,8 @@ export function hideBrowserLocalProjectDirectory(source: string): string {
 
 export function useBrowserArchivedSessionsTable(source: string, root: string): string {
   const replacements: [string, string][] = [
+    ['      <AutoArchiveSetting />', '      <AutoArchiveSetting />\n      <ArchiveRetentionSetting />'],
+    ['    void load()\n  }, [load])', '    void load()\n    return subscribeArchivedChatCleanup(load)\n  }, [load])'],
     ['        <div className="grid gap-1">', '        <BrowserArchivedSessionsTable title={s.archivedTitle}>'],
     ['              <div className="scroll-mt-6 rounded-lg" id={`archived-session-${session.id}`} key={session.id}>\n                <ListRow', '              <BrowserArchivedSessionRow id={`archived-session-${session.id}`} key={session.id}'],
     ['                  hint={label ? `${label} · ${s.messages(session.message_count)}` : s.messages(session.message_count)}', '                  workspace={label}\n                  messageCount={session.message_count}\n                  messageLabel={s.messages(session.message_count)}'],
@@ -203,7 +205,7 @@ export function useBrowserArchivedSessionsTable(source: string, root: string): s
     output = output.replace(before, after)
   }
   const owner = JSON.stringify(path.join(root, 'src/experience/settings/archived-sessions-table'))
-  return `import { BrowserArchivedSessionsTable, BrowserArchivedSessionRow } from ${owner}\n` + output
+  return `import { ArchiveRetentionSetting } from ${JSON.stringify(path.join(root, 'src/upstream/archive-retention-setting'))}\nimport { subscribeArchivedChatCleanup } from ${JSON.stringify(path.join(root, 'src/upstream/archive-retention'))}\nimport { BrowserArchivedSessionsTable, BrowserArchivedSessionRow } from ${owner}\n` + output
 }
 
 export function filterBrowserSettingsFields(source: string, root: string): string {
