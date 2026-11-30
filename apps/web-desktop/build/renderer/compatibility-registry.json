@@ -365,7 +365,7 @@
     "kind": "browser-transform",
     "order": 20,
     "module": "store/layout.ts",
-    "reason": "Support the Show projects toggle, default to manual chat ordering, ignore retired status and profile filters, and show every available session.",
+    "reason": "Support the Show projects toggle, default to manual chat ordering, ignore retired status, project, and profile filters, and show every available session.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
       {
@@ -392,7 +392,7 @@
     "sourceHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
     "sourceRoot": "renderer",
     "inputHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
-    "outputHash": "bd417303bafa544347f0749043911bc7a33a3fb300208550242b692907c46364"
+    "outputHash": "42189241a0367dd22fedd9b6848f21fb700abf1a457763e3bd83e20c3e269d9d"
   },
   {
     "name": "browser-session-filters",
@@ -442,7 +442,7 @@
     "sourceHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
     "sourceRoot": "renderer",
     "inputHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
-    "outputHash": "30416821ff29c845491c85891fe7e2421ff117063bde7ec2272f4881b0497153"
+    "outputHash": "6ecd35ad3b8a9554f46fcd0099224a78032957b101cd6e04afe02530492f4f09"
   },
   {
     "name": "hidden-bot-roster",
