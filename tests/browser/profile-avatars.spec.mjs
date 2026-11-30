@@ -6,7 +6,7 @@ test.use({ serviceWorkers: 'block', viewport: { width: 1440, height: 960 } })
 const savedImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP44BECAAO4AY3wUnHtAAAAAElFTkSuQmCC'
 const newImage = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQSb0PAAIZAWnh2HEpAAAAAElFTkSuQmCC'
 
-test('combined profiles restore and edit saved avatars without switching conversations', async ({ page }) => {
+test('combined profiles edit titles and saved avatars without switching conversations', async ({ page }) => {
   const app = await createBuiltApplication()
   try {
     const profile = app.gateway.profiles.find(profile => profile.name === 'research')
@@ -17,6 +17,9 @@ test('combined profiles restore and edit saved avatars without switching convers
     await page.addInitScript(image => {
       localStorage.setItem('hermes-web.browser.combined-profiles', 'true')
       localStorage.setItem('hermes.plugin.hermes-bots.bot-meta', JSON.stringify({ writer: { image } }))
+      localStorage.setItem('hermes.desktop.sidebar.gatewayGroups.v1.aliases', JSON.stringify({
+        [JSON.stringify(['local', 'research'])]: 'Old sidebar name'
+      }))
     }, savedImage)
     await page.route('**/api/athena/preferences', route => route.abort())
     await page.routeWebSocket(/\/api\/ws/, socket => {
@@ -52,12 +55,15 @@ test('combined profiles restore and edit saved avatars without switching convers
     await composer.fill('Keep this draft while editing another profile')
 
     const dialog = page.getByRole('dialog', { name: 'Edit profile', exact: true })
-    const editProfile = async () => {
-      await research.getByRole('button', { name: 'Group actions: Research' }).click()
-      await page.getByRole('menuitem', { name: 'Edit profile', exact: true }).click()
+    const editProfile = async name => {
+      await research.getByRole('button', { name: `Group actions: ${name}`, exact: true }).click()
+      const menu = page.getByRole('menu')
+      await expect(menu.getByRole('menuitem', { name: 'Rename profile', exact: true })).toHaveCount(0)
+      await menu.getByRole('menuitem', { name: 'Edit profile', exact: true }).click()
       await expect(dialog).toBeVisible()
     }
-    await editProfile()
+    await editProfile('Research')
+    await dialog.getByRole('textbox').first().fill('Research team')
     await expect(dialog.locator('img')).toHaveAttribute('src', savedImage)
     await dialog.getByText('Upload', { exact: true }).click()
     const chooser = page.waitForEvent('filechooser')
@@ -69,12 +75,13 @@ test('combined profiles restore and edit saved avatars without switching convers
     await expect.poll(() => writes.length).toBe(1)
     expect(writes[0]).toMatchObject({ name: 'research', asset: 'avatar', data: avatar })
     await expect(picture).toHaveAttribute('src', avatar)
+    await expect(research.getByRole('button', { name: 'Group actions: Research team', exact: true })).toBeVisible()
     await expect(composer).toHaveText('Keep this draft while editing another profile')
     expect(new URL(page.url()).hash).toBe('#/preview-week')
 
     await page.reload()
     await expect(picture).toHaveAttribute('src', avatar)
-    await editProfile()
+    await editProfile('Research team')
     await dialog.getByRole('button', { name: 'Remove image — use shape' }).click()
     await dialog.getByRole('button', { name: 'Save', exact: true }).click()
     await expect(dialog).toBeHidden()
