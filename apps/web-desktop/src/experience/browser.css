@@ -564,7 +564,6 @@ html[data-experience="browser"] span:has(> img[src*="nous-girl.jpg"]) { display:
 
 
 .browser-bots-heading { display:flex; align-items:center; justify-content:space-between; gap:var(--web-space-2); padding:var(--web-space-2) var(--web-space-2) var(--web-space-1); }
-.browser-bots-heading > span { font-size:var(--web-text-label); font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:var(--web-text-subtle); }
 .browser-bots-actions { display:flex; align-items:center; gap:var(--web-space-1); }
 .browser-bots-control[data-active] { color:var(--web-accent); }
 .browser-bots-search { display:flex; min-width:0; align-items:center; gap:var(--web-space-1); padding:0 var(--web-space-2) var(--web-space-1); }
@@ -597,6 +596,7 @@ html[data-experience="browser"] span:has(> img[src*="nous-girl.jpg"]) { display:
 
 .browser-roster-action-row { display: flex; align-items: center; min-width: 0; }
 .browser-roster-action-row > :first-child { flex: 1; min-width: 0; }
+.browser-roster-action-row > [data-roster-key] > div:first-child { overflow:hidden; border-radius:50%; }
 /* Bot rows keep one centered name line. The upstream content column contains
    the name/age row followed by optional handle/message details. */
 .browser-roster-action-row:has(> [data-roster-key]) { position:relative; }
