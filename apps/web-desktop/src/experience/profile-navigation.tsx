@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { BrowserAppRail, reorderableRailButton, type AppRailItem } from './app-rail'
 import type { BrowserProfile } from './contracts/profiles'
 import { BrowserActionSurface, type BrowserActionAnchor } from './ui/action-surface'
 import { BrowserToolbarButton } from './ui/toolbar-button'
 import { useMobileBrowser } from './ui/use-compact-browser'
 import { BotFace, avatarColor, Codicon, Tooltip, TooltipContent, TooltipTrigger } from '../upstream/browser-api'
-import { useBrowserProfileMenuActions } from '../upstream/profile-layout-menu'
+import { useBrowserProfileMenuActions } from '../upstream/profile-menu-actions'
 import { useBrowserEngine } from './engine'
 import { readHideAllProfilesButton, readHiddenProfiles, writeBrowserPreference } from './browser-preferences'
 import { restoreHiddenProfileGroups, useHiddenProfileGroups } from './profile-list-visibility'
@@ -35,16 +35,7 @@ export function BrowserProfileNavigation({ hidden = false, vertical = false, com
   const actionsTrigger = useRef<HTMLButtonElement>(null)
   const profileRail = useRef<HTMLDivElement>(null)
   const chatTrigger = useRef<HTMLButtonElement>(null)
-  const focusAfterLayoutChange = useRef(false)
-  const profileActions = useBrowserProfileMenuActions(combined, () => { focusAfterLayoutChange.current = true })
-  useLayoutEffect(() => {
-    if (!focusAfterLayoutChange.current) return
-    focusAfterLayoutChange.current = false
-    const rail = profileRail.current
-    const target = !vertical ? actionsTrigger.current : combined ? chatTrigger.current
-      : rail?.querySelector<HTMLButtonElement>('.browser-profile-choice[aria-pressed="true"]') ?? rail?.querySelector('.browser-profile-choice')
-    target?.focus({ preventScroll: true })
-  }, [combined, vertical])
+  const profileActions = useBrowserProfileMenuActions()
   const [hiddenProfiles, setHiddenProfiles] = useState<string[]>(readHiddenProfiles)
   const hiddenProfileGroups = useHiddenProfileGroups()
   const [hideAllProfilesButton, setHideAllProfilesButton] = useState(readHideAllProfilesButton)
@@ -156,12 +147,12 @@ export function BrowserProfileNavigation({ hidden = false, vertical = false, com
               afterClose: true,
               run: () => setEditingProfile(profileContextMenuPosition.profile)
             }] : []),
-            ...profileActions.manage
+            ...profileActions
           ]
         },
         {
           key: 'view',
-          actions: [profileActions.layout, ...(combined && hiddenProfileGroups.length > 0 ? [{
+          actions: [...(combined && hiddenProfileGroups.length > 0 ? [{
             key: 'restore-profiles',
             label: 'Restore all profiles',
             icon: <Codicon name="eye" size="1rem" />,

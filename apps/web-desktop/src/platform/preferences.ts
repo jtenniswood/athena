@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { atom, onMount } from 'nanostores'
 import { browserPreferences, createBrowserPreference, type PreferenceValues, type PreferenceDefinition } from '../../../../scripts/browser-preference-contract.mjs'
 import { saveSyncedPreference } from './preference-sync'
 
@@ -18,4 +19,15 @@ export function browserPreference<K extends SyncedPreference>(id: K) {
 export function useBrowserPreference<K extends SyncedPreference>(id: K): PreferenceValues[K] {
   const store = browserPreference(id)
   return useSyncExternalStore(store.subscribe, store.read, () => browserPreferences[id].defaultValue)
+}
+
+export function browserPreferenceAtom<K extends SyncedPreference>(id: K) {
+  const state = atom<PreferenceValues[K]>(browserPreferences[id].defaultValue)
+  onMount(state, () => {
+    const preference = browserPreference(id)
+    const update = () => state.set(preference.read())
+    update()
+    return preference.subscribe(update)
+  })
+  return state
 }

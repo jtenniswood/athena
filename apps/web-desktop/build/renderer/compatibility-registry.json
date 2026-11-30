@@ -365,7 +365,7 @@
     "kind": "browser-transform",
     "order": 20,
     "module": "store/layout.ts",
-    "reason": "Support the Show projects toggle, default to manual chat ordering, ignore retired status, project, and profile filters, and show every available session.",
+    "reason": "Persist project visibility per profile, default to manual chat ordering, ignore retired status, project, and profile filters, and show every available session.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
       {
@@ -392,16 +392,24 @@
     "sourceHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
     "sourceRoot": "renderer",
     "inputHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
-    "outputHash": "42189241a0367dd22fedd9b6848f21fb700abf1a457763e3bd83e20c3e269d9d"
+    "outputHash": "7bdc3aa97987674cfad08810ed9845dc061e60abb4849230f03fc753eea805aa"
   },
   {
     "name": "browser-session-filters",
     "kind": "browser-transform",
     "order": 20,
     "module": "app/chat/sidebar/filter-menu.tsx",
-    "reason": "Offer project and archived conversation filters while retaining sidebar shortcuts. Keep profile actions in the Profile actions menu.",
+    "reason": "Offer profile layout, project visibility in Separate view, and archived conversation filters. Keep profile restoration in Profile actions.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
+      {
+        "file": "tests/browser/browser.spec.mjs",
+        "scenario": "Filters switches profile layout by keyboard"
+      },
+      {
+        "file": "tests/browser/browser.spec.mjs",
+        "scenario": "Filters switches profile layout on touch"
+      },
       {
         "file": "tests/browser/browser.spec.mjs",
         "scenario": "Show projects toggles project headers without date dividers and survives reload"
@@ -434,7 +442,7 @@
     "sourceHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
     "sourceRoot": "renderer",
     "inputHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
-    "outputHash": "748c6af804d3daada6559f2dffa8106a5ef340ee1834d5d7ba64fc15eefeb73c"
+    "outputHash": "0e4bbfb19f4fb82a40ed1de334aeddfe348d367cc2165965093698c329f51a98"
   },
   {
     "name": "hidden-bot-roster",
@@ -661,7 +669,7 @@
     "kind": "replacement",
     "order": 10,
     "module": "app/chat/sidebar/session-row.tsx",
-    "reason": "Project engine-owned session metadata and commands into Athena-owned row presentation, browser gestures, sortable handles and owner-scoped previews. Preserve the direct archive command beside the menu.",
+    "reason": "Project engine-owned session metadata and commands into Athena-owned row presentation, browser gestures, sortable handles and owner-scoped previews. Provide direct archive and permanent delete actions for the relevant chat rows.",
     "owner": "apps/web-desktop/src/upstream/session-row.tsx",
     "tests": [
       {
@@ -679,6 +687,10 @@
       {
         "file": "tests/browser/browser.spec.mjs",
         "scenario": "hovered chat archive preserves the selected conversation and draft"
+      },
+      {
+        "file": "tests/browser/archive-retention.spec.mjs",
+        "scenario": "archived sidebar trash requires confirmation"
       }
     ],
     "removal": "Remove when Hermes provides an equivalent public row projection and command contract.",
@@ -2077,7 +2089,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
     "inputHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
-    "outputHash": "f87a4dc27bf228a9338d0675f7bb35695f05e9653155232453cf05b46e2bc502"
+    "outputHash": "a62dbc3fee29fd1d89204018c3619f0d1753f032196fce7a7374332d7e62c84d"
   },
   {
     "name": "browser-cron-jobs-section-styling",
@@ -2615,20 +2627,24 @@
     "sourceRoot": "renderer",
     "sourceHash": "f76e4e549d8335ba046d04f4be1ff8f80d2554930b529fd6ec797d6c47c2d0b0",
     "inputHash": "f76e4e549d8335ba046d04f4be1ff8f80d2554930b529fd6ec797d6c47c2d0b0",
-    "outputHash": "658b9f8db507600811a4715f269396acafc82b7b38496132fca98b804720af31",
+    "outputHash": "f7d04fba6a86593e2b14a97c6af80cb5b2c526538025034c6d5e42ebf9e5746b",
     "handlers": [
       "hideBrowserLocalProjectDirectory",
       "useBrowserArchivedSessionsTable"
     ],
-    "reason": "Hide the desktop-local project directory picker while keeping remote working-directory settings. Present archived sessions in a compact semantic table with previews, message counts, workspace labels, and the existing unarchive/delete actions.",
+    "reason": "Hide the desktop-local project directory picker while keeping remote working-directory settings. Present archived sessions in a compact semantic table with previews, message counts, workspace labels, and the existing unarchive/delete actions, and offer browser-based archive retention.",
     "owner": "apps/web-desktop/build/renderer/transforms/settings.ts",
     "tests": [
       {
         "file": "tests/browser/browser.spec.mjs",
         "scenario": "settings and command center use one upstream overlay and preserve the chat"
+      },
+      {
+        "file": "tests/browser/archive-retention.spec.mjs",
+        "scenario": "archive retention waits from observation and fences deletion against restores"
       }
     ],
-    "removal": "Remove once upstream offers a browser-compatible project directory picker and compact archived sessions table."
+    "removal": "Remove once upstream offers archive retention and a browser-compatible project directory picker and compact archived sessions table."
   },
   {
     "name": "browser-project-group-disclosure",

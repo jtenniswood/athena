@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 import { useEffect, useRef, useState, type Ref } from 'react'
 import { Codicon } from '../upstream/browser-api'
-import { ArchiveOwnerUnavailableError } from '../platform/archive-errors'
+import { SessionOwnerUnavailableError } from '../platform/session-owner-errors'
 import './archive-toast.css'
 
 export const ARCHIVE_TOASTS_ID = 'browser-archive-toasts'
@@ -31,7 +31,7 @@ function ArchiveToast({ notice }: { notice: ArchiveNotice }) {
     setPending(true)
     setErrorMessage(null)
     try { await notice.undo(); dismiss(notice.id) }
-    catch (error) { setErrorMessage(error instanceof ArchiveOwnerUnavailableError ? error.message : 'Could not unarchive chat. Try again.') }
+    catch (error) { setErrorMessage(error instanceof SessionOwnerUnavailableError ? error.message : 'Could not unarchive chat. Try again.') }
     finally { running.current = false; setPending(false) }
   }
   return <div className="browser-archive-toast" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
