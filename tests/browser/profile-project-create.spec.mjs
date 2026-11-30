@@ -6,6 +6,16 @@ let app
 test.beforeAll(async () => { app = await createBuiltApplication() })
 test.afterAll(async () => { await app?.close() })
 
+async function useCombinedProfiles(page) {
+  await page.route('**/api/athena/preferences', route => route.abort())
+  await page.addInitScript(() => {
+    localStorage.setItem('hermes-web.browser.combined-profiles', 'true')
+    localStorage.setItem('hermes-web.browser.hermes.desktop.sidebarAgentsGrouped.allProfiles', 'true')
+  })
+}
+
+const folderEntry = (name, path, isDirectory = true) => ({ name, path, isDirectory })
+
 for (const width of [1440, 390]) {
   test.describe(`${width}px`, () => {
     test.use({ viewport: { width, height: 960 }, hasTouch: width === 390 })
@@ -13,11 +23,7 @@ for (const width of [1440, 390]) {
       const writes = [], errors = []
       let savedProject
       page.on('pageerror', error => errors.push(error.message))
-      await page.route('**/api/athena/preferences', route => route.abort())
-      await page.addInitScript(() => {
-        localStorage.setItem('hermes-web.browser.combined-profiles', 'true')
-        localStorage.setItem('hermes-web.browser.hermes.desktop.sidebarAgentsGrouped.allProfiles', 'true')
-      })
+      await useCombinedProfiles(page)
       await page.route('**/api/profiles/projects/tree?**', route => {
         const profile = new URL(route.request().url()).searchParams.get('profile')
         const visible = savedProject && (!profile || profile === 'research')
@@ -61,8 +67,41 @@ for (const width of [1440, 390]) {
       await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
       await research.getByRole('button', { name: 'New project in Research', exact: true }).click()
       await expect(dialog).toBeVisible()
-      await dialog.getByRole('button', { name: 'Add folder', exact: true }).click()
-      await page.getByRole('button', { name: 'Select folder', exact: true }).click()
+      const defaultFolder = Promise.withResolvers()
+      const visited = []
+      await page.route('**/api/fs/default-cwd**', async route => {
+        await defaultFolder.promise
+        return route.fulfill({ json: { cwd: '/workspace', branch: 'main' } })
+      })
+      await page.route('**/api/fs/list?**', route => {
+        const { searchParams } = new URL(route.request().url())
+        const path = searchParams.get('path')
+        visited.push([path, searchParams.get('profile')])
+        return route.fulfill({ json: { entries: path === '/workspace'
+          ? [folderEntry('Athena', '/workspace/Athena'), folderEntry('README.md', '/workspace/README.md', false)]
+          : [folderEntry('docs', '/workspace/Athena/docs')] } })
+      })
+      const picker = page.getByRole('dialog', { name: 'Choose remote folder' })
+      const selectFolder = picker.getByRole('button', { name: 'Select folder', exact: true })
+      try {
+        await dialog.getByRole('button', { name: 'Add folder', exact: true }).click()
+        await expect(picker).toBeVisible()
+        await expect(picker.getByRole('status')).toHaveText('Loading files')
+        await expect(selectFolder).toBeDisabled()
+        expect(visited).toEqual([])
+      } finally {
+        defaultFolder.resolve()
+      }
+
+      const athena = picker.getByRole('button', { name: 'Athena', exact: true })
+      await expect(athena).toBeVisible()
+      await expect(picker.getByText('README.md')).toHaveCount(0)
+      await athena.click()
+      await expect(picker.getByRole('button', { name: 'docs', exact: true })).toBeVisible()
+      await picker.getByRole('button', { name: '..', exact: true }).click()
+      await expect(athena).toBeVisible()
+      expect(visited).toEqual([['/workspace', 'research'], ['/workspace/Athena', 'research']])
+      await selectFolder.click()
       await dialog.getByRole('textbox').first().fill('Research project')
       await dialog.getByRole('button', { name: 'Create', exact: true }).click()
       await expect(dialog).toBeHidden()
@@ -80,8 +119,51 @@ for (const width of [1440, 390]) {
       if (width === 390) await section.getByRole('button', { name: 'Plan a calmer working week', exact: true }).click()
       await expect(editor).toHaveText('Keep this draft while creating a project')
       expect(writes).toHaveLength(1)
-      expect(writes[0]).toMatchObject({ name: 'Research project', profile: 'research' })
+      expect(writes[0]).toMatchObject({ name: 'Research project', profile: 'research', folders: ['/workspace'] })
       expect(errors).toEqual([])
     })
   })
 }
+
+test('a failed workspace lookup still allows browsing and creating a folder', async ({ page }) => {
+  await useCombinedProfiles(page)
+  await page.goto(app.origin + '/#/preview-week')
+  await page.getByRole('button', { name: 'New project in Research', exact: true }).click()
+  const dialog = page.getByRole('dialog', { name: /New project.*research/i })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('textbox').first().fill('Keep this project name')
+
+  let created = false
+  let rootReads = 0
+  await page.route('**/api/fs/default-cwd**', route => route.fulfill({ status: 500, json: { detail: 'Workspace unavailable' } }))
+  await page.route('**/api/fs/list?**', route => {
+    const { searchParams } = new URL(route.request().url())
+    const entries = []
+    if (searchParams.get('path') === '/') {
+      rootReads++
+      entries.push(folderEntry('workspace', '/workspace'))
+      if (created) entries.push(folderEntry('fresh project', '/fresh project'))
+    }
+    return route.fulfill({ json: { entries } })
+  })
+  await page.route('**/api/files/mkdir**', route => {
+    expect(new URL(route.request().url()).searchParams.get('profile')).toBe('research')
+    expect(route.request().postDataJSON()).toEqual({ path: '/fresh project' })
+    created = true
+    return route.fulfill({ json: { path: '/fresh project' } })
+  })
+
+  await dialog.getByRole('button', { name: 'Add folder', exact: true }).click()
+  const picker = page.getByRole('dialog', { name: 'Choose remote folder' })
+  await expect(picker.getByRole('button', { name: 'workspace', exact: true })).toBeVisible()
+  await picker.getByRole('button', { name: 'New folder', exact: true }).click()
+  await picker.getByRole('textbox', { name: 'Folder name' }).fill('fresh project')
+  await picker.getByRole('button', { name: 'Create', exact: true }).click()
+  await picker.getByRole('button', { name: '..', exact: true }).click()
+  await expect(picker.getByRole('button', { name: 'fresh project', exact: true })).toBeVisible()
+  expect(rootReads).toBe(2)
+  await picker.getByRole('button', { name: 'fresh project', exact: true }).click()
+  await picker.getByRole('button', { name: 'Select folder', exact: true }).click()
+  await expect(dialog.getByRole('textbox').first()).toHaveValue('Keep this project name')
+  await expect(dialog.getByText('/fresh project', { exact: true })).toBeVisible()
+})

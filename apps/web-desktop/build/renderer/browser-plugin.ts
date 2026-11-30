@@ -333,7 +333,7 @@ function applyBrowserTransform(code: string, id: string, root: string, order: nu
     removeBrowserConversationalVoiceEntry: source => removeBrowserConversationalVoiceEntry(source),
     scopeBrowserStorage, filterBrowserNarrowNavigation: source => filterBrowserNarrowNavigation(source, root), closeBrowserWorkspacePanels,
     useBrowserProjectDeleteOwner: source => useBrowserProjectDeleteOwner(source, root),
-    useBrowserProjectCreateOwner, useBrowserProjectDialogOwner,
+    useBrowserProjectCreateOwner, useBrowserProjectDialogOwner: source => useBrowserProjectDialogOwner(source, root),
     exportBrowserStatusbarItem, filterBrowserActivityToasts,
     removeBrowserNewBotChatAction, removeBrowserOpenBotChatAction,
     useBrowserBotsPullRefresh: source => useBrowserBotsPullRefresh(source, root),
