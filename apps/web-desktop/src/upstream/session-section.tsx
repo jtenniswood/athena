@@ -3,7 +3,7 @@ import { SidebarDateDivider } from '@/app/chat/sidebar/chrome'
 import type { SidebarProjectTree, SidebarSessionGroup } from '@/app/chat/sidebar/projects'
 import { BrowserSidebarSection, type BrowserSidebarSectionModel } from '../experience/sidebar-section'
 import { browserProfileListRows } from './profile-list-rows'
-import { BrowserProfileProjects, browserProfileProjectGroups } from './profile-projects'
+import { browserProfileProjectGroups, renderBrowserProfileProjects } from './profile-projects'
 import { BrowserSessionReorderList } from './session-reorder-list'
 
 function SessionSectionFrame({ model: { sectionId, ...model }, children, footer }: {
@@ -26,9 +26,9 @@ export const browserSessionSectionPresentation = {
   reorderGroupedSessions: true,
   profileRows: browserProfileListRows,
   profileProjects: {
-    Render: BrowserProfileProjects,
+    Render: renderBrowserProfileProjects,
     ids(groups: SidebarSessionGroup[], projects: SidebarProjectTree[]) {
-      return groups.flatMap(group => browserProfileProjectGroups(group.sessions, projects).map(project => project.id))
+      return groups.flatMap(group => browserProfileProjectGroups(group.sessions, projects, group).map(project => project.id))
     }
   }
 }
