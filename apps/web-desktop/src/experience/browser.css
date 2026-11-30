@@ -398,6 +398,8 @@ body[data-hide-auxiliary-transcript-content] .browser-shell [data-slot="aui_assi
     still need their safe area, but the native drawer must match the chat top. */
  .browser-shell[data-android-app] .browser-navigation { padding-top:0; }
  .browser-navigation.is-open { transform:none; opacity:1; visibility:visible; }
+ /* Keep the Hermes menu portal above the compact drawer. */
+ body > [data-browser-portal-host="menu"] { z-index:62; }
  .browser-navigation-resizer { display:none; }
  .browser-scrim { display:block; position:absolute; inset:0; inset-inline-start:var(--browser-app-navigation-width); z-index:60; padding:0; border:0; background:#0004; cursor:default; }
 }
