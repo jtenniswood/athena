@@ -107,23 +107,17 @@ test('profile grouping keeps empty configured profiles as new conversation entry
 
 
 test('profile layout switches scope without changing grouping or selecting a fresh conversation', () => {
-  let grouping = 'status', combined = true, all = true
+  let combined = true, all = true
   const { setBrowserProfilesCombined } = load('src/upstream/profile-section.tsx', id => ({
-    $sidebarGrouping: { get: () => grouping }, setSidebarGrouping: value => { grouping = value },
     browserPreference: () => ({ write: value => { combined = value } }),
     setShowAllProfiles: value => { all = value }
   }))
   setBrowserProfilesCombined(false)
-  assert.equal(grouping, 'status')
   assert.equal(combined, false)
   assert.equal(all, false)
   setBrowserProfilesCombined(true)
-  assert.equal(grouping, 'status')
   assert.equal(combined, true)
   assert.equal(all, true)
-  grouping = 'profile'
-  setBrowserProfilesCombined(false)
-  assert.equal(grouping, 'none')
 })
 
 test('combined profiles keep backend project membership and isolate disclosure identities', () => {

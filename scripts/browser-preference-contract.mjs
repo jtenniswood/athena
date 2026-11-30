@@ -41,6 +41,11 @@ export const browserPreferences = Object.freeze({
     raw => [...new Set(list(raw))], JSON.stringify, { memoryOnFailure: true }),
   hiddenProfiles: definition('hermes-web.browser.hidden-profiles', 'experience/browser-preferences', empty, list, JSON.stringify),
   hiddenProfileGroups: definition('hermes-web.browser.hidden-profile-groups', 'experience/profile-list-visibility', empty, list, JSON.stringify, { memoryOnFailure: true }),
+  profileProjectVisibility: definition('hermes-web.browser.profile-project-visibility', 'upstream/profile-project-visibility', Object.freeze({}), raw => {
+    const value = json(raw)
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+    return Object.fromEntries(Object.entries(value).filter(([, visible]) => typeof visible === 'boolean'))
+  }, JSON.stringify, { memoryOnFailure: true }),
   hideAllProfilesButton: definition('hermes-web.browser.hide-all-profiles-button', 'experience/browser-preferences', false, raw => raw === 'true'),
   navigationTabs: definition('hermes-web.browser.navigation-tabs', 'experience/browser-preferences', NAVIGATION_TABS, raw => {
     const value = json(raw)
