@@ -1,13 +1,15 @@
 import { useStore } from '@nanostores/react'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { WEB_CONNECTION_ID } from '../platform/connection'
 import { hermesApi } from '@/api/client'
-import { $profiles, type AgentProfileRoute } from '@/store/profile'
+import { $profiles, normalizeProfileKey, type AgentProfileRoute } from '@/store/profile'
+import { $sidebarAllProfilesAgentsGrouped } from '@/store/layout'
 import type { SessionInfo } from '@/hermes'
 import type { NewSessionSplitHandler } from '@/app/chat/new-session-drag'
 import type { SidebarProjectTree, SidebarSessionGroup } from '@/app/chat/sidebar/projects'
 import { useWorkspaceNodeOpen } from '@/app/chat/sidebar/projects/model'
 import { BrowserProjectControllerSurface } from './sidebar-project'
+import { $browserProfileProjectVisibility, browserProfileShowsProjects } from './profile-project-visibility'
 
 type BrowserProfileProject = SidebarProjectTree & { savedProfiles?: ReadonlySet<string> }
 type BrowserProfileProjectGroup = SidebarSessionGroup & { project: SidebarProjectTree }
@@ -44,6 +46,13 @@ function profileRoute(sessions: SessionInfo[], group?: ProfileGroupOwner): Agent
   const session = sessions[0]
   if (group?.profile) return { connectionId: group.connectionId ?? WEB_CONNECTION_ID, profile: group.profile }
   if (session) return { connectionId: session.connection_id ?? WEB_CONNECTION_ID, profile: session.profile ?? 'default' }
+}
+
+export function useBrowserProfileProjectsVisible() {
+  const visibility = useStore($browserProfileProjectVisibility)
+  const fallback = useStore($sidebarAllProfilesAgentsGrouped)
+  return useCallback((profile: string | null | undefined) => browserProfileShowsProjects(visibility, normalizeProfileKey(profile), fallback),
+    [visibility, fallback])
 }
 
 /** Use the backend's project membership, scoped to the rows of one profile. */

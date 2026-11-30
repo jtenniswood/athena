@@ -14,7 +14,7 @@ import { pickBrowserFiles, isWebFileHandle, registerWebFile, webFileAsDataUrl } 
 import { writeClipboard } from '../platform/clipboard'
 import { mountedPluginFiles } from '../platform/plugin-files'
 import { stopBrowserPush } from '../platform/browser-push'
-import { archiveOwnerError } from '../platform/archive-errors'
+import { sessionOwnerError } from '../platform/session-owner-errors'
 import { androidPushGatewayUrl, resumeAndroidPush, stopAndroidPush } from '../platform/android-push'
 import { buildInfo } from '../build-info'
 import { openBrowserExternalLink } from './external-links'
@@ -154,7 +154,7 @@ export function createWebBridge(): Window['hermesDesktop'] {
         if (error instanceof TypeError || (error instanceof Error && /^(?:401:|403:|Hermes API returned HTML)/.test(error.message))) {
           requestBrowserSessionCheck()
         }
-        throw archiveOwnerError(request, error) ?? error
+        throw sessionOwnerError(request, error) ?? error
       } finally {
         // A read begun during a write must not be shared with a later caller.
         if (!read) startupReads.clear()

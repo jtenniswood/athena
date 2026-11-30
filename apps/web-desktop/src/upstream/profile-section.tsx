@@ -1,7 +1,6 @@
 import { useStore } from '@nanostores/react'
 import { useEffect } from 'react'
 import { browserPreference, useBrowserPreference } from '../platform/preferences'
-import { $sidebarGrouping, setSidebarGrouping } from '@/store/layout'
 import { $showAllProfiles, setShowAllProfiles } from '@/store/profile'
 import { useBrowserProfiles } from './profiles'
 import { avatarColor, BotFace } from './browser-api'
@@ -21,16 +20,9 @@ export function useBrowserProfileGrouping(): boolean {
 }
 
 export function setBrowserProfilesCombined(combined: boolean): void {
-  const grouping = $sidebarGrouping.get()
   browserPreference('combinedProfiles').write(combined)
   // Scope changes browse the same conversation; selecting a profile would start a fresh chat.
   setShowAllProfiles(combined)
-  setSidebarGrouping(grouping === 'profile' ? 'none' : grouping)
-}
-
-export function resetBrowserSidebarView(reset: () => void): void {
-  reset()
-  setBrowserProfilesCombined(true)
 }
 
 /** Reuse the profile's configured picture and display name in session headers. */

@@ -22,6 +22,7 @@ import { SESSION_ROW_AREAS } from '@/lib/session-row-slots'
 import { handoffOriginSource, sessionSourceLabel } from '@/lib/session-source'
 import { coarseElapsed } from '@/lib/time'
 import { useStoreSelector } from '@/lib/use-session-slice'
+import { confirm } from '@/store/confirm'
 import { $sidebarRowMeta } from '@/store/layout'
 import { normalizeProfileKey } from '@/store/profile'
 import { $projects } from '@/store/projects'
@@ -61,6 +62,13 @@ function SidebarSessionRowAdapter({ session, branchStem, isPinned, isSelected: s
   onToggleUnread, onResume, reorderable = false, dragging = false, dragHandleProps, showProfile = false, card = false, ...props }: SidebarSessionRowProps) {
   const { t } = useI18n(), r = t.sidebar.row
   const title = sessionTitle(session)
+  const archived = Boolean(session.archived)
+  const deleteArchived = async () => {
+    const copy = t.settings.sessions
+    if (await confirm({ title: copy.deleteConfirm(title), confirmLabel: copy.deletePermanently, destructive: true })) {
+      onDelete()
+    }
+  }
   const { cancelPrewarm, notePointerMove, startPrewarm } = useProfilePrewarm(session.profile)
   const density = useStore($sessionListDensity), rowMeta = useStore($sidebarRowMeta)
   const details = sessionRowDetails(session, { messageCount: t.sidebar.messageCount, toolCallCount: t.sidebar.toolCallCount })
@@ -95,14 +103,14 @@ function SidebarSessionRowAdapter({ session, branchStem, isPinned, isSelected: s
   if (pr) trailing.push(<PrTag key="pr" pr={pr} />)
   if (figures.length || showTail) trailing.push(<span key="figures" className="pointer-events-none whitespace-nowrap text-[0.625rem] leading-none text-(--ui-text-tertiary)">
     {showTail && head ? <span className="min-w-0 truncate">{head}{separator}</span> : head}
-    <span className={cn('session-row-tail inline-block min-w-5 text-right', !working && 'transition-opacity group-hover:opacity-0')}>{!showTail && head && separator}
+    <span className={cn('session-row-tail inline-block min-w-5 text-right', !archived && !working && 'transition-opacity group-hover:opacity-0')}>{!showTail && head && separator}
       {working ? <span className="browser-session-spinner" role="status" aria-label={r.sessionRunning} />
         : showUnread ? <span data-session-unread="" role="status" aria-label={r.finishedUnread} title={r.finishedUnread}
         className="inline-flex size-2.5 items-center justify-center align-middle"><span className="size-1.5 rounded-full bg-(--ui-blue)" /></span>
         : showAge ? <Tip label={absolute} side="top"><time aria-label={`${age}, ${absolute}`} dateTime={date.toISOString()} tabIndex={0}
         className="pointer-events-auto focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-sidebar-ring">{age}</time></Tip> : figures.at(-1)}
     </span></span>)
-  const menu = { archived: Boolean(session.archived), onArchive, onBranch, onDelete, onPin, onToggleUnread,
+  const menu = { archived, onArchive, onBranch, onDelete, onPin, onToggleUnread,
     pinned: isPinned, profile: session.profile, sessionId: session.id, title, unread }
   const handoff = handoffOriginSource(session.handoff_state, session.handoff_platform)
   const originLabel = handoff ? sessionSourceLabel(handoff) ?? handoff : null
@@ -119,12 +127,16 @@ function SidebarSessionRowAdapter({ session, branchStem, isPinned, isSelected: s
     trailing: <SessionRowSlot area={SESSION_ROW_AREAS.trailing} sessionId={sessionPinId(session)} />,
     figures: trailing.map((node, index) => <span key={index} className={cn(
       showTail && index === trailing.length - 1 && 'browser-session-status-figures',
-      !figures.length && !showTail && index === trailing.length - 1 && 'session-row-tail inline-flex min-w-5 justify-end transition-opacity group-hover:opacity-0'
+      !figures.length && !showTail && index === trailing.length - 1 && cn('session-row-tail inline-flex min-w-5 justify-end',
+        !archived && 'transition-opacity group-hover:opacity-0')
     )}>{node}</span>),
-    actions: <span data-browser-session-actions=""><SessionActionsMenu {...menu}><Button aria-label={r.sessionActions} size="icon" variant="ghost"
+    actions: <span data-browser-session-actions="" data-browser-archived-actions={archived ? '' : undefined}><SessionActionsMenu {...menu}><Button aria-label={r.sessionActions} size="icon" variant="ghost"
       className="size-5 rounded-[4px] bg-transparent text-transparent transition-colors duration-100 hover:bg-(--ui-control-active-background) hover:text-foreground focus-visible:bg-(--ui-control-active-background) focus-visible:text-foreground focus-visible:ring-0 data-[state=open]:bg-(--ui-control-active-background) data-[state=open]:text-foreground group-hover:text-(--ui-text-tertiary) [&_svg]:size-3.5!">
       <Codicon name="ellipsis" size="0.875rem" /></Button></SessionActionsMenu>
-      {!session.archived && <Tip label={r.archive} placement="toolbar"><Button type="button" className="browser-session-archive" aria-label={r.archive} size="icon" variant="ghost" onClick={onArchive}>
+      {archived
+        ? <Tip label={t.settings.sessions.deletePermanently} placement="toolbar"><Button type="button" aria-label={t.settings.sessions.deletePermanently}
+            size="icon" variant="ghost" onClick={() => void deleteArchived()}><Codicon name="trash" size="0.875rem" /></Button></Tip>
+        : <Tip label={r.archive} placement="toolbar"><Button type="button" className="browser-session-archive" aria-label={r.archive} size="icon" variant="ghost" onClick={onArchive}>
         <Codicon name="archive" size="0.875rem" />
       </Button></Tip>}
     </span>,
