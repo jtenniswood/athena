@@ -3911,11 +3911,11 @@
     "sourceRoot": "renderer",
     "sourceHash": "4773aedc4c66ac756abf31f97cd413694cbc246115768b174dfb48e6fc9d1cfb",
     "inputHash": "4773aedc4c66ac756abf31f97cd413694cbc246115768b174dfb48e6fc9d1cfb",
-    "outputHash": "3f2d82c2b58f46817761fcc2724bc2571e3f2b9860c9a38f39537b9e25ba4d0e",
+    "outputHash": "1c0b0723a7f8a616feb4a0d671bc0f012a0eb9e2709fd3078e6b31fd605ab97d",
     "handlers": [
       "useBrowserProjectDialogOwner"
     ],
-    "reason": "Show the destination profile in the create dialog and pass its captured profile to project creation.",
+    "reason": "Keep the project dialog scoped to its destination profile and open the browser folder picker before resolving its starting folder.",
     "owner": "apps/web-desktop/build/renderer/transforms/project-create.ts",
     "tests": [
       {
@@ -3923,7 +3923,7 @@
         "scenario": "combined profiles create projects in the chosen profile without losing the draft"
       }
     ],
-    "removal": "Remove when upstream project dialogs capture and display their destination profile."
+    "removal": "Remove when upstream project dialogs capture their destination profile and open the browser folder picker without waiting for the default folder."
   },
   {
     "name": "assistant-ui-message-runtime",
