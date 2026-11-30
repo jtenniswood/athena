@@ -3,7 +3,8 @@ export interface BrowserPaneContribution {
   data?: unknown
 }
 
-const CHROME_OWNED_PANES = new Set(['workspace', 'sessions', 'hermes-bots:pane', 'terminal'])
+const BOTS_PANE_ID = 'hermes-bots:pane'
+const CHROME_OWNED_PANES = new Set(['workspace', 'sessions', BOTS_PANE_ID, 'terminal'])
 
 /** Athena's conversation and navigation surfaces never become tool panels. */
 export function isBrowserToolPane(id: string): boolean {
@@ -16,5 +17,5 @@ export function browserPaneComposition<T extends BrowserPaneContribution>(panes:
   const workspacePanelIds = new Set(toolbarPanes.filter(pane =>
     (pane.data as { placement?: string } | undefined)?.placement !== 'main'
   ).map(pane => pane.id))
-  return { toolbarPanes, workspacePanelIds }
+  return { bots: panes.find(pane => pane.id === BOTS_PANE_ID), toolbarPanes, workspacePanelIds }
 }

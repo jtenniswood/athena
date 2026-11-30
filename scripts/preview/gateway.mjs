@@ -91,6 +91,7 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
     if (method === 'wake.status') return { available: false, enabled: false, listening: false }
     if (method === 'pet.info' || method === 'pet.info.meta') return { enabled: false, active: '', spritesheet: null }
     if (method === 'subagent.list') return { subagents: [] }
+    if (method === 'bot_delivery.list') return { deliveries: [] }
     if (method === 'subagent.roster') return { sessions: [] }
     if (method === 'approval.pending' && sessions.has(params.session_id)) return { approvals: [] }
     if (method === 'process.list') return { processes: [] }

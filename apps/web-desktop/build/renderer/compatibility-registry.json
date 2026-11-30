@@ -4065,32 +4065,6 @@
     "outputHash": "a709b20715d33573ace1cbdf4a38e5248aef90a2cf761a1cf677062092b198b8"
   },
   {
-    "name": "exclude-bundled-bot-mode",
-    "kind": "browser-transform",
-    "order": 20,
-    "module": "contrib/plugins.ts",
-    "reason": "Keep the upstream Bot Mode plugin out of Athena’s bundled plugin discovery.",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
-    "tests": [
-      {
-        "file": "tests/browser/browser.spec.mjs",
-        "scenario": "legacy Bots navigation opens chat history"
-      },
-      {
-        "file": "tests/browser/interruptions.spec.mjs",
-        "scenario": "phone navigation closes for session changes while preserving drafts"
-      }
-    ],
-    "removal": "Remove when bundled plugin discovery offers a browser exclusion list.",
-    "sourceHash": "98e4569661b3faf293ef868b6226a06025e4cda1c346194900a46c25272f4f19",
-    "outputHash": "8bf500a6df7d936f9eb5ce495e61a9fe62ea629c2d22c9a8df7c4ce050eeefe4",
-    "handlers": [
-      "excludeBundledBotMode"
-    ],
-    "sourceRoot": "renderer",
-    "inputHash": "98e4569661b3faf293ef868b6226a06025e4cda1c346194900a46c25272f4f19"
-  },
-  {
     "name": "browser-cloud-transfer-capability",
     "kind": "renderer-transform",
     "order": 30,
