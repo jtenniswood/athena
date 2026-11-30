@@ -80,8 +80,10 @@ export function useBrowserProfiles(): BrowserProfiles {
   const ordered = sortByProfileOrder(profiles, defaultProfile && !order.includes(defaultProfile.name) ? [defaultProfile.name, ...order] : order)
   const item = (name: string, displayName?: string): BrowserProfile => {
     const bot = browserProfileRosterRow(roster, name) ?? browserProfileRow(name)
-    const appearance = botAppearance(name, botRosterMeta(bot, metadata))
-    return { key: name, label: label(displayName || name), botName: bot.name, appearance: { color: appearance.color ?? null, image: appearance.image ?? null, shape: appearance.shape } }
+    const meta = botRosterMeta(bot, metadata)
+    const title = meta?.title ?? bot.ui_meta?.['hermes-bots']?.title ?? bot.title
+    const appearance = botAppearance(name, meta)
+    return { key: name, label: title?.trim() || label(displayName || name), botName: bot.name, appearance: { color: appearance.color ?? null, image: appearance.image ?? null, shape: appearance.shape } }
   }
   return {
     active,
