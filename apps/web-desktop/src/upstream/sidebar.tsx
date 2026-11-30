@@ -127,8 +127,9 @@ export function BrowserSidebarControllerSurface({ model: c }: { model: SidebarCo
     activeSessionId: c.activeSidebarSessionId, onArchiveSession: c.onArchiveSession, onBranchSession: c.onBranchSession,
     onDeleteSession: c.onDeleteSession, onResumeSession: c.onResumeSession, onToggleUnread: c.toggleUnread
   }
+  // Keep destinations already exposed through browser controls out of the sidebar links.
   const navigation = c.navItems.filter(item =>
-    item.id !== 'capabilities' && item.id !== 'new-session' && item.route !== KANBAN_ROUTE.path
+    !['capabilities', 'new-session', 'skills', 'messaging', 'artifacts'].includes(item.id) && item.route !== KANBAN_ROUTE.path
   ).map(item => ({
     id: item.id, label: s.nav[item.id] ?? item.label, icon: <item.icon className="size-4 shrink-0 text-[color-mix(in_srgb,currentColor_72%,transparent)]" />,
     active: (['messaging', 'artifacts', 'cron'].includes(item.id) && c.currentView === item.id) ||
