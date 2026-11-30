@@ -318,7 +318,16 @@ function OptionGlyph({ option }: { option: Option }) {`
   const owner = JSON.stringify(path.join(root, 'src/experience/sidebar-shortcuts'))
   const profilesOwner = JSON.stringify(path.join(root, 'src/experience/profile-list-visibility'))
   output = replaceBrowserContract(output, [
-    ["  const grouping = useStore($sidebarGrouping)", "  const grouping = useStore($sidebarGrouping)\n  const combinedProfiles = useBrowserProfileGrouping()"],
+    ["  const grouping = useStore($sidebarGrouping)", "  const grouping = useStore($sidebarGrouping)\n  const combinedProfiles = useBrowserProfileGrouping()\n  const mobile = useMobileBrowser()"],
+    ['      <DropdownMenuContent align="start" className="min-w-52">', `      <DropdownMenuContent align="start" className="min-w-52" portalContainer={mobile ? document.body : undefined}>
+        <DropdownMenuRadioGroup aria-label="Profile layout"
+          value={combinedProfiles ? 'combined' : 'separate'}
+          onValueChange={value => setBrowserProfilesCombined(value === 'combined')}>
+          <DropdownMenuLabel>Profile layout</DropdownMenuLabel>
+          <DropdownMenuRadioItem value="combined" onSelect={keepOpen}>Combined</DropdownMenuRadioItem>
+          <DropdownMenuRadioItem value="separate" onSelect={keepOpen}>Separate</DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>
+        <DropdownMenuSeparator />`],
     ["? projects.map(project => project.id)", "? combinedProfiles ? listGroupIds : projects.map(project => project.id)"],
     [sidebarSourceBlock(output, "  const GROUPING_OPTIONS", "  const ROW_META"), ""],
     [sidebarSourceBlock(output, "  const groupings =", "  const rowMetaOptions"), ""],
@@ -342,8 +351,6 @@ function OptionGlyph({ option }: { option: Option }) {`
     [sidebarSourceBlock(output, "  const STATUS_FILTERS:", "  const grouping"), ""],
     [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger>{f.status}", "          {/* `gh`"), ""],
     ["import { sessionDotClassName } from '@/app/chat/session-status-dot'\n", ""],
-    ["  DropdownMenuRadioGroup,\n", ""],
-    ["  DropdownMenuRadioItem,\n", ""],
     [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger>{f.profile}", "          {projects.length > 1"), ""],
     ["  $sidebarProfileFilter,\n", ""],
     ["  toggleSidebarProfileFilter,\n", ""],
@@ -374,7 +381,9 @@ function OptionGlyph({ option }: { option: Option }) {`
     ['{viewCustomized && <DropdownMenuItem onSelect={resetSidebarView}', '{(viewCustomized || !combinedProfiles) && <DropdownMenuItem onSelect={() => resetBrowserSidebarView(resetSidebarView)}']
   ])
   const sectionOwner = JSON.stringify(path.join(root, 'src/upstream/profile-section'))
-  return `import { useBrowserProfileGrouping, resetBrowserSidebarView } from ${sectionOwner}\n` +
+  const compactOwner = JSON.stringify(path.join(root, 'src/experience/ui/use-compact-browser'))
+  // Mobile sheets are positioned relative to the viewport instead of the anchored menu host.
+  return `import { useBrowserProfileGrouping, resetBrowserSidebarView, setBrowserProfilesCombined } from ${sectionOwner}\nimport { useMobileBrowser } from ${compactOwner}\n` +
     `import { BrowserRestoreProfilesItem } from ${profilesOwner}\nimport { browserSidebarActionLabel, useBrowserSidebarShortcuts } from ${owner}\n` + output.replace(target, target + hideDesktopOnlyRows)
 }
 
