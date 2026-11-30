@@ -661,7 +661,7 @@
     "kind": "replacement",
     "order": 10,
     "module": "app/chat/sidebar/session-row.tsx",
-    "reason": "Project engine-owned session metadata and commands into Athena-owned row presentation, browser gestures, sortable handles and owner-scoped previews. Preserve the direct archive command beside the menu.",
+    "reason": "Project engine-owned session metadata and commands into Athena-owned row presentation, browser gestures, sortable handles and owner-scoped previews. Provide direct archive and permanent delete actions for the relevant chat rows.",
     "owner": "apps/web-desktop/src/upstream/session-row.tsx",
     "tests": [
       {
@@ -679,6 +679,10 @@
       {
         "file": "tests/browser/browser.spec.mjs",
         "scenario": "hovered chat archive preserves the selected conversation and draft"
+      },
+      {
+        "file": "tests/browser/archive-retention.spec.mjs",
+        "scenario": "archived sidebar trash requires confirmation"
       }
     ],
     "removal": "Remove when Hermes provides an equivalent public row projection and command contract.",
@@ -2615,20 +2619,24 @@
     "sourceRoot": "renderer",
     "sourceHash": "f76e4e549d8335ba046d04f4be1ff8f80d2554930b529fd6ec797d6c47c2d0b0",
     "inputHash": "f76e4e549d8335ba046d04f4be1ff8f80d2554930b529fd6ec797d6c47c2d0b0",
-    "outputHash": "658b9f8db507600811a4715f269396acafc82b7b38496132fca98b804720af31",
+    "outputHash": "f7d04fba6a86593e2b14a97c6af80cb5b2c526538025034c6d5e42ebf9e5746b",
     "handlers": [
       "hideBrowserLocalProjectDirectory",
       "useBrowserArchivedSessionsTable"
     ],
-    "reason": "Hide the desktop-local project directory picker while keeping remote working-directory settings. Present archived sessions in a compact semantic table with previews, message counts, workspace labels, and the existing unarchive/delete actions.",
+    "reason": "Hide the desktop-local project directory picker while keeping remote working-directory settings. Present archived sessions in a compact semantic table with previews, message counts, workspace labels, and the existing unarchive/delete actions, and offer browser-based archive retention.",
     "owner": "apps/web-desktop/build/renderer/transforms/settings.ts",
     "tests": [
       {
         "file": "tests/browser/browser.spec.mjs",
         "scenario": "settings and command center use one upstream overlay and preserve the chat"
+      },
+      {
+        "file": "tests/browser/archive-retention.spec.mjs",
+        "scenario": "archive retention waits from observation and fences deletion against restores"
       }
     ],
-    "removal": "Remove once upstream offers a browser-compatible project directory picker and compact archived sessions table."
+    "removal": "Remove once upstream offers archive retention and a browser-compatible project directory picker and compact archived sessions table."
   },
   {
     "name": "browser-project-group-disclosure",
