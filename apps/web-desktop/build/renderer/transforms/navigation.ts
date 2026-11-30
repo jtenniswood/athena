@@ -278,6 +278,13 @@ function sidebarSourceBlock(source: string, first: string, next: string): string
 export function filterBrowserSessionMenu(source: string, root: string): string {
   const target = 'function OptionCheckbox({ checked, onCheck, option }: { checked: boolean; onCheck: () => void; option: Option }) {'
   if (source.split(target).length !== 2) throw new Error('Browser session filter menu target changed')
+  const archivedRow = `          <OptionCheckbox
+            checked={showArchived}
+            onCheck={() => setSidebarShowArchived(!showArchived)}
+            option={{ id: 'archived', label: f.archived }}
+          />
+
+`
   const replacements: [string, string][] = [
     [
       "      {option.label}\n    </DropdownMenuCheckboxItem>",
@@ -336,8 +343,8 @@ function OptionGlyph({ option }: { option: Option }) {`
             onCheck={() => setSidebarGrouping(grouping === 'project' ? 'none' : 'project')}
             option={{ icon: 'root-folder', id: 'show-projects', label: 'Show projects' }}
           />
-
-`],
+${archivedRow.replace('f.archived', "showArchived ? 'Hide archived' : 'Show archived'")}`],
+    [archivedRow, ''],
     [sidebarSourceBlock(output, "  const STATUS_FILTERS:", "  const grouping"), ""],
     [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger>{f.status}", "          {/* `gh`"), ""],
     ["import { sessionDotClassName } from '@/app/chat/session-status-dot'\n", ""],
