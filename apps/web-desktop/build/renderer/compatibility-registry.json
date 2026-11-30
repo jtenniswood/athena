@@ -399,9 +399,17 @@
     "kind": "browser-transform",
     "order": 20,
     "module": "app/chat/sidebar/filter-menu.tsx",
-    "reason": "Offer independent profile layout and project visibility controls while retaining sidebar shortcuts and profile visibility actions. Keep profile creation and import in the Profiles menu and hide retired filter controls.",
+    "reason": "Offer Combined and Separate profile layouts alongside project visibility in Filters. Retain sidebar shortcuts and the profile restoration action.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
+      {
+        "file": "tests/browser/browser.spec.mjs",
+        "scenario": "Filters switches profile layout by keyboard"
+      },
+      {
+        "file": "tests/browser/browser.spec.mjs",
+        "scenario": "Filters switches profile layout on touch"
+      },
       {
         "file": "tests/browser/browser.spec.mjs",
         "scenario": "Show projects toggles project headers without date dividers and survives reload"
@@ -434,7 +442,7 @@
     "sourceHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
     "sourceRoot": "renderer",
     "inputHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
-    "outputHash": "c8b86377d3671101b1804127303cd51aedb3f1f1cb0bbd2033f82d5252eac556"
+    "outputHash": "6ecd35ad3b8a9554f46fcd0099224a78032957b101cd6e04afe02530492f4f09"
   },
   {
     "name": "hidden-bot-roster",
