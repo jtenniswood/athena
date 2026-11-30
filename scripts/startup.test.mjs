@@ -9,7 +9,7 @@ import * as preferenceContract from './browser-preference-contract.mjs'
 const root = path.resolve('apps/web-desktop/src')
 
 function startupHarness({ configurationError, rendererError, existingBridge, signInReady = Promise.resolve(), preferencesReady = Promise.resolve() } = {}) {
-  const state = { configured: false, tracking: false, tokenConsumed: false, signedIn: false, engineRegistered: false, windowsReady: false, sessionRoutesReady: false, summariesReady: false, notificationsReady: false, preferencesLoaded: false, shellInitialized: false, rendererLoaded: false }
+  const state = { configured: false, tracking: false, tokenConsumed: false, signedIn: false, engineRegistered: false, windowsReady: false, sessionRoutesReady: false, summariesReady: false, retentionReady: false, notificationsReady: false, preferencesLoaded: false, shellInitialized: false, rendererLoaded: false }
   const listeners = new Map()
   const storage = new Map([['hermes-web.comparison.profile', 'saved-profile']])
   const window = {
@@ -69,6 +69,10 @@ function startupHarness({ configurationError, rendererError, existingBridge, sig
       assert.equal(state.preferencesLoaded, true, 'summary caches require the verified account')
       return { installBrowserSessionSummaries() { state.summariesReady = true; return () => { state.summariesReady = false } } }
     },
+    'upstream/archive-retention.ts': () => {
+      assert.equal(state.engineRegistered && state.preferencesLoaded, true, 'archive retention requires the engine and verified account')
+      return { installArchiveRetention() { state.retentionReady = true; return () => { state.retentionReady = false } } }
+    },
     'upstream/browser-windows.ts': () => {
       assert.ok(window.hermesDesktop)
       assert.equal(state.engineRegistered, true, 'window helper dependencies must not evaluate before engine registration')
@@ -86,6 +90,7 @@ function startupHarness({ configurationError, rendererError, existingBridge, sig
       assert.equal(state.sessionRoutesReady, true)
       assert.equal(state.notificationsReady, true)
       assert.equal(state.summariesReady, true)
+      assert.equal(state.retentionReady, true)
       assert.ok(window.hermesDesktop)
       assert.ok(listeners.has('contextmenu'))
       assert.equal(new URL(window.location.href).searchParams.has('win'), false)
@@ -183,6 +188,7 @@ test('renderer load errors reach the caller unchanged for startup recovery', asy
   assert.equal(harness.state.sessionRoutesReady, false)
   assert.equal(harness.state.notificationsReady, false)
   assert.equal(harness.state.summariesReady, false)
+  assert.equal(harness.state.retentionReady, false)
 })
 
 test('explicit bridge installation preserves a preinstalled bridge', async () => {
