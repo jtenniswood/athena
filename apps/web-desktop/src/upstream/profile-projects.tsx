@@ -1,17 +1,54 @@
-import { useRef, type ReactNode } from 'react'
+import { useStore } from '@nanostores/react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { WEB_CONNECTION_ID } from '../platform/connection'
-import type { AgentProfileRoute } from '@/store/profile'
+import { hermesApi } from '@/api/client'
+import { $profiles, type AgentProfileRoute } from '@/store/profile'
 import type { SessionInfo } from '@/hermes'
 import type { NewSessionSplitHandler } from '@/app/chat/new-session-drag'
 import type { SidebarProjectTree, SidebarSessionGroup } from '@/app/chat/sidebar/projects'
 import { useWorkspaceNodeOpen } from '@/app/chat/sidebar/projects/model'
 import { BrowserProjectControllerSurface } from './sidebar-project'
 
+type BrowserProfileProject = SidebarProjectTree & { savedProfiles?: ReadonlySet<string> }
 type BrowserProfileProjectGroup = SidebarSessionGroup & { project: SidebarProjectTree }
+type ProfileGroupOwner = Pick<SidebarSessionGroup, 'connectionId' | 'profile'>
+
+const isSavedProject = (project: SidebarProjectTree) => !project.isAuto && !project.isNoProject
+
+/** The combined tree has no owner for an empty project. Read each profile's saved IDs from the scoped tree. */
+export function useBrowserProfileProjectOverview(projects: SidebarProjectTree[] | undefined, combined: boolean) {
+  const profiles = useStore($profiles)
+  const [savedIds, setSavedIds] = useState<ReadonlyMap<string, ReadonlySet<string>>>(new Map())
+
+  useEffect(() => {
+    if (!combined || !projects?.some(isSavedProject)) return
+    let current = true
+    for (const { name } of profiles) {
+      void hermesApi<{ projects: SidebarProjectTree[]; errors?: unknown[] }>({
+        path: '/api/profiles/projects/tree?preview_limit=0', profile: name
+      }).then(result => {
+        if (!current || result.errors?.length) return
+        const ids = new Set(result.projects.filter(isSavedProject).map(project => project.id))
+        setSavedIds(previous => new Map(previous).set(name, ids))
+      }).catch(() => { /* Keep the last successful ownership data until the next tree refresh. */ })
+    }
+    return () => { current = false }
+  }, [combined, profiles, projects])
+
+  return useMemo(() => combined ? projects?.map(project => isSavedProject(project) ? {
+    ...project, savedProfiles: new Set(profiles.filter(({ name }) => savedIds.get(name)?.has(project.id)).map(({ name }) => name))
+  } : project) : projects, [combined, profiles, projects, savedIds])
+}
+
+function profileRoute(sessions: SessionInfo[], group?: ProfileGroupOwner): AgentProfileRoute | undefined {
+  const session = sessions[0]
+  if (group?.profile) return { connectionId: group.connectionId ?? WEB_CONNECTION_ID, profile: group.profile }
+  if (session) return { connectionId: session.connection_id ?? WEB_CONNECTION_ID, profile: session.profile ?? 'default' }
+}
 
 /** Use the backend's project membership, scoped to the rows of one profile. */
-export function browserProfileProjectGroups(sessions: SessionInfo[], projects: SidebarProjectTree[]): BrowserProfileProjectGroup[] {
-  const owner = sessions[0]
+export function browserProfileProjectGroups(sessions: SessionInfo[], projects: BrowserProfileProject[], profileGroup?: ProfileGroupOwner): BrowserProfileProjectGroup[] {
+  const owner = profileRoute(sessions, profileGroup)
   if (!owner) return []
   const remaining = new Set(sessions)
   const groups: BrowserProfileProjectGroup[] = []
@@ -20,20 +57,21 @@ export function browserProfileProjectGroups(sessions: SessionInfo[], projects: S
       ...(project.previewSessions ?? []), ...project.repos.flatMap(repo => repo.groups.flatMap(group => group.sessions))
     ].map(session => session.id))
     const rows = sessions.filter(session => remaining.has(session) && members.has(session.id))
-    if (!rows.length) continue
+    if (!rows.length && !project.savedProfiles?.has(owner.profile)) continue
     rows.forEach(session => remaining.delete(session))
-    groups.push({ id: JSON.stringify(['profile-project', owner.connection_id, owner.profile, project.id]),
+    groups.push({ id: JSON.stringify(['profile-project', owner.connectionId, owner.profile, project.id]),
       label: project.label, path: project.path, sessions: rows, mode: 'workspace', project })
   }
   const home = projects.find(project => project.isNoProject)
-  if (remaining.size) groups.unshift({ id: JSON.stringify(['profile-project', owner.connection_id, owner.profile, 'home']),
+  if (remaining.size) groups.unshift({ id: JSON.stringify(['profile-project', owner.connectionId, owner.profile, 'home']),
     label: home?.label ?? 'Home', path: null, sessions: [...remaining], mode: 'workspace', isHome: true,
     project: home ?? { id: '__no_project__', label: 'Home', path: null, isNoProject: true, repos: [], sessionCount: remaining.size } })
   return groups
 }
 
 interface BrowserProfileProjectsProps {
-  sessions: SessionInfo[]; projects: SidebarProjectTree[]; renderRows(items: SessionInfo[]): ReactNode
+  sessions: SessionInfo[]; projects: BrowserProfileProject[]; renderRows(items: SessionInfo[]): ReactNode
+  profileGroup?: ProfileGroupOwner
   activeProjectId?: string | null
   onEnterProject?(id: string): void
   onNewSession?(path: string | null, owner?: AgentProfileRoute): void
@@ -43,7 +81,7 @@ interface BrowserProfileProjectsProps {
 /** Share project presentation and menus while keeping each profile's disclosure and rows separate. */
 export function BrowserProfileProjectRow({ group, renderRows, activeProjectId, onEnterProject, onNewSession, onNewSessionSplit }: {
   group: BrowserProfileProjectGroup
-} & Omit<BrowserProfileProjectsProps, 'sessions' | 'projects'>) {
+} & Omit<BrowserProfileProjectsProps, 'sessions' | 'projects' | 'profileGroup'>) {
   const [open, toggleOpen] = useWorkspaceNodeOpen(group.id)
   const rowRef = useRef<HTMLDivElement>(null)
   const project = group.project
@@ -55,10 +93,10 @@ export function BrowserProfileProjectRow({ group, renderRows, activeProjectId, o
   }} />
 }
 
-export function BrowserProfileProjects({ sessions, projects, renderRows, activeProjectId, onEnterProject, onNewSession, onNewSessionSplit }: BrowserProfileProjectsProps) {
-  const owner = sessions[0] ? { connectionId: sessions[0].connection_id ?? WEB_CONNECTION_ID, profile: sessions[0].profile ?? 'default' } : undefined
-  return browserProfileProjectGroups(sessions, projects).map(group => <BrowserProfileProjectRow key={group.id} group={group} renderRows={renderRows}
+export function renderBrowserProfileProjects({ sessions, projects, profileGroup, renderRows, activeProjectId, onEnterProject, onNewSession, onNewSessionSplit }: BrowserProfileProjectsProps) {
+  const owner = profileRoute(sessions, profileGroup)
+  return browserProfileProjectGroups(sessions, projects, profileGroup).map(group => <BrowserProfileProjectRow key={group.id} group={group} renderRows={renderRows}
     activeProjectId={activeProjectId} onEnterProject={onEnterProject} onNewSession={onNewSession ? path => onNewSession(path, owner) : undefined}
-    onNewSessionSplit={onNewSessionSplit ? (dir, options) => onNewSessionSplit(dir, { ...options, profile: sessions[0]?.profile,
+    onNewSessionSplit={onNewSessionSplit ? (dir, options) => onNewSessionSplit(dir, { ...options, profile: owner?.profile,
       route: owner }) : undefined} />)
 }
