@@ -80,10 +80,10 @@ export function BrowserProfileGroupControllerSurface({ model }: { model: Profile
   const editProfileLabel = useBots().bot.editTitle
   const { group, sessions, sortable } = model
   const projectsVisible = useBrowserProfileProjectsVisible()
-  const renameLabel = group.profile ? 'Rename profile' : copy.rename
+  const canRenameGroup = !group.profile
   const browserProfile = useBrowserProfileSection(group.profile)
   const [editingProfile, setEditingProfile] = useState(false)
-  const label = model.alias || browserProfile?.label || model.label
+  const label = browserProfile?.label || model.label
   const figures = useBrowserSidebarFigures(model.usage ? { tokens: model.usage.tokens, costUsd: model.usage.cost_usd } : undefined)
   const toggle = () => toggleGatewayGroup(group.id)
   const showProjects = Boolean(browserProfile && group.profile && !model.embedded && projectsVisible(group.profile))
@@ -96,7 +96,7 @@ export function BrowserProfileGroupControllerSurface({ model }: { model: Profile
           <DropdownMenuCheckboxItem checked={showProjects} onSelect={() => setBrowserProfileProjectsVisible(group.profile!, !showProjects)}>Show projects</DropdownMenuCheckboxItem>
           <BrowserHideProfileItem profile={group.profile} />
         </>}
-        <DropdownMenuItem onSelect={() => { model.setDraft(model.alias || ''); model.setRenaming(true) }}>{renameLabel}</DropdownMenuItem>
+        {canRenameGroup && <DropdownMenuItem onSelect={() => { model.setDraft(model.alias || ''); model.setRenaming(true) }}>{copy.rename}</DropdownMenuItem>}
         <DropdownMenuItem disabled={model.first} onSelect={() => model.onMove(-1)}>{copy.moveUp}</DropdownMenuItem>
         <DropdownMenuItem disabled={model.last} onSelect={() => model.onMove(1)}>{copy.moveDown}</DropdownMenuItem>
       </DropdownMenuContent>
@@ -116,9 +116,9 @@ export function BrowserProfileGroupControllerSurface({ model }: { model: Profile
       <Codicon name="add" size="0.75rem" />
     </Button>}
   </div>
-  const dialog = <Dialog onOpenChange={model.setRenaming} open={model.renaming}><DialogContent>
+  const dialog = canRenameGroup && <Dialog onOpenChange={model.setRenaming} open={model.renaming}><DialogContent>
     <form className="grid gap-4" onSubmit={event => { event.preventDefault(); renameGatewayGroup(group.id, model.draft); model.setRenaming(false) }}>
-      <DialogHeader><DialogTitle>{renameLabel}</DialogTitle><DialogDescription>{copy.aliasHint}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle>{copy.rename}</DialogTitle><DialogDescription>{copy.aliasHint}</DialogDescription></DialogHeader>
       <Input aria-label={copy.aliasLabel} autoFocus maxLength={120} onChange={event => model.setDraft(event.target.value)} placeholder={group.label} value={model.draft} />
       <DialogFooter>
         <Button className="sm:mr-auto" disabled={!model.alias} onClick={() => { renameGatewayGroup(group.id, ''); model.setRenaming(false) }} type="button" variant="outline">{copy.resetName}</Button>
