@@ -98,9 +98,9 @@ test('combined profiles edit titles and saved avatars without switching conversa
 })
 
 test.describe('phone history', () => {
-  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true })
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, reducedMotion: 'reduce' })
 
-  test('opens the profile avatar editor from the group menu', async ({ page }) => {
+  test('opens the profile editor from the mobile profile menu sheet', async ({ page }) => {
     const app = await createBuiltApplication()
     try {
       await page.route('**/api/athena/preferences', route => route.abort())
@@ -108,7 +108,14 @@ test.describe('phone history', () => {
       await page.goto(app.origin + '/#/preview-week')
       const history = page.locator('#browser-navigation')
       await history.getByRole('button', { name: 'Group actions: Research' }).tap()
-      await page.getByRole('menuitem', { name: 'Edit profile', exact: true }).tap()
+      const menu = page.getByRole('menu', { name: 'Group actions: Research' })
+      await expect(menu).toBeVisible()
+      const bounds = await menu.boundingBox()
+      const viewport = page.viewportSize()
+      expect(bounds.x).toBeCloseTo(0, 0)
+      expect(bounds.width).toBeCloseTo(viewport.width, 0)
+      expect(bounds.y + bounds.height).toBeCloseTo(viewport.height, 0)
+      await menu.getByRole('menuitem', { name: 'Edit profile', exact: true }).tap()
       const dialog = page.getByRole('dialog', { name: 'Edit profile', exact: true })
       await expect(dialog).toBeVisible()
       await dialog.getByText('Upload', { exact: true }).tap()
