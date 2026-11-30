@@ -2268,31 +2268,36 @@ test('Show projects toggles project headers without date dividers and survives r
   await page.route('**/api/athena/preferences', route => route.abort())
   const sessionIds = ['preview-week', 'preview-idea']
   await page.route('**/api/profiles/projects/tree?**', route => route.fulfill({ json: {
-    projects: [{ id: 'test-project', label: 'Test project', path: '/workspace/test', sessionCount: 2, sessionIds, repos: [] }],
+    projects: [
+      { id: 'test-project', label: 'Test project', path: '/workspace/test', sessionCount: 1, sessionIds: ['preview-week'], repos: [] },
+      { id: 'other-project', label: 'Other project', path: '/workspace/other', sessionCount: 1, sessionIds: ['preview-idea'], repos: [] }
+    ],
     active_id: null, scoped_session_ids: sessionIds
   } }))
   await page.addInitScript(() => {
     localStorage.setItem('hermes-web.browser.hermes.desktop.sidebarGrouping', 'date')
     localStorage.setItem('hermes-web.browser.hermes.desktop.sidebarStatusFilter', '["working"]')
+    localStorage.setItem('hermes-web.browser.hermes.desktop.sidebarProjectFilter', '["test-project"]')
   })
   await open(page)
   const sidebar = page.locator('.browser-sessions-pane')
   const dividers = sidebar.locator('[data-browser-group-header]').filter({ hasText: /^(Earlier today|Yesterday|Earlier this week|Last week|Earlier this month)$/i })
-  const project = sidebar.locator('[data-sessions-project="test-project"]')
+  const projectRows = sidebar.locator('[data-sessions-project="test-project"], [data-sessions-project="other-project"]')
   const olderSession = sidebar.getByText('Explore a product idea', { exact: true }).first()
   const filters = page.getByRole('button', { name: 'Filters', exact: true })
   const projects = page.getByRole('menuitemcheckbox', { name: 'Show projects', exact: true })
   const expectView = async (showProjects) => {
     await expect(olderSession).toBeVisible()
     await expect(dividers).toHaveCount(0)
-    await expect(project).toHaveCount(showProjects ? 1 : 0)
+    await expect(projectRows).toHaveCount(showProjects ? 2 : 0)
   }
 
   await expectView(false)
   await filters.click()
-  for (const name of ['Grouping', 'Ordering', 'Status']) {
+  for (const name of ['Grouping', 'Ordering', 'Status', 'Project']) {
     await expect(page.getByRole('menuitem', { name, exact: true })).toHaveCount(0)
   }
+  await expect(page.getByRole('menuitemcheckbox', { name: 'Archived', exact: false })).toBeVisible()
   await expect(projects).toHaveAttribute('aria-checked', 'false')
   await projects.click()
   await expect(projects).toBeChecked()
