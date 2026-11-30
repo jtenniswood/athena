@@ -278,13 +278,6 @@ function sidebarSourceBlock(source: string, first: string, next: string): string
 export function filterBrowserSessionMenu(source: string, root: string): string {
   const target = 'function OptionCheckbox({ checked, onCheck, option }: { checked: boolean; onCheck: () => void; option: Option }) {'
   if (source.split(target).length !== 2) throw new Error('Browser session filter menu target changed')
-  const archivedRow = `          <OptionCheckbox
-            checked={showArchived}
-            onCheck={() => setSidebarShowArchived(!showArchived)}
-            option={{ id: 'archived', label: f.archived }}
-          />
-
-`
   const replacements: [string, string][] = [
     [
       "      {option.label}\n    </DropdownMenuCheckboxItem>",
@@ -298,19 +291,7 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
     read: { disabled: unreadIds.length === 0, run: markAllSessionsRead }
   })`
     ],
-    [
-      'function OptionGlyph({ option }: { option: Option }) {',
-      `const OPTION_ICONS: Record<string, string> = { 'all-profiles': 'account', archived: 'archive' }
-
-function OptionGlyph({ option }: { option: Option }) {`
-    ],
-    [
-      "  return option.icon ? <Codicon className=\"text-(--ui-text-tertiary)\" name={option.icon} size=\"0.8125rem\" /> : null",
-      "  const icon = option.icon || OPTION_ICONS[option.id]\n  return icon ? <Codicon className=\"text-(--ui-text-tertiary)\" name={icon} size=\"0.8125rem\" /> : null"
-    ],
     ['<DropdownMenuSubTrigger>{f.show}</DropdownMenuSubTrigger>', '<DropdownMenuSubTrigger><Codicon name="eye" size="0.8125rem" />{f.show}</DropdownMenuSubTrigger>'],
-    ['<DropdownMenuSubTrigger>{f.pullRequest}</DropdownMenuSubTrigger>', '<DropdownMenuSubTrigger><Codicon name="git-pull-request" size="0.8125rem" />{f.pullRequest}</DropdownMenuSubTrigger>'],
-    ['<DropdownMenuItem onSelect={resetSidebarView}>{f.resetToDefaults}</DropdownMenuItem>', '<DropdownMenuItem onSelect={resetSidebarView}><Codicon name="refresh" size="0.8125rem" />{f.resetToDefaults}</DropdownMenuItem>'],
     ['            {foldCollapsed ? f.expandAll : f.collapseAll}', '            <Codicon name={foldCollapsed ? "expand-all" : "collapse-all"} size="0.8125rem" />\n            {foldCollapsed ? f.expandAll : f.collapseAll}'],
     ['          {t.sidebar.markAllRead}\n', '          <Codicon name="check-all" size="0.8125rem" />\n          {browserSidebarActionLabel(\'read\', t.sidebar.markAllRead)}\n'],
     ['        {foldIds.length > 0 && (', '        <BrowserRestoreProfilesItem />\n        {foldIds.length > 0 && (']
@@ -320,7 +301,7 @@ function OptionGlyph({ option }: { option: Option }) {`
     if (output.split(before).length !== 2) throw new Error(`Browser session menu icon contract changed: ${before.slice(0, 48)}`)
     output = output.replace(before, after)
   }
-  const hideDesktopOnlyRows = "\n  if (['card-rows', 'profile-rail', 'all-profiles'].includes(option.id)) return null\n"
+  const hideDesktopOnlyRows = "\n  if (['card-rows', 'profile-rail'].includes(option.id)) return null\n"
   const owner = JSON.stringify(path.join(root, 'src/experience/sidebar-shortcuts'))
   const profilesOwner = JSON.stringify(path.join(root, 'src/experience/profile-list-visibility'))
   output = replaceBrowserContract(output, [
@@ -352,23 +333,32 @@ function OptionGlyph({ option }: { option: Option }) {`
             onCheck={() => setSidebarGrouping(grouping === 'project' ? 'none' : 'project')}
             option={{ icon: 'root-folder', id: 'show-projects', label: 'Show projects' }}
           />}
-${archivedRow.replace('f.archived', "showArchived ? 'Hide archived' : 'Show archived'")}`],
-    [archivedRow, ''],
-    [sidebarSourceBlock(output, "  const STATUS_FILTERS:", "  const grouping"), ""],
-    [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger>{f.status}", "          {/* `gh`"), ""],
+          <OptionCheckbox
+            checked={showArchived}
+            onCheck={() => setSidebarShowArchived(!showArchived)}
+            option={{ icon: 'archive', id: 'archived', label: showArchived ? 'Hide archived' : 'Show archived' }}
+          />
+
+`],
+    [sidebarSourceBlock(output, "\n        <DropdownMenuSeparator />\n\n        <DropdownMenuGroup>\n          <DropdownMenuLabel>{f.filters}</DropdownMenuLabel>", "\n        <DropdownMenuSeparator />\n\n        <BrowserRestoreProfilesItem />"), ""],
+    [sidebarSourceBlock(output, "  const PR_FILTERS:", "  const grouping"), ""],
     ["import { sessionDotClassName } from '@/app/chat/session-status-dot'\n", ""],
-    [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger>{f.profile}", "          {/* Off by default:"), ""],
     ["  $sidebarProjectFilter,\n", ""],
     ["  toggleSidebarProjectFilter,\n", ""],
     ["  const projectFilter = useStore($sidebarProjectFilter)\n", ""],
     ["  $sidebarProfileFilter,\n", ""],
     ["  toggleSidebarProfileFilter,\n", ""],
     ["  const profileFilter = useStore($sidebarProfileFilter)\n", ""],
-    ["  const narrowsByProfile = showAllProfiles && profileNames.length > 1\n", ""],
-    ["  requestProfileCreate,\n", ""],
+    [sidebarSourceBlock(output, "import {\n  $profiles,", "import { $profileRailVisible"), ""],
+    [sidebarSourceBlock(output, "  const showAllProfiles =", "  const showArchived ="), ""],
     ["import { runImportProfileFlow } from '@/store/profile-share'\n", ""],
+    ["import type { PullRequestBucket } from '@/store/pull-requests'\n", ""],
+    ["  $sidebarPrFilter,\n", ""],
+    ["  toggleSidebarPrFilter,\n", ""],
     ["  $sidebarOrdering,\n", ""],
     ["  $sidebarStatusFilter,\n", ""],
+    ["  $sidebarViewCustomized,\n", ""],
+    ["  resetSidebarView,\n", ""],
     ["  setSidebarOrdering,\n", ""],
     ["  SIDEBAR_GROUPING_ORDER,\n", ""],
     ["  type SidebarGrouping,\n", ""],
@@ -376,6 +366,7 @@ ${archivedRow.replace('f.archived', "showArchived ? 'Hide archived' : 'Show arch
     ["import type { SessionStatusBucket } from '@/store/session-dot-state'\n", ""],
     ["  const ordering = useStore($sidebarOrdering)\n", ""],
     ["  const statusFilter = useStore($sidebarStatusFilter)\n", ""],
+    ["  const viewCustomized = useStore($sidebarViewCustomized)\n", ""],
     ["  toggleSidebarRowMeta,\n  toggleSidebarStatusFilter\n", "  toggleSidebarRowMeta\n"],
     [`          {grouping === 'project' && (
             <OptionCheckbox
@@ -386,11 +377,10 @@ ${archivedRow.replace('f.archived', "showArchived ? 'Hide archived' : 'Show arch
           )}`, ''],
     ['  setSidebarShowAllSessions,\n', ''],
     ['  $sidebarShowAllSessions,\n', ''],
-    ['  const showAllSessions = useStore($sidebarShowAllSessions)\n', ''],
-    ['{viewCustomized && <DropdownMenuItem onSelect={resetSidebarView}', '{(viewCustomized || !combinedProfiles) && <DropdownMenuItem onSelect={() => resetBrowserSidebarView(resetSidebarView)}']
+    ['  const showAllSessions = useStore($sidebarShowAllSessions)\n', '']
   ])
   const sectionOwner = JSON.stringify(path.join(root, 'src/upstream/profile-section'))
-  return `import { useBrowserProfileGrouping, resetBrowserSidebarView, setBrowserProfilesCombined } from ${sectionOwner}\n` +
+  return `import { useBrowserProfileGrouping, setBrowserProfilesCombined } from ${sectionOwner}\n` +
     `import { BrowserRestoreProfilesItem } from ${profilesOwner}\nimport { browserSidebarActionLabel, useBrowserSidebarShortcuts } from ${owner}\n` + output.replace(target, target + hideDesktopOnlyRows)
 }
 
@@ -483,6 +473,10 @@ const SIDEBAR_DEFAULT_ROW_META: SidebarRowMeta[] = ['preview', 'updated']
     ["const SIDEBAR_PROFILE_FILTER_STORAGE_KEY = 'hermes.desktop.sidebarProfileFilter'\n", ""],
     [sidebarSourceBlock(source, "// Profile names, as `normalizeProfileKey` reports them.", "// Whether a session's branch has a PR"),
       "export const $sidebarProfileFilter = atom<string[]>([])\n\n"],
+    ["const SIDEBAR_PR_FILTER_STORAGE_KEY = 'hermes.desktop.sidebarPrFilter'\n", ""],
+    ["const PR_FILTERS: readonly PullRequestBucket[] = ['open', 'draft', 'merged', 'closed', 'none']\n", ""],
+    [sidebarSourceBlock(source, "// Whether a session's branch has a PR", "export const $sidebarGrouping:"),
+      "export const $sidebarPrFilter = atom<PullRequestBucket[]>([])\n\n"],
     ["export function toggleSidebarProfileFilter(profile: string) {\n  toggleIn($sidebarProfileFilter, profile)\n}\n\n", ""],
     [sidebarSourceBlock(source, "export const $sidebarGrouping:", "export const $sidebarFiltersActive"), `export const $sidebarGrouping: ReadableAtom<SidebarGrouping> = computed(
   $sidebarAgentsGrouped,
