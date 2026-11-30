@@ -1,13 +1,23 @@
-import { useRef, type ReactNode } from 'react'
+import { useStore } from '@nanostores/react'
+import { useCallback, useRef, type ReactNode } from 'react'
 import { WEB_CONNECTION_ID } from '../platform/connection'
-import type { AgentProfileRoute } from '@/store/profile'
+import { normalizeProfileKey, type AgentProfileRoute } from '@/store/profile'
+import { $sidebarAllProfilesAgentsGrouped } from '@/store/layout'
 import type { SessionInfo } from '@/hermes'
 import type { NewSessionSplitHandler } from '@/app/chat/new-session-drag'
 import type { SidebarProjectTree, SidebarSessionGroup } from '@/app/chat/sidebar/projects'
 import { useWorkspaceNodeOpen } from '@/app/chat/sidebar/projects/model'
 import { BrowserProjectControllerSurface } from './sidebar-project'
+import { $browserProfileProjectVisibility, browserProfileShowsProjects } from './profile-project-visibility'
 
 type BrowserProfileProjectGroup = SidebarSessionGroup & { project: SidebarProjectTree }
+
+export function useBrowserProfileProjectsVisible() {
+  const visibility = useStore($browserProfileProjectVisibility)
+  const fallback = useStore($sidebarAllProfilesAgentsGrouped)
+  return useCallback((profile: string | null | undefined) => browserProfileShowsProjects(visibility, normalizeProfileKey(profile), fallback),
+    [visibility, fallback])
+}
 
 /** Use the backend's project membership, scoped to the rows of one profile. */
 export function browserProfileProjectGroups(sessions: SessionInfo[], projects: SidebarProjectTree[]): BrowserProfileProjectGroup[] {

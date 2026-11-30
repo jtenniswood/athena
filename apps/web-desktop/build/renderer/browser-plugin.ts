@@ -369,7 +369,7 @@ function applyBrowserTransform(code: string, id: string, root: string, order: nu
     useBrowserCronController: source => useBrowserCronController(source, root),
     sessionReorderingGroups: source => source.includes('useBrowserProfileGroupPresentation')
       ? source : useBrowserSessionReordering(source, 'groups'),
-    ungroupedStore: source => enableBrowserUngroupedSessions(source),
+    ungroupedStore: source => enableBrowserUngroupedSessions(source, root),
   }
   let output = code
   for (const handler of entry.handlers || []) {

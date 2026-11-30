@@ -365,7 +365,7 @@
     "kind": "browser-transform",
     "order": 20,
     "module": "store/layout.ts",
-    "reason": "Support the Show projects toggle, default to manual chat ordering, ignore retired status and profile filters, and show every available session.",
+    "reason": "Persist project visibility per profile, default to manual chat ordering, ignore retired status and profile filters, and show every available session.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
       {
@@ -392,14 +392,14 @@
     "sourceHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
     "sourceRoot": "renderer",
     "inputHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
-    "outputHash": "bd417303bafa544347f0749043911bc7a33a3fb300208550242b692907c46364"
+    "outputHash": "f1f9ec66c5252210f7a67863352dec093d8dd9a2e7863a450af3dcef60c65084"
   },
   {
     "name": "browser-session-filters",
     "kind": "browser-transform",
     "order": 20,
     "module": "app/chat/sidebar/filter-menu.tsx",
-    "reason": "Offer independent profile layout and project visibility controls while retaining sidebar shortcuts and profile visibility actions. Keep profile creation and import in the Profiles menu and hide retired filter controls.",
+    "reason": "Offer project visibility in Filters for the Separate layout while retaining sidebar shortcuts and profile visibility actions. Keep profile creation and import in the Profiles menu and hide retired filter controls.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
       {
@@ -434,7 +434,7 @@
     "sourceHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
     "sourceRoot": "renderer",
     "inputHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
-    "outputHash": "625741d67c2903b9db5f869c82e3533a5b67c96f85dbd333cd28192f0ec96f8f"
+    "outputHash": "fa4466bb672fe317bd8d138fa0d4b0a311722acc94f8bedb3eefbc2e3862edae"
   },
   {
     "name": "hidden-bot-roster",
@@ -2077,7 +2077,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
     "inputHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
-    "outputHash": "18ea67aec16557604559d6591cbec0e42e370931d6d93c24dcfcd6ae476ee644"
+    "outputHash": "bd513313d88954a1904be99b73cc2b7977d02bdbbfbc37623c9c1aac23f0f31f"
   },
   {
     "name": "browser-cron-jobs-section-styling",
