@@ -292,9 +292,12 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
   })`
     ],
     ['<DropdownMenuSubTrigger>{f.show}</DropdownMenuSubTrigger>', '<DropdownMenuSubTrigger><Codicon name="eye" size="0.8125rem" />{f.show}</DropdownMenuSubTrigger>'],
+    ['        <DropdownMenuSeparator />\n\n        {foldIds.length > 0 && (', '        {foldIds.length > 0 && <DropdownMenuSeparator />}\n\n        {foldIds.length > 0 && ('],
     ['            {foldCollapsed ? f.expandAll : f.collapseAll}', '            <Codicon name={foldCollapsed ? "expand-all" : "collapse-all"} size="0.8125rem" />\n            {foldCollapsed ? f.expandAll : f.collapseAll}'],
-    ['          {t.sidebar.markAllRead}\n', '          <Codicon name="check-all" size="0.8125rem" />\n          {browserSidebarActionLabel(\'read\', t.sidebar.markAllRead)}\n'],
-    ['        {foldIds.length > 0 && (', '        <BrowserRestoreProfilesItem />\n        {foldIds.length > 0 && (']
+    [`        <DropdownMenuItem disabled={unreadIds.length === 0} onSelect={markAllSessionsRead}>
+          {t.sidebar.markAllRead}
+        </DropdownMenuItem>
+`, '']
   ]
   let output = source
   for (const [before, after] of replacements) {
@@ -303,7 +306,6 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
   }
   const hideDesktopOnlyRows = "\n  if (['card-rows', 'profile-rail'].includes(option.id)) return null\n"
   const owner = JSON.stringify(path.join(root, 'src/experience/sidebar-shortcuts'))
-  const profilesOwner = JSON.stringify(path.join(root, 'src/experience/profile-list-visibility'))
   output = replaceBrowserContract(output, [
     ["  const grouping = useStore($sidebarGrouping)", "  const grouping = useStore($sidebarGrouping)\n  const combinedProfiles = useBrowserProfileGrouping()"],
     ['      <DropdownMenuContent align="start" className="min-w-52">', `      <DropdownMenuContent align="start" className="min-w-52">
@@ -340,7 +342,7 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
           />
 
 `],
-    [sidebarSourceBlock(output, "\n        <DropdownMenuSeparator />\n\n        <DropdownMenuGroup>\n          <DropdownMenuLabel>{f.filters}</DropdownMenuLabel>", "\n        <DropdownMenuSeparator />\n\n        <BrowserRestoreProfilesItem />"), ""],
+    [sidebarSourceBlock(output, "\n        <DropdownMenuSeparator />\n\n        <DropdownMenuGroup>\n          <DropdownMenuLabel>{f.filters}</DropdownMenuLabel>", "\n        {foldIds.length > 0 && <DropdownMenuSeparator />}"), ""],
     [sidebarSourceBlock(output, "  const PR_FILTERS:", "  const grouping"), ""],
     ["import { sessionDotClassName } from '@/app/chat/session-status-dot'\n", ""],
     ["  $sidebarProjectFilter,\n", ""],
@@ -381,7 +383,7 @@ export function filterBrowserSessionMenu(source: string, root: string): string {
   ])
   const sectionOwner = JSON.stringify(path.join(root, 'src/upstream/profile-section'))
   return `import { useBrowserProfileGrouping, setBrowserProfilesCombined } from ${sectionOwner}\n` +
-    `import { BrowserRestoreProfilesItem } from ${profilesOwner}\nimport { browserSidebarActionLabel, useBrowserSidebarShortcuts } from ${owner}\n` + output.replace(target, target + hideDesktopOnlyRows)
+    `import { browserSidebarActionLabel, useBrowserSidebarShortcuts } from ${owner}\n` + output.replace(target, target + hideDesktopOnlyRows)
 }
 
 export function useBrowserSessionReordering(source: string, surface: 'section' | 'groups'): string {

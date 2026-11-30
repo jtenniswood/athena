@@ -1819,9 +1819,8 @@ for (const platform of ['MacIntel', 'Linux x86_64']) {
     const read = page.getByRole('menuitem', { name: 'Mark all as read', exact: true })
     await filters.click()
     await expect(showArchived.locator('.browser-session-shortcut')).toHaveText(prefix + 'A')
-    await expect(read.locator('.browser-session-shortcut')).toHaveText(prefix + 'R')
     await expect(showArchived).toHaveAttribute('aria-checked', 'false')
-    await expect(read).toBeDisabled()
+    await expect(read).toHaveCount(0)
     await expect(showArchived.locator('xpath=preceding-sibling::*[1]')).toHaveText('Show projects')
     await showArchived.click()
     await expect(hideArchived).toHaveAttribute('aria-checked', 'true')
@@ -4182,7 +4181,7 @@ for (const width of [1440, 390]) {
   })
 }
 
-test('profile menus hide groups and filters restore every profile without losing the draft', async ({ page }) => {
+test('profile actions restore hidden groups without losing the draft', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 960 })
   await page.route('**/api/athena/preferences', route => route.abort())
   await page.addInitScript(() => {
@@ -4198,7 +4197,7 @@ test('profile menus hide groups and filters restore every profile without losing
   await expect(groups).toHaveCount(3)
   await expect(group('default').getByRole('button', { name: 'Plan a calmer working week', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
-  await expect(restore).toBeDisabled()
+  await expect(restore).toHaveCount(0)
   await expect(page.getByRole('menuitem', { name: 'Profile', exact: true })).toHaveCount(0)
   await expect(page.getByRole('menuitem', { name: 'Profiles', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
@@ -4225,8 +4224,10 @@ test('profile menus hide groups and filters restore every profile without losing
   await expect(section.locator('[data-web-session-id]')).toHaveCount(0)
   await expect(editor(page)).toHaveText(draft)
   await page.getByRole('button', { name: 'Filters', exact: true }).click()
-  await expect(restore).toBeEnabled()
-  await restore.click()
+  await expect(restore).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Chat', exact: true }).click({ button: 'right' })
+  await profileMenu(page).getByRole('menuitem', { name: 'Restore all profiles', exact: true }).click()
   await expect(groups).toHaveCount(3)
   await expect(editor(page)).toHaveText(draft)
   await page.reload()
@@ -4263,8 +4264,8 @@ test('empty profiles stay visible and can start conversations when there are no 
   await research.getByRole('button', { name: /^Group actions:/ }).click()
   await page.getByRole('menuitem', { name: 'Hide profile', exact: true }).click()
   await expect(research).toHaveCount(0)
-  await page.getByRole('button', { name: 'Filters', exact: true }).click()
-  await page.getByRole('menuitem', { name: 'Restore all profiles', exact: true }).click()
+  await page.getByRole('button', { name: 'Chat', exact: true }).click({ button: 'right' })
+  await profileMenu(page).getByRole('menuitem', { name: 'Restore all profiles', exact: true }).click()
   await expect(research).toBeVisible()
   await research.hover()
   await research.getByRole('button', { name: /^New (?:session|conversation) in Research$/ }).click()
