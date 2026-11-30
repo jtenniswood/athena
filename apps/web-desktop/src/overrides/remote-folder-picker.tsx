@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Codicon, Dialog, DialogContent, DialogDescription, DialogTitle, useI18n } from '../upstream/browser-api'
-import { displayPath, pathLeaf, readDesktopDir, setDesktopFsRemotePicker, cn } from '../upstream/remote-folder-picker-api'
-import { apiFetch } from '../platform/connection'
+import {
+  cn, createBrowserFolder, desktopFsProfile, displayPath, listBrowserFolders, pathLeaf, setDesktopFsRemotePicker,
+  type BrowserFolderPickerOptions
+} from '../upstream/remote-folder-picker-api'
 import { Button, Input } from '../upstream/ui'
 
 function clean(path: string) {
@@ -25,20 +27,28 @@ function pathName(path: string) {
   return pathLeaf(path) || path
 }
 
+type FolderEntries = Awaited<ReturnType<typeof listBrowserFolders>>
+
 interface PendingSelection {
-  defaultPath: string
+  listings: Map<string, Promise<FolderEntries>>
+  profile?: string
   resolve: (paths: string[]) => void
-  title: string
+  title?: string
+}
+
+interface Listing {
+  path: string
+  entries: FolderEntries
+  error?: string
 }
 
 export function RemoteFolderPicker() {
   const { t } = useI18n()
   const r = t.rightSidebar
+  const selection = useRef<PendingSelection | null>(null)
   const [pending, setPending] = useState<PendingSelection | null>(null)
-  const [currentPath, setCurrentPath] = useState('/')
-  const [entries, setEntries] = useState<Array<{ name: string; path: string }>>([])
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
+  const [currentPath, setCurrentPath] = useState<string | null>(null)
+  const [listing, setListing] = useState<Listing | null>(null)
   const [creating, setCreating] = useState(false)
   const [folderName, setFolderName] = useState('')
   const [createError, setCreateError] = useState<string | null>(null)
@@ -46,62 +56,75 @@ export function RemoteFolderPicker() {
 
   useEffect(() => {
     setDesktopFsRemotePicker({
-      selectPaths: options =>
+      selectPaths: (options?: BrowserFolderPickerOptions) =>
         new Promise(resolve => {
-          const defaultPath = clean(options?.defaultPath || '/')
-          setCurrentPath(defaultPath)
-          setPending({ defaultPath, resolve, title: options?.title || r.remotePickerTitle })
+          selection.current?.resolve([])
+          const next: PendingSelection = {
+            listings: new Map(),
+            profile: options?.profile ?? desktopFsProfile(),
+            resolve,
+            title: options?.title
+          }
+          selection.current = next
+          setListing(null)
+          setCreating(false)
+          setFolderName('')
+          setCreateError(null)
+          setCreatingFolder(false)
+          setPending(next)
+
+          if (options?.resolveDefaultPath && !options.defaultPath) {
+            setCurrentPath(null)
+            void options.resolveDefaultPath().catch(() => undefined).then(path => {
+              if (selection.current === next) {
+                setCurrentPath(current => current ?? clean(path || '/'))
+              }
+            })
+          } else {
+            setCurrentPath(clean(options?.defaultPath || '/'))
+          }
         })
     })
 
-    return () => setDesktopFsRemotePicker(null)
-  }, [r.remotePickerTitle])
+    return () => {
+      setDesktopFsRemotePicker(null)
+      selection.current?.resolve([])
+      selection.current = null
+    }
+  }, [])
 
   useEffect(() => {
-    if (!pending) {
+    if (!pending || !currentPath) {
       return
     }
 
     let active = true
-    setLoading(true)
-    setError(null)
+    let request = pending.listings.get(currentPath)
+    if (!request) {
+      request = listBrowserFolders(currentPath, pending.profile)
+      pending.listings.set(currentPath, request)
+    }
 
-    void readDesktopDir(currentPath)
-      .then(result => {
-        if (!active) {
-          return
-        }
-
-        if (result.error) {
-          setError(result.error)
-          setEntries([])
-
-          return
-        }
-
-        setEntries(
-          result.entries.filter(entry => entry.isDirectory).map(entry => ({ name: entry.name, path: entry.path }))
-        )
-      })
-      .catch(err => {
-        if (active) {
-          setError(err instanceof Error ? err.message : String(err))
-          setEntries([])
-        }
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false)
-        }
-      })
+    void request.then(entries => {
+      if (active && selection.current === pending) setListing({ path: currentPath, entries })
+    }, err => {
+      if (pending.listings.get(currentPath) === request) {
+        pending.listings.delete(currentPath)
+      }
+      if (active && selection.current === pending) {
+        setListing({ path: currentPath, entries: [], error: err instanceof Error ? err.message : String(err) })
+      }
+    })
 
     return () => {
       active = false
     }
   }, [currentPath, pending])
 
+  const visibleListing = currentPath === listing?.path ? listing : null
+  const loading = !visibleListing
   const crumbs = useMemo(() => {
-    const parts = clean(currentPath).split('/').filter(Boolean)
+    const parts = clean(currentPath || '/').split('/').filter(Boolean)
     const out = [{ label: '/', path: '/' }]
     let acc = ''
 
@@ -114,16 +137,17 @@ export function RemoteFolderPicker() {
   }, [currentPath])
 
   const close = (paths: string[] = []) => {
-    pending?.resolve(paths)
+    selection.current?.resolve(paths)
+    selection.current = null
     setPending(null)
-    setEntries([])
-    setError(null)
-    setCreating(false)
-    setFolderName('')
-    setCreateError(null)
+    setListing(null)
   }
 
   const createFolder = async () => {
+    if (!pending || !currentPath || creatingFolder) {
+      return
+    }
+
     const name = folderName.trim()
     if (!name || name === '.' || name === '..' || /[\\/\u0000-\u001f]/.test(name)) {
       setCreateError('Enter one folder name without slashes.')
@@ -135,19 +159,20 @@ export function RemoteFolderPicker() {
     setCreateError(null)
 
     try {
-      await apiFetch({
-        method: 'POST',
-        path: '/api/files/mkdir',
-        profile: window.__HERMES_WEB_ACTIVE_PROFILE__ ?? undefined,
-        body: { path }
-      })
+      await createBrowserFolder(path, pending.profile)
+      if (selection.current !== pending) return
+
+      pending.listings.delete(currentPath)
+      pending.listings.delete(path)
       setCreating(false)
       setFolderName('')
       setCurrentPath(path)
     } catch (err) {
-      setCreateError(err instanceof Error ? err.message : String(err))
+      if (selection.current === pending) {
+        setCreateError(err instanceof Error ? err.message : String(err))
+      }
     } finally {
-      setCreatingFolder(false)
+      if (selection.current === pending) setCreatingFolder(false)
     }
   }
 
@@ -168,7 +193,7 @@ export function RemoteFolderPicker() {
               <button
                 className={cn(
                   'rounded px-1.5 py-0.5 hover:bg-muted hover:text-foreground',
-                  index === crumbs.length - 1 && 'text-foreground'
+                  currentPath && index === crumbs.length - 1 && 'text-foreground'
                 )}
                 key={crumb.path}
                 onClick={() => setCurrentPath(crumb.path)}
@@ -181,21 +206,21 @@ export function RemoteFolderPicker() {
 
           <div className="min-h-0 flex-1 overflow-y-auto p-2">
             <FolderRow
-              disabled={currentPath === '/'}
+              disabled={!currentPath || currentPath === '/'}
               name=".."
-              onClick={() => setCurrentPath(parentDir(currentPath))}
+              onClick={() => currentPath && setCurrentPath(parentDir(currentPath))}
             />
             {loading ? (
-              <div className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground" role="status">
                 <Codicon name="loading" size="0.8rem" spinning />
                 {r.loadingFiles}
               </div>
-            ) : error ? (
-              <div className="px-2 py-3 text-xs text-destructive">{r.unreadableBody(error)}</div>
-            ) : entries.length === 0 ? (
+            ) : visibleListing.error ? (
+              <div className="px-2 py-3 text-xs text-destructive">{r.unreadableBody(visibleListing.error)}</div>
+            ) : visibleListing.entries.length === 0 ? (
               <div className="px-2 py-3 text-xs text-muted-foreground">{r.emptyBody}</div>
             ) : (
-              entries.map(entry => (
+              visibleListing.entries.map(entry => (
                 <FolderRow key={entry.path} name={pathName(entry.path)} onClick={() => setCurrentPath(entry.path)} />
               ))
             )}
@@ -238,7 +263,7 @@ export function RemoteFolderPicker() {
         )}
 
         <div className="shrink-0 flex items-center justify-between gap-2 border-t border-border/70 px-4 py-3">
-          <div className="min-w-0 truncate text-xs text-muted-foreground">{displayPath(currentPath)}</div>
+          <div className="min-w-0 truncate text-xs text-muted-foreground">{currentPath && displayPath(currentPath)}</div>
           <div className="flex shrink-0 items-center gap-2">
             <Button
               disabled={loading || creatingFolder}
@@ -251,7 +276,7 @@ export function RemoteFolderPicker() {
             <Button onClick={() => close()} size="sm" variant="ghost">
               {t.common.cancel}
             </Button>
-            <Button onClick={() => close([currentPath])} size="sm">
+            <Button disabled={!currentPath} onClick={() => currentPath && close([currentPath])} size="sm">
               {r.remotePickerSelect}
             </Button>
           </div>
