@@ -399,7 +399,7 @@
     "kind": "browser-transform",
     "order": 20,
     "module": "app/chat/sidebar/filter-menu.tsx",
-    "reason": "Offer independent profile layout and project visibility controls while retaining sidebar shortcuts and profile visibility actions. Keep profile creation and import in the Profiles menu and hide retired filter controls.",
+    "reason": "Offer project and archived conversation filters while retaining sidebar shortcuts. Keep profile actions in the Profile actions menu.",
     "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
     "tests": [
       {
@@ -416,7 +416,7 @@
       },
       {
         "file": "tests/browser/browser.spec.mjs",
-        "scenario": "profile menus hide groups and filters restore every profile without losing the draft"
+        "scenario": "profile actions restore hidden groups without losing the draft"
       },
       {
         "file": "tests/browser/browser.spec.mjs",
@@ -434,7 +434,7 @@
     "sourceHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
     "sourceRoot": "renderer",
     "inputHash": "d482e4eaf3d54d1b975e0d5d1537bd51e703f6a0d2ff3dd2f566a8ffb744e39b",
-    "outputHash": "c8b86377d3671101b1804127303cd51aedb3f1f1cb0bbd2033f82d5252eac556"
+    "outputHash": "748c6af804d3daada6559f2dffa8106a5ef340ee1834d5d7ba64fc15eefeb73c"
   },
   {
     "name": "hidden-bot-roster",
@@ -3181,7 +3181,7 @@
       },
       {
         "file": "tests/browser/browser.spec.mjs",
-        "scenario": "profile menus hide groups and filters restore every profile without losing the draft"
+        "scenario": "profile actions restore hidden groups without losing the draft"
       },
       {
         "file": "tests/browser/browser.spec.mjs",

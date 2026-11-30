@@ -311,9 +311,12 @@ function OptionGlyph({ option }: { option: Option }) {`
     ['<DropdownMenuSubTrigger>{f.show}</DropdownMenuSubTrigger>', '<DropdownMenuSubTrigger><Codicon name="eye" size="0.8125rem" />{f.show}</DropdownMenuSubTrigger>'],
     ['<DropdownMenuSubTrigger>{f.pullRequest}</DropdownMenuSubTrigger>', '<DropdownMenuSubTrigger><Codicon name="git-pull-request" size="0.8125rem" />{f.pullRequest}</DropdownMenuSubTrigger>'],
     ['<DropdownMenuItem onSelect={resetSidebarView}>{f.resetToDefaults}</DropdownMenuItem>', '<DropdownMenuItem onSelect={resetSidebarView}><Codicon name="refresh" size="0.8125rem" />{f.resetToDefaults}</DropdownMenuItem>'],
+    ['        <DropdownMenuSeparator />\n\n        {foldIds.length > 0 && (', '        {foldIds.length > 0 && <DropdownMenuSeparator />}\n\n        {foldIds.length > 0 && ('],
     ['            {foldCollapsed ? f.expandAll : f.collapseAll}', '            <Codicon name={foldCollapsed ? "expand-all" : "collapse-all"} size="0.8125rem" />\n            {foldCollapsed ? f.expandAll : f.collapseAll}'],
-    ['          {t.sidebar.markAllRead}\n', '          <Codicon name="check-all" size="0.8125rem" />\n          {browserSidebarActionLabel(\'read\', t.sidebar.markAllRead)}\n'],
-    ['        {foldIds.length > 0 && (', '        <BrowserRestoreProfilesItem />\n        {foldIds.length > 0 && (']
+    [`        <DropdownMenuItem disabled={unreadIds.length === 0} onSelect={markAllSessionsRead}>
+          {t.sidebar.markAllRead}
+        </DropdownMenuItem>
+`, '']
   ]
   let output = source
   for (const [before, after] of replacements) {
@@ -322,7 +325,6 @@ function OptionGlyph({ option }: { option: Option }) {`
   }
   const hideDesktopOnlyRows = "\n  if (['card-rows', 'profile-rail', 'all-profiles'].includes(option.id)) return null\n"
   const owner = JSON.stringify(path.join(root, 'src/experience/sidebar-shortcuts'))
-  const profilesOwner = JSON.stringify(path.join(root, 'src/experience/profile-list-visibility'))
   output = replaceBrowserContract(output, [
     ["  const grouping = useStore($sidebarGrouping)", "  const grouping = useStore($sidebarGrouping)\n  const combinedProfiles = useBrowserProfileGrouping()"],
     ["? projects.map(project => project.id)", "? combinedProfiles ? listGroupIds : projects.map(project => project.id)"],
@@ -384,7 +386,7 @@ ${archivedRow.replace('f.archived', "showArchived ? 'Hide archived' : 'Show arch
   ])
   const sectionOwner = JSON.stringify(path.join(root, 'src/upstream/profile-section'))
   return `import { useBrowserProfileGrouping, resetBrowserSidebarView } from ${sectionOwner}\n` +
-    `import { BrowserRestoreProfilesItem } from ${profilesOwner}\nimport { browserSidebarActionLabel, useBrowserSidebarShortcuts } from ${owner}\n` + output.replace(target, target + hideDesktopOnlyRows)
+    `import { browserSidebarActionLabel, useBrowserSidebarShortcuts } from ${owner}\n` + output.replace(target, target + hideDesktopOnlyRows)
 }
 
 export function useBrowserSessionReordering(source: string, surface: 'section' | 'groups'): string {
