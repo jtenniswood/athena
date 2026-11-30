@@ -310,7 +310,6 @@ function OptionGlyph({ option }: { option: Option }) {`
     ],
     ['<DropdownMenuSubTrigger>{f.show}</DropdownMenuSubTrigger>', '<DropdownMenuSubTrigger><Codicon name="eye" size="0.8125rem" />{f.show}</DropdownMenuSubTrigger>'],
     ['<DropdownMenuSubTrigger>{f.pullRequest}</DropdownMenuSubTrigger>', '<DropdownMenuSubTrigger><Codicon name="git-pull-request" size="0.8125rem" />{f.pullRequest}</DropdownMenuSubTrigger>'],
-    ['<DropdownMenuSubTrigger>{f.project}</DropdownMenuSubTrigger>', '<DropdownMenuSubTrigger><Codicon name="root-folder" size="0.8125rem" />{f.project}</DropdownMenuSubTrigger>'],
     ['<DropdownMenuItem onSelect={resetSidebarView}>{f.resetToDefaults}</DropdownMenuItem>', '<DropdownMenuItem onSelect={resetSidebarView}><Codicon name="refresh" size="0.8125rem" />{f.resetToDefaults}</DropdownMenuItem>'],
     ['            {foldCollapsed ? f.expandAll : f.collapseAll}', '            <Codicon name={foldCollapsed ? "expand-all" : "collapse-all"} size="0.8125rem" />\n            {foldCollapsed ? f.expandAll : f.collapseAll}'],
     ['          {t.sidebar.markAllRead}\n', '          <Codicon name="check-all" size="0.8125rem" />\n          {browserSidebarActionLabel(\'read\', t.sidebar.markAllRead)}\n'],
@@ -351,7 +350,10 @@ ${archivedRow.replace('f.archived', "showArchived ? 'Hide archived' : 'Show arch
     ["import { sessionDotClassName } from '@/app/chat/session-status-dot'\n", ""],
     ["  DropdownMenuRadioGroup,\n", ""],
     ["  DropdownMenuRadioItem,\n", ""],
-    [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger>{f.profile}", "          {projects.length > 1"), ""],
+    [sidebarSourceBlock(output, "          <DropdownMenuSub>\n            <DropdownMenuSubTrigger>{f.profile}", "          {/* Off by default:"), ""],
+    ["  $sidebarProjectFilter,\n", ""],
+    ["  toggleSidebarProjectFilter,\n", ""],
+    ["  const projectFilter = useStore($sidebarProjectFilter)\n", ""],
     ["  $sidebarProfileFilter,\n", ""],
     ["  toggleSidebarProfileFilter,\n", ""],
     ["  const profileFilter = useStore($sidebarProfileFilter)\n", ""],
@@ -451,6 +453,9 @@ const SIDEBAR_DEFAULT_ROW_META: SidebarRowMeta[] = ['preview', 'updated']
 `],
     [sidebarSourceBlock(source, "export const $sidebarStatusFilter", "// Project ids as"),
       "export const $sidebarStatusFilter = atom<SessionStatusBucket[]>([])\n\n"],
+    ["const SIDEBAR_PROJECT_FILTER_STORAGE_KEY = 'hermes.desktop.sidebarProjectFilter'\n", ""],
+    [sidebarSourceBlock(source, "// Project ids as", "// Profile names, as `normalizeProfileKey` reports them."),
+      "export const $sidebarProjectFilter = atom<string[]>([])\n\n"],
     ["const SIDEBAR_PROFILE_FILTER_STORAGE_KEY = 'hermes.desktop.sidebarProfileFilter'\n", ""],
     [sidebarSourceBlock(source, "// Profile names, as `normalizeProfileKey` reports them.", "// Whether a session's branch has a PR"),
       "export const $sidebarProfileFilter = atom<string[]>([])\n\n"],
@@ -475,7 +480,7 @@ export function cycleSidebarGrouping() {
 }
 
 `],
-    [sidebarSourceBlock(source, "export function toggleSidebarStatusFilter", "export function toggleSidebarProjectFilter"), ""],
+    [sidebarSourceBlock(source, "export function toggleSidebarStatusFilter", "export function toggleSidebarProfileFilter"), ""],
     [sidebarSourceBlock(source, "/** Every knob the filter menu owns", "  $sidebarRowMeta.set(SIDEBAR_DEFAULT_ROW_META)"), `export function resetSidebarView() {
   $sidebarFlatAgentsGrouped.set(false)
   $sidebarAllProfilesAgentsGrouped.set(false)
