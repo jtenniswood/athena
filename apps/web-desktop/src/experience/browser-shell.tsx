@@ -14,6 +14,8 @@ import { BrowserNavigationResizer, useBrowserNavigation } from './navigation'
 import { BrowserActionError } from './action-errors'
 import { ARCHIVE_TOASTS_ID, BrowserArchiveToasts } from './archive-toast'
 import { BrowserArchiveConfirmation } from './archive-confirmation'
+import { BrowserBotsFallback } from './browser-bots-fallback'
+import { preserveNavigationForNextSelection } from './conversation-navigation'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 import { BrowserSidebarNavigation } from './sidebar-extras'
@@ -34,7 +36,7 @@ export function BrowserShell() {
 }
 function BrowserLayout() {
   const engine = useBrowserEngine()
-  const { Sessions: BrowserSessionsSurface, Conversation: BrowserConversationSurface, Status: BrowserStatusSurface, Page: BrowserPageSurface, ProfileCreator: BrowserProfileCreator } = engine.surfaces
+  const { Sessions: BrowserSessionsSurface, Bots: BrowserBotsSurface, Conversation: BrowserConversationSurface, Status: BrowserStatusSurface, Page: BrowserPageSurface, ProfileCreator: BrowserProfileCreator } = engine.surfaces
   const { t } = useI18n()
   const [creatingProfile, setCreatingProfile] = useState(false)
   const presentationMode = engine.profiles.useGrouping()
@@ -59,10 +61,11 @@ function BrowserLayout() {
   const inlineKanban = kanban && !navigation.mobile
   const profiles = engine.profiles.useProfiles()
   const preventSessionPaneDrag = useSidebarGestures(navigation.drawer, engine.projects,
-    JSON.stringify([profiles.active, profiles.all, presentationMode, navigation.open, location.pathname]))
+    JSON.stringify([profiles.active, profiles.all, presentationMode, navigation.botsOpen, navigation.open, location.pathname]))
   useChatPanelSettings(navigation)
   engine.useEnvironment(conversation,
     !(navigation.compact && navigation.drawerOpen) && !settings && !kanban)
+  const botsSelected = navigation.botsOpen && navigation.open && !coversWorkspace
   const drawerModal = navigation.compact && navigation.drawerOpen
   const drawerOwnedElements = navigation.mobile ? ARCHIVE_TOASTS_ID : `browser-app-navigation ${ARCHIVE_TOASTS_ID}`
   const [updateNotice, setUpdateNotice] = useState<PwaUpdateNotice | null>(() => currentPwaUpdate())
@@ -76,15 +79,31 @@ function BrowserLayout() {
     navigation.closeDrawer()
   }
   const openChat = () => {
-    if (coversWorkspace) void navigate(lastChat.current.url, { state: lastChat.current.state })
-    else navigation.showHistory()
+    if (coversWorkspace) {
+      preserveNavigationForNextSelection()
+      void navigate(lastChat.current.url, { state: lastChat.current.state })
+    }
+    navigation.showHistory()
   }
   const openProfileChat = (profile: string | null) => {
     const switchingProfile = profile !== null && (profiles.all || profiles.active !== profile)
-    if (coversWorkspace && switchingProfile) void navigate('/')
-    else openChat()
+    if (coversWorkspace && switchingProfile) {
+      void navigate('/')
+      navigation.showHistory()
+    } else openChat()
     profiles.select(profile)
   }
+  const botsButton = <BrowserToolbarButton {...(!navigation.mobile ? reorderableRailButton : {})}
+    id="browser-bots-toggle" tooltip={navigation.mobile ? undefined : 'Bots'} aria-label="Bots"
+    aria-pressed={botsSelected} aria-controls="browser-bots-pane" onClick={() => {
+      if (coversWorkspace) {
+        preserveNavigationForNextSelection()
+        void navigate(lastChat.current.url, { state: lastChat.current.state })
+      }
+      navigation.toggleBots(coversWorkspace)
+    }}>
+    <MaterialIcon symbol="smart_toy" />
+  </BrowserToolbarButton>
   return <div className="browser-shell" data-browser-shell="" data-android-app={isAndroidApp() || undefined} data-browser-conversation-kind={conversation.kind} data-browser-conversation-id={conversation.id || undefined}>
     <BrowserActionError />
     <BrowserArchiveConfirmation />
@@ -93,7 +112,7 @@ function BrowserLayout() {
     <div className="browser-workspace">
       {!navigation.mobile && <nav id="browser-app-navigation" className="browser-app-navigation" aria-label="App navigation" ref={rail}>
         <img src="/athena.svg" alt="Athena" width={32} height={32} className="shrink-0" draggable={false} />
-        <BrowserProfileNavigation vertical combined={presentationMode} active={chatSelected} onChat={openChat} onActivate={openProfileChat} controls={[
+        <BrowserProfileNavigation vertical combined={presentationMode} active={chatSelected && !botsSelected} onChat={openChat} onActivate={openProfileChat} controls={[
           { key: 'new-profile', button: presentationMode ? null : <BrowserToolbarButton {...reorderableRailButton}
             tooltip={t.profiles.newProfile} aria-label={t.profiles.newProfile} aria-haspopup="dialog" onClick={event => {
               event.currentTarget.focus()
@@ -101,6 +120,7 @@ function BrowserLayout() {
             }}>
             <Codicon name="add" />
           </BrowserToolbarButton> },
+          { key: 'bots', button: botsButton },
           { key: 'kanban', button: <BrowserToolbarButton {...reorderableRailButton} tooltip={KANBAN_ROUTE.label} aria-label={KANBAN_ROUTE.label}
             aria-current={kanban ? 'page' : undefined} onClick={() => { if (!kanban) openRoute(KANBAN_ROUTE.path) }}>
             <MaterialIcon symbol="view_kanban" />
@@ -112,6 +132,7 @@ function BrowserLayout() {
       <aside id="browser-navigation" ref={navigation.drawer} tabIndex={navigation.compact ? -1 : undefined} onPointerDownCapture={preventSessionPaneDrag} hidden={!navigation.open || (!navigation.mobile && !chatSelected)} className={`browser-navigation ${navigation.drawerOpen ? 'is-open' : ''}`} role={drawerModal ? 'dialog' : undefined} aria-modal={drawerModal || undefined} aria-owns={drawerModal ? drawerOwnedElements : undefined} aria-label="Navigation" style={{ '--browser-navigation-width': `${navigation.width}px` } as CSSProperties}>
         {navigation.mobile && <nav className="browser-mobile-titlebar" aria-label="App shortcuts">
           <img src="/athena.svg" alt="Athena" width={32} height={32} className="shrink-0" />
+          {botsButton}
           <BrowserToolbarButton tooltip={KANBAN_ROUTE.label} aria-label={KANBAN_ROUTE.label} onClick={() => openRoute(KANBAN_ROUTE.path)}>
             <MaterialIcon symbol="view_kanban" />
           </BrowserToolbarButton>
@@ -121,11 +142,14 @@ function BrowserLayout() {
           <BrowserToolbarButton tooltip="Close navigation" aria-label="Close navigation" onClick={navigation.dismissDrawer}><Codicon name="close" /></BrowserToolbarButton>
         </div>}
         <div className="browser-navigation-body" data-profile-layout={presentationMode ? 'combined' : 'separate'}>
-          <BrowserSessionsPane sections={navigation.sections}>
+          <BrowserSessionsPane hidden={navigation.botsOpen} sections={navigation.sections}>
             <BrowserSidebarNavigation searchFocusRequest={navigation.searchFocusRequest}>
               <BrowserSessionsSurface />
             </BrowserSidebarNavigation>
           </BrowserSessionsPane>
+          <div id="browser-bots-pane" className="browser-pane browser-bots-pane" hidden={!navigation.botsOpen}>
+            <BrowserBotsSurface fallback={<BrowserBotsFallback />} />
+          </div>
         </div>
         {updateNotice && !updateDismissed && <div className="browser-update-panel" role="status" aria-label="Application update">
           <div className="browser-update-panel-heading">
@@ -135,7 +159,7 @@ function BrowserLayout() {
           <p>{updateNotice.message}</p>
           {updateNotice.phase === 'available' && <button type="button" className="browser-update-panel-action" onClick={updateNotice.update}>Update</button>}
         </div>}
-        {navigation.mobile && <BrowserProfileNavigation combined={presentationMode} />}
+        {navigation.mobile && <BrowserProfileNavigation combined={presentationMode} hidden={navigation.botsOpen} />}
       </aside>
       {chatSelected && <BrowserNavigationResizer navigation={navigation} />}
       <main className="browser-main" ref={main} hidden={navigation.mobile && navigation.drawerOpen} inert={navigation.compact && !navigation.mobile && navigation.drawerOpen} tabIndex={-1} aria-label={inlineKanban ? KANBAN_ROUTE.label : 'Conversation and workspace'}>
