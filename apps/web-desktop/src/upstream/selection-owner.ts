@@ -4,7 +4,7 @@ import { reportActionFailure } from '../experience/action-errors'
 import { blurBrowserComposerForMobileSelection } from '../experience/ui/overlay-focus'
 
 /** Explicit session choices supersede Bot activation; the engine still owns the selection itself. */
-export function runBrowserSessionSelection(select: () => void): void {
+export function runBrowserSessionSelection(select: () => void, onSelected?: () => void): void {
   blurBrowserComposerForMobileSelection()
   const generation = bumpBotOpenGeneration()
   const failed = () => {
@@ -14,5 +14,6 @@ export function runBrowserSessionSelection(select: () => void): void {
     select()
     // Retain the room and its composer; release only its selected identity.
     $groupChatWorkspace.set(null)
+    onSelected?.()
   } catch { failed() }
 }

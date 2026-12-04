@@ -76,6 +76,7 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
     if (method === 'client.capabilities') return { declines_not_shown: true }
     if (method === 'groups.capabilities') return { driver: false, persistent_process: false }
     if (method === 'groups.list') return { rooms: [], next_offset: null }
+    if (method === 'inbox.list') return { items: [], unread_count: 0 }
     if (method === 'i18n.languages') return []
     if (method === 'shared_metrics.status') return { decided: true, enabled: false, send: false }
     if (method === 'shared_metrics.slash_command' && typeof params.command === 'string' && /^[a-z][a-z0-9_-]*$/.test(params.command) && (params.session_id == null || sessions.has(params.session_id))) return { ok: true }
@@ -119,6 +120,11 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
       return { applied: { ui_meta: true } }
     }
     if (method === 'session.list') return page(params.profile || 'all', true)
+    if (method === 'session.info') {
+      const session = sessions.get(id)
+      if (!session) throw Object.assign(new Error('Session not found'), { code: 4001 })
+      return session
+    }
     if (method === 'session.resume' || method === 'session.activate') return snapshot(id)
     if (method === 'session.usage') return { calls: 1, input: 48, output: 120, total: 168 }
     if (method === 'session.context_breakdown') return { context_used: 168, context_max: 128000, context_estimated: true, categories: [] }

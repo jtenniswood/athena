@@ -157,26 +157,27 @@ ${switchTarget}`)
       return { code: patched, map: null }
     }
     if (normalizedId.endsWith('/desktop/src/components/boot-failure-overlay.tsx')) {
-      let patched = code.replace("  if (view === 'connect') {", `
-  if (window.__HERMES_WEB_BRIDGE__) {
-    const configuredRetryAction = { ...retryAction, variant: 'secondary' as const, onClick: () => {
-      setBusy('retry')
-      void window.hermesDesktop.applyConnectionConfig({ mode: 'remote' })
-        .catch(error => notifyError(error, 'Could not reconnect'))
-        .finally(() => setBusy(null))
-    } }
-    actions = remoteReauth
-      ? [
-          { key: 'signin', label, onClick: () => void signInRemote(), icon: <LogIn />, busy: 'signin' },
-          { ...settingsAction, variant: 'secondary' },
-          configuredRetryAction
-        ]
-      : [settingsAction, configuredRetryAction]
-    hint = remoteReauth
-      ? 'Sign in to restore your gateway session. Your chats and settings are preserved.'
-      : 'Reconnect to the configured gateway, or check its settings if the problem continues.'
-  }
-  if (view === 'connect') {`)
+      const recovery = '  const { actions, hint } = resolveRecoveryActions({'
+      if (code.split(recovery).length !== 2) throw new Error('Browser gateway recovery action owner changed')
+      let patched = code.replace(recovery, `  const { actions, hint } = window.__HERMES_WEB_BRIDGE__
+    ? {
+        actions: [
+          ...(remoteReauth
+            ? [{ key: 'signin', label, onClick: () => void signInRemote(), icon: <LogIn />, busy: 'signin' } satisfies RecoveryAction]
+            : []),
+          { key: 'settings', label: copy.gatewaySettings, onClick: () => setView('connect'), variant: remoteReauth ? 'secondary' : undefined },
+          { key: 'retry', label: copy.retry, variant: 'secondary', busy: 'retry', onClick: () => {
+            setBusy('retry')
+            void window.hermesDesktop.applyConnectionConfig({ mode: 'remote' })
+              .catch(error => notifyError(error, 'Could not reconnect'))
+              .finally(() => setBusy(null))
+          } }
+        ] satisfies RecoveryAction[],
+        hint: remoteReauth
+          ? 'Sign in to restore your gateway session. Your chats and settings are preserved.'
+          : 'Reconnect to the configured gateway, or check its settings if the problem continues.'
+      }
+    : resolveRecoveryActions({`)
       patched = patched.replace(
         "      await desktop?.oauthLogoutConnectionConfig?.(remoteReauth.url)",
         "      if (!window.__HERMES_WEB_BRIDGE__) await desktop?.oauthLogoutConnectionConfig?.(remoteReauth.url)"
@@ -452,43 +453,23 @@ ${withoutStaleFront.slice(lineStart)}`
     if (webScopedBotCode === botCode) {
       throw new Error('Bot Mode web owner route no longer matches the renderer source')
     }
+    const listing = "  try {\n    const res = await requestForBot<{ sessions?: CanonicalChatRow[] }>("
+    if (webScopedBotCode.split(listing).length !== 2) throw new Error('Browser Bot Chat listing owner changed')
     const webCanonicalLookup = webScopedBotCode
-      .replace(
-        'awaitHydration: !background,',
-        'awaitHydration: window.__HERMES_WEB_BRIDGE__ ? false : !background,'
-      )
-      .replace(
-        /res = await requestForBot<\{ sessions\?: CanonicalChatRow\[\] \}>\(\s*bot,\s*['"]session\.list['"],\s*\{\s*profile: backendTargetProfile\(route, name\),\s*title: CANONICAL_CHAT_TITLE,\s*limit: PROFILE_SESSION_LIST_LIMIT,\s*include_hidden: true\s*\},\s*\{ spawnPriority: 'foreground' \}\s*\)/,
-        `res = await (async () => {
-          const desktop = typeof window !== 'undefined' ? window.hermesDesktop : null
-          const api = desktop?.api
+      .replace('awaitHydration: !background,', 'awaitHydration: window.__HERMES_WEB_BRIDGE__ ? false : !background,')
+      .replace(listing, `  try {
+    const desktop = typeof window !== 'undefined' ? window.hermesDesktop : null
 
-          if (window.__HERMES_WEB_BRIDGE__ && bot?.canonical_session?.id) {
-            return {
-              sessions: [{
-                ...bot.canonical_session,
-                title: CANONICAL_CHAT_TITLE
-              }]
-            }
-          }
+    if (window.__HERMES_WEB_BRIDGE__ && query.title && typeof desktop?.api === 'function') {
+      const response = await desktop.api<{ sessions?: CanonicalChatRow[] } | CanonicalChatRow[]>({
+        path: '/api/profiles/sessions?limit=' + query.limit + '&offset=0&min_messages=0&archived=exclude&order=created&include_hidden=true&title=' + encodeURIComponent(query.title),
+        profile: backendTargetProfile(route, name)
+      })
 
-          if (window.__HERMES_WEB_BRIDGE__ && typeof api === 'function') {
-            const response = await api<{ sessions?: CanonicalChatRow[] } | CanonicalChatRow[]>({
-              path: '/api/profiles/sessions?limit=200&offset=0&min_messages=0&archived=exclude&order=created&include_hidden=true&title=Bot%20Chat',
-              profile: backendTargetProfile(route, name)
-            })
+      return Array.isArray(response) ? response : response.sessions ?? []
+    }
 
-            return Array.isArray(response) ? { sessions: response } : response
-          }
-
-          return requestForBot<{ sessions?: CanonicalChatRow[] }>(bot, 'session.list', {
-            profile: backendTargetProfile(route, name),
-            title: CANONICAL_CHAT_TITLE,
-            limit: PROFILE_SESSION_LIST_LIMIT,
-            include_hidden: true
-          })
-        })()`
-      )
+    const res = await requestForBot<{ sessions?: CanonicalChatRow[] }>(`)
     const startMatch = /(?:export\s+)?async function openBotCanonicalChat\s*\(/.exec(webCanonicalLookup)
     const start = startMatch?.index ?? -1
     const end = start < 0 ? -1 : webCanonicalLookup.slice(start).search(/(?:export\s+)?async function prepareBotSource/) + start
@@ -548,9 +529,25 @@ ${withoutStaleFront.slice(lineStart)}`
 }
 
 export const compatibilityTransforms = fixtures
-export function transformRenderer(code: string, id: string): { code: string; map: null } | null {
+function rendererFixture(id: string) {
   const normalized = id.replaceAll('\\', '/').split('?')[0]
-  const fixture = fixtures.find(item => normalized.endsWith('/desktop/src/' + item.module))
+  return fixtures.find(item => normalized.endsWith('/desktop/src/' + item.module))
+}
+
+function renderFixture(code: string, id: string, name: string): string {
+  const result = rewrite(code, id)
+  if (!result || result.code === code) throw new Error(`Incomplete renderer compatibility transform: ${name}`)
+  return result.code
+}
+
+/** Produce review text for a candidate source. The build uses transformRenderer. */
+export function previewRendererTransform(code: string, id: string): string {
+  const fixture = rendererFixture(id)
+  return fixture ? '// hermes-web-compatibility:' + fixture.name + '\n' + renderFixture(code, id, fixture.name) : code
+}
+
+export function transformRenderer(code: string, id: string): { code: string; map: null } | null {
+  const fixture = rendererFixture(id)
   if (!fixture) return null
   const marker = '// hermes-web-compatibility:' + fixture.name + '\n'
   if (code.startsWith(marker)) {
@@ -558,11 +555,11 @@ export function transformRenderer(code: string, id: string): { code: string; map
     return { code, map: null }
   }
   if (digest(code) !== fixture.sourceHash) throw new Error(`Renderer compatibility changed: ${fixture.name} (${fixture.module}). Review this transform before updating its fixture.`)
-  const result = rewrite(code, normalized)
-  if (!result || result.code === code || digest(result.code) !== fixture.outputHash) {
+  const result = renderFixture(code, id, fixture.name)
+  if (digest(result) !== fixture.outputHash) {
     throw new Error(`Incomplete renderer compatibility transform: ${fixture.name}`)
   }
-  return { code: marker + result.code, map: null }
+  return { code: marker + result, map: null }
 }
 
 function digest(code: string): string { return createHash('sha256').update(code).digest('hex') }

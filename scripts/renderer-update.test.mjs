@@ -73,6 +73,15 @@ test('a cancelled canonical lookup never navigates and a newer Bot choice can re
   assert.equal(h.opens.length, 1)
 })
 
+test('the browser queries the live Bot Chat registry even when the roster has a cached id', async () => {
+  const h = canonicalHarness(() => ({ sessions: [row] }))
+  const owner = { name: 'writer', canonical_session: { id: 'stale-chat' } }
+
+  assert.equal((await h.openBotCanonicalChat(owner)).openedId, 'tip')
+  assert.equal(h.requests[0].profile, 'writer')
+  assert.equal(h.opens[0].id, 'tip')
+})
+
 test('background Bot lookup never creates a chat and failed lookups fail closed', async () => {
   const empty = canonicalHarness(() => ({ sessions: [] }))
   assert.equal(await empty.openBotCanonicalChat({ name: 'writer' }, { background: true }), null)
@@ -103,19 +112,23 @@ test('browser connecting visual retains the boot owner and stays absent after co
   assert.equal(GatewayConnectingOverlay(), null)
 })
 
-test('browser startup marks desktop onboarding decided without requesting or registering a setup chat', () => {
-  const file = path.join(root, '../desktop/src/app/contrib/wiring.tsx')
-  const source = adapter('browser-plugin.ts').disableBrowserOnboardingTips(readFileSync(file, 'utf8'))
-  const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const hook = parsed.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'useFirstRunOnboarding')
+test('Hermes first-run onboarding recognizes Athena as a browser host', () => {
+  const readRenderer = module => readFileSync(path.join(root, '../desktop/src', module), 'utf8')
+  const window = { __HERMES_UI_SURFACE__: 'webapp' }
+  const document = { documentElement: { dataset: {} } }
+  const platform = evaluate(readRenderer('lib/platform.ts'), () => ({}), { window, document })
   const calls = []
-  const context = vm.createContext({
-    window: { __HERMES_WEB_BRIDGE__: true }, useEffect: effect => effect(), isMainWindow: () => true,
-    markOnboardingDecided: () => calls.push('decided'), decideOnboarding: () => calls.push('request'),
-    firstRunIntro: () => ({}), $onboardingChatOpener: { set: () => calls.push('opener') }
-  })
-  vm.runInContext(ts.transpileModule(hook.getText(parsed) + '\nuseFirstRunOnboarding(() => {}, () => {}, true)', {
-    compilerOptions: { target: ts.ScriptTarget.ES2022 }
-  }).outputText, context)
+  const { useFirstRunOnboarding } = evaluate(readRenderer('app/contrib/hooks/use-first-run-onboarding.ts'), () => ({
+    ...platform,
+    useEffect: effect => effect(),
+    useStore: () => null,
+    useGatewayActivationEpoch: () => 0,
+    isMainWindow: () => true,
+    markOnboardingDecided: () => calls.push('decided'),
+    decideOnboarding: () => calls.push('request'),
+    firstRunIntro: () => ({}),
+    $onboardingChatOpener: { set() {} }
+  }), { window, document })
+  useFirstRunOnboarding(() => {}, () => {}, true)
   assert.deepEqual(calls, ['decided'])
 })

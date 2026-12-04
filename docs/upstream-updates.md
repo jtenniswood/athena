@@ -33,16 +33,39 @@ replace older or modified source paths. The update command does not merge,
 upgrade a running Hermes server, change repository settings or deploy anything.
 If the selected stable release is already pinned, it makes no changes.
 
+From the prepared checkout of Athena's current release, you can preview a
+candidate before changing the pins. Check out the candidate's exact Hermes
+release commit in a separate, clean Hermes checkout, then run:
+
+```sh
+pnpm inspect:renderer --candidate /path/to/hermes-checkout --output /tmp/hermes-upgrade-review
+git diff --no-index /tmp/hermes-upgrade-review/current /tmp/hermes-upgrade-review/candidate
+```
+
+The preview reads the two renderer revisions and writes raw and adapted source
+snapshots to a new output directory. By default it includes changed contracts
+only. Add `--entry NAME` to inspect an individual contract, including an
+unchanged one. The manifest identifies missing files and transforms blocked by
+changed source structure. The command returns an error for those entries while
+preserving the available output. The installed renderer, release pins, and
+reviewed fingerprints stay intact.
+
+After updating the pins in the candidate Athena checkout:
+
 ```sh
 pnpm prepare:renderer
 pnpm sync:renderer-dependencies
 pnpm install --no-frozen-lockfile
 pnpm check:official-release
-pnpm check:renderer-dependencies
 pnpm check:upstream
-pnpm typecheck
 pnpm build
+pnpm typecheck
 ```
+
+Run the production browser build as soon as the dependency and source contracts
+are ready. It checks bundle-only integration such as virtual icon exports before
+the longer browser runs. The compatibility PR workflow builds immediately after
+installing dependencies and uses that output for the browser checks.
 
 Dependency synchronization inherits the upstream manifest and locked Shiki
 family. Explicit exceptions remain in `scripts/renderer-dependencies.json` and

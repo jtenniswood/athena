@@ -104,14 +104,9 @@ export function keepBrowserOpenOnProviderMismatch(source: string): string {
 ${before}`]])
 }
 
-export function disableBrowserOnboardingTips(source: string): string {
-  const tipImport = "import { TipHost } from '@/components/tips'\n"
-  const tipHost = '<TipHost />'
-  if (source.split(tipImport).length !== 2 || source.split(tipHost).length !== 2) {
-    throw new Error('Browser onboarding tip host changed')
-  }
-  const onboardingGuard = '    if (!isMainWindow()) {'
-  if (source.split(onboardingGuard).length !== 3) throw new Error('Browser onboarding window guards changed')
-  return source.replace(tipImport, '').replace(tipHost, 'null')
-    .replaceAll(onboardingGuard, '    if (window.__HERMES_WEB_BRIDGE__ || !isMainWindow()) {')
+export function omitBrowserDesktopTips(source: string): string {
+  return replaceBrowserContract(source, [
+    ["import { TipHost } from '@/components/tips'\n", ''],
+    ["    {!isHudWindow() && !isBrowserWindow() && <TipHost />}\n", '']
+  ])
 }

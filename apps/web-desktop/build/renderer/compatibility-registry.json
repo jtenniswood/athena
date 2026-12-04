@@ -97,8 +97,8 @@
       }
     ],
     "removal": "Remove when upstream canonical Bot navigation never reopens stale desktop tabs in the browser.",
-    "sourceHash": "945f0a1ca0a2c53bb773bb239c975dc583a1de7ba5c3fe2ce9da8aba8a34c08a",
-    "outputHash": "e96ac5c27f5443a507abb24caf3d97e15f577192e9f58b24213109ba59bd2960",
+    "sourceHash": "25f20bc8c774e6dc1360a5f486c9b9b17a359dd33777ea08d673de613997bdfb",
+    "outputHash": "10703988469ea42189169cd80300ed99c694f534ca793a02a9574d28eccbebff",
     "handler": "bot-roster-opening",
     "sourceRoot": "renderer"
   },
@@ -143,8 +143,8 @@
       }
     ],
     "removal": "Remove when upstream canonical lookup and deduplicated opens support the single-gateway browser route.",
-    "sourceHash": "9eff6eef508c6427ae6288342bed36cbe571d7c9ffb3146e8362e1e47d689a64",
-    "outputHash": "659c7bd0069bbd4f27c681c5a251c527adc3edce3a649a54a3d5658514d91ea7",
+    "sourceHash": "475ba26fbd8ca29fdc19cfa51c244700ce48b01dde4dcf0e21adea6f8e18b931",
+    "outputHash": "ad29db3678396cc54b66eb9615f4f13f2bfa781a6f6477b959a29aa7f1bdfdf2",
     "handler": "canonical-bot-chat",
     "sourceRoot": "renderer"
   },
@@ -248,8 +248,8 @@
       }
     ],
     "removal": "Remove when upstream recovery offers configured-gateway actions without native backend/log assumptions.",
-    "sourceHash": "00489ce11157f13fac8831ced5b2ad21219af0d4591ed878f7c622ca12f0a1be",
-    "outputHash": "0fab0118340591a0faf38bfe95de43f125053dbdbda21d4a0bc01b6856cee270",
+    "sourceHash": "97006142587d69101e6c00f8575fc04b14d03ce6741f7ab405a78e98ec2493b0",
+    "outputHash": "716d31fc07e476075e2a99bf11b0d07e7671cefe1ca7c309e7b0a98837cc4776",
     "handler": "browser-gateway-recovery",
     "sourceRoot": "renderer"
   },
@@ -275,8 +275,8 @@
       }
     ],
     "removal": "Remove when public gateway contracts preserve browser selection during background profile readiness and same-gateway credential refresh.",
-    "sourceHash": "90a4710251893087b88e3935c94e31d108a078a69ab27d1aeaac4d8fc36ba1b8",
-    "outputHash": "edcb273c821de851878f5ad2caa9347c9ab742a1c5f951502695f4d278d43881",
+    "sourceHash": "6ef92a0b0925fa76bb6d7c1151d0adbde8c3e1a19f6ff12f2e1255642cfd4cdf",
+    "outputHash": "b0f97c564ca94784185c86c2a10748bb4222897ec9a7518c3ccf58f02c4e8e53",
     "handler": "browser-profile-commit",
     "sourceRoot": "renderer"
   },
@@ -585,17 +585,17 @@
     "handlers": [
       "useBrowserSidebarController"
     ],
-    "sourceHash": "e97bba79d5e8481a0c37195363a885e008c047a371b6a8afbaa772a5964e22e1",
+    "sourceHash": "2a23d8f09ee5e37bc313e56444ea2734b46e9b090eda893e260d2667607963d6",
     "sourceRoot": "renderer",
-    "inputHash": "e97bba79d5e8481a0c37195363a885e008c047a371b6a8afbaa772a5964e22e1",
-    "outputHash": "cdd30f7905ff21cbfc29f8309f137ea58e9f83cc5999de99ea361e7f1f5a0c03"
+    "inputHash": "2a23d8f09ee5e37bc313e56444ea2734b46e9b090eda893e260d2667607963d6",
+    "outputHash": "6874e0fd0fe9ef066603f515146456f89c8c24a5ae0c64e3c536dde905b22d85"
   },
   {
     "name": "single-conversation-wiring",
     "kind": "browser-transform",
     "order": 20,
     "module": "app/contrib/wiring.tsx",
-    "reason": "Keep browser session selection owner-preserving, route New session into the visible draft, disable chat tab creation, and skip desktop first-run onboarding and tips in the web app.",
+    "reason": "Route New session into the visible draft, disable chat tab creation, and omit desktop tips while retaining Hermes's onboarding and stored-session selection.",
     "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
     "tests": [
       {
@@ -620,22 +620,21 @@
       },
       {
         "file": "scripts/renderer-update.test.mjs",
-        "scenario": "browser startup marks desktop onboarding decided without requesting or registering a setup chat"
+        "scenario": "Hermes first-run onboarding recognizes Athena as a browser host"
       }
     ],
     "removal": "Upstream wiring accepts a single-conversation capability.",
     "handlers": [
       "disableBrowserSessionTabs",
-      "disableBrowserOnboardingTips",
-      "useBrowserSessionSelection",
+      "omitBrowserDesktopTips",
       "useBrowserDirectResumeOwner",
       "useBrowserSettingsToolActions",
       "useBrowserDefaultSessionProfile"
     ],
-    "sourceHash": "744c0efe878c90af395b4605768d3ddb93da886d1eb43658b0ae57e79a4236b7",
+    "sourceHash": "4e3973405f9a070fb27cc68b9b4a0c1ad4644bcfaa3a5ebcd015c0cc6e4764a3",
     "sourceRoot": "renderer",
-    "inputHash": "744c0efe878c90af395b4605768d3ddb93da886d1eb43658b0ae57e79a4236b7",
-    "outputHash": "2e826699e2d6ea257e92d1c29eb42324773391c56ffe9340aef0dc2437e31eb3"
+    "inputHash": "4e3973405f9a070fb27cc68b9b4a0c1ad4644bcfaa3a5ebcd015c0cc6e4764a3",
+    "outputHash": "adaff941d0973719917c0ba13c7635b36298dfa7faa8cc7564d46d679143c093"
   },
   {
     "name": "single-conversation-controller",
@@ -659,10 +658,10 @@
       "disableBrowserSessionTileMirrors",
       "removeBrowserTabPaletteControl"
     ],
-    "sourceHash": "cd2a73f6bf5cf6e4315efb5489b4188c51a603e1a76c915eb8ac4d195ded9931",
+    "sourceHash": "c18d3d7dfdd36bef5ab368ac542a9c41a033eed73a52600e54f3b432bdafdcb1",
     "sourceRoot": "renderer",
-    "inputHash": "cd2a73f6bf5cf6e4315efb5489b4188c51a603e1a76c915eb8ac4d195ded9931",
-    "outputHash": "734cdbb6777f70b3a3103b1ead68dbfcdedf2dffea7ccaa90e603169c9163a97"
+    "inputHash": "c18d3d7dfdd36bef5ab368ac542a9c41a033eed73a52600e54f3b432bdafdcb1",
+    "outputHash": "7fa2ceb8becc6f581b79449f4ee8ce063b9489c86e5724ff05c10462a021b4b3"
   },
   {
     "name": "single-conversation-rows",
@@ -891,10 +890,10 @@
     "after": [
       "bot-roster-opening"
     ],
-    "sourceHash": "945f0a1ca0a2c53bb773bb239c975dc583a1de7ba5c3fe2ce9da8aba8a34c08a",
+    "sourceHash": "25f20bc8c774e6dc1360a5f486c9b9b17a359dd33777ea08d673de613997bdfb",
     "sourceRoot": "renderer",
-    "inputHash": "0edd8140754c8c61b12a74d5611ec53874e9de4085df0edef8283529cbd30750",
-    "outputHash": "b6548340a9203df5eac5bb135e839a1f72fa0646657a47521aadc4edb7c89408"
+    "inputHash": "7cdbefdee900e5181fcf1b048404c4c9bdc39052d6817d5b006a9ec7357a610f",
+    "outputHash": "95bb9d6f13fbc7a7a273645375dd148b89180128b8ccd743f9bf695001ab3380"
   },
   {
     "name": "configured-gateway-settings",
@@ -1165,7 +1164,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "379eb40d1085ad062171738a60cad4be0bbf2555c6411f9c4df6f85592fb353e",
+    "sourceHash": "ce3dd6423a4d00267b99c91b820e5538a0a1fe219682c2a89709b040ba68678f",
     "sourceRoot": "renderer"
   },
   {
@@ -1182,7 +1181,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "037f10823e2567ec9c5bb84ca395607a14b7b9dd515e09d7df9ac421b57afc28",
+    "sourceHash": "657b9d56ec485a7063610b2cecaf2e4adcf5c50698809bc87ddb28324a59aff1",
     "sourceRoot": "renderer"
   },
   {
@@ -1423,7 +1422,7 @@
     "specifier": "@hermes/shared",
     "replacement": "../shared/src/index.ts",
     "aliasGroup": "renderer",
-    "sourceHash": "cb7a9c7ebace0a734bf27bf08815a5dcd1d13478fa08602df862209c670709a0"
+    "sourceHash": "be56d1c5aa813d6694d291384a9e306926a0e72543ba35879fa605b2ede62e79"
   },
   {
     "name": "renderer-alias-11",
@@ -1778,7 +1777,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "e81e4deda37701b9b8a110d45849e11768365296612223a6a8fdf63e67510877",
     "inputHash": "e81e4deda37701b9b8a110d45849e11768365296612223a6a8fdf63e67510877",
-    "outputHash": "a7c87e29bf009f07ecf1f28e93b9351c79af0a62b98672e5fde9dcc3e1ff9882"
+    "outputHash": "1ea339839f6020e2b0aca665bd3819174df5317a71f2e7300aaf38561d1439a1"
   },
   {
     "name": "browser-fresh-session-owner",
@@ -1803,9 +1802,9 @@
     ],
     "removal": "Remove when upstream shared session entry points supersede older Bot selections and release group identity. Remove the archive adapter when upstream provides archive Undo in the browser shell.",
     "sourceRoot": "renderer",
-    "sourceHash": "af790a347bd926ba92e384f7f2ebb418d10662e26db2f49f3ab7454ff9e71c03",
-    "inputHash": "af790a347bd926ba92e384f7f2ebb418d10662e26db2f49f3ab7454ff9e71c03",
-    "outputHash": "b7983d98faed9c864d2910b5743d1a284cb7533e23d156e6708a4bfc7cad893a"
+    "sourceHash": "08cb6154d3d12631f9e2755afc0206dbaa1f927951d2c0d98937f06325bd7be1",
+    "inputHash": "08cb6154d3d12631f9e2755afc0206dbaa1f927951d2c0d98937f06325bd7be1",
+    "outputHash": "125a92d49107b552e953126ef78986398bb3a5e3dd68d256aeb89150be7ec52e"
   },
   {
     "name": "browser-overlay-focus-owner",
@@ -1876,9 +1875,9 @@
     ],
     "removal": "Remove when upstream workspace routes preserve the mounted conversation and attachments while browser tools or overlays are open.",
     "sourceRoot": "renderer",
-    "sourceHash": "68a46ae10db92e9a811079b77aadf749b2f5f01b55c42a4040197798b798e0c2",
-    "inputHash": "68a46ae10db92e9a811079b77aadf749b2f5f01b55c42a4040197798b798e0c2",
-    "outputHash": "55cfcab8b80b6fe8ac224cb4e1aeb7f13e3d99d97ad462d01811b9da4848cb91"
+    "sourceHash": "04bc7befdcc4fa6591c71a5d3bf921f4ee1185540c97769b8bc25491d9a6a3e0",
+    "inputHash": "04bc7befdcc4fa6591c71a5d3bf921f4ee1185540c97769b8bc25491d9a6a3e0",
+    "outputHash": "e559ef487d33c39067f6518eb1ad479b6a39ae83d1669080cbbffddb2dbc034f"
   },
   {
     "name": "browser-bot-dialog-return-focus",
@@ -2193,9 +2192,9 @@
       "keepBrowserOpenOnProviderMismatch"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "c4414917681d53cd7b3042e894996d25ecfbcd8439e488688133b12fe6469f2f",
-    "inputHash": "c4414917681d53cd7b3042e894996d25ecfbcd8439e488688133b12fe6469f2f",
-    "outputHash": "19bd4f9464f200916614e30a07905657b620fb53960132a27ddf4e0d89d02ec9"
+    "sourceHash": "d58306cdb91d49ae2d95ddab4992c5c980f5d2796bbe70f1cef0ac1aab38c6de",
+    "inputHash": "d58306cdb91d49ae2d95ddab4992c5c980f5d2796bbe70f1cef0ac1aab38c6de",
+    "outputHash": "030e5f0745f91f16175c339234eb7baf6835ad0fca8e0f961dd10a8d172b8b56"
   },
   {
     "name": "browser-semantic-desktop-install-overlay",
@@ -2736,9 +2735,9 @@
     "order": 20,
     "module": "lib/desktop-slash-commands.ts",
     "sourceRoot": "renderer",
-    "sourceHash": "6aad656575f5c5a51e9823cd619e571fb1bd190b5893d1575fb976d0fbce63fc",
-    "inputHash": "6aad656575f5c5a51e9823cd619e571fb1bd190b5893d1575fb976d0fbce63fc",
-    "outputHash": "6e798ac01f472698d5be0aedf178a5836588381ceb68f594af566bbff10eee5c",
+    "sourceHash": "f36acf3ac7e35a4f2d0d5358944916ab5351546a5a77122987d4fb52bad45e8a",
+    "inputHash": "f36acf3ac7e35a4f2d0d5358944916ab5351546a5a77122987d4fb52bad45e8a",
+    "outputHash": "02e38a0f156ef2cdf646bd28cac765ba3ede63dd5d0775c36c94cd81c7168fd9",
     "handlers": [
       "removeBrowserPetSlashCommands"
     ],
@@ -3125,7 +3124,7 @@
     "order": 0,
     "module": "components/chat/intro.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "d2f3fb2115357c4c724b7bed5741c5def854ac346c9f4c570a68825ec65900d7",
+    "sourceHash": "873260be54d668deaa606c5c614cba884cd7bc2b01ea2b4f6015a000d2cb97f0",
     "owner": "apps/web-desktop/build/renderer/athena-branding.ts",
     "reason": "Review the pinned empty-chat source that receives Athena name and tagline presentation.",
     "tests": [
