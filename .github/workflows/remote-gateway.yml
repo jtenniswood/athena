@@ -139,7 +139,7 @@ jobs:
           ATHENA_GATEWAY_TEST_URL: http://localhost:4190
           ATHENA_STANDARD_SERVER: ${{ matrix.mode != 'webapp' && '1' || '0' }}
           ATHENA_GATEWAY_MODE: ${{ matrix.mode }}
-        run: pnpm exec playwright test tests/browser/remote-gateway.spec.mjs --project=chromium --reporter=line
+        run: pnpm exec playwright test tests/browser/remote-gateway.spec.mjs --project=chromium --reporter=line --output test-results/remote-browser
       - name: Verify two-tab PWA upgrade from the previous UI
         if: matrix.mode == 'previous-standard'
         env:
