@@ -101,7 +101,7 @@ test('replacement resolution is identical for relative and aliased remote folder
 test('the shared source graph applies Athena branding without evaluating renderer modules', () => {
   const file = path.resolve(root, '../desktop/src/components/chat/intro.tsx')
   const output = adapter.transform(readFileSync(file, 'utf8'), file)
-  assert.match(output, /const WORDMARK = 'ATHENA'/)
+  assert.match(output, /<Wordmark className="mb-1" text="ATHENA" \/>/)
   assert.match(output, /const body = 'Athena for Hermes Agent'/)
 })
 

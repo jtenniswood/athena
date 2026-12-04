@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { OverlayView } from '../upstream/browser-api'
 import { useBrowserEngine } from './engine'
-import { BROWSER_TOOL_ROUTES, KANBAN_ROUTE } from './tool-routes'
+import { BROWSER_MODAL_ROUTES, KANBAN_ROUTE } from './tool-routes'
 import './ui/fullscreen-overlay.css'
 
 /** Tool routes cover the workspace; closing returns to the complete prior URL. */
@@ -10,7 +10,7 @@ export function BrowserToolModal({ mobile, chatUrl }: { mobile: boolean; chatUrl
   const { surfaces: { Page: BrowserPageSurface } } = useBrowserEngine()
   const location = useLocation(), navigate = useNavigate()
   const fullScreenKanban = mobile && location.pathname === KANBAN_ROUTE.path
-  const route = fullScreenKanban ? KANBAN_ROUTE : BROWSER_TOOL_ROUTES.find(item => item.path === location.pathname)
+  const route = fullScreenKanban ? KANBAN_ROUTE : BROWSER_MODAL_ROUTES.find(item => item.path === location.pathname)
   const previous = useRef('/')
   useLayoutEffect(() => {
     // Settings can launch a tool panel. Return to the underlying workspace so

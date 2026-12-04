@@ -39,7 +39,6 @@ export function createBuildModuleLoader() {
 export function adapterAliases(root, env = process.env) {
   const compatibility = compatibilityAliases(root, env)
   return [
-    { find: '../../../node_modules/@nous-research/ui/dist/fonts/Collapse-Bold.woff2', replacement: path.join(root, 'src/assets/fonts/Collapse-Bold.woff2') },
     ...compatibility.filter(alias => alias.find === '@/debug/dev-only'),
     ...rendererAliases(root),
     ...compatibility.filter(alias => alias.find !== '@/debug/dev-only')

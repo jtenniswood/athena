@@ -4,7 +4,7 @@ import { useBrowserSidebarNavigation } from './sidebar-extras'
 import { browserClassNames as cn } from './ui/classnames'
 
 export interface BrowserSidebarModel {
-  navigation: { id: string; label: string; icon: ReactNode; active: boolean; disabled: boolean; run(): void }[]
+  navigation: { id: string; label: string; icon: ReactNode; trailing?: ReactNode; active: boolean; disabled: boolean; run(): void }[]
   flipped: boolean
   showSections: boolean
   search: { value: string; input: RefObject<HTMLInputElement | null>; change(value: string): void }
@@ -34,7 +34,7 @@ export function BrowserSidebar({ model, children }: { model: BrowserSidebarModel
                 className={cn('flex h-7 w-full items-center justify-start gap-2 rounded-md border border-transparent px-2 text-left text-[0.8125rem] font-medium text-(--ui-text-secondary) transition-colors duration-100 ease-out [-webkit-app-region:no-drag] hover:bg-(--ui-control-hover-background) hover:text-foreground hover:transition-none',
                   item.active && 'border-(--ui-stroke-tertiary) bg-(--ui-control-active-background) text-foreground shadow-none hover:border-(--ui-stroke-tertiary)!',
                   item.disabled && 'cursor-default hover:border-transparent hover:bg-transparent hover:text-inherit')}>
-                {item.icon}<span className="min-w-0 truncate" data-tip-arrow-only="" data-tour={`sidebar-nav-${item.id}`}>{item.label}</span>
+                {item.icon}<span className="min-w-0 truncate" data-tip-arrow-only="" data-tour={`sidebar-nav-${item.id}`}>{item.label}</span>{item.trailing}
               </button>
             </li>)}
           </ul></div>

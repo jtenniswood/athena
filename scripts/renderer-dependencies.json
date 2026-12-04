@@ -16,7 +16,6 @@
     "@icons-pack/react-simple-icons",
     "@lezer/highlight",
     "@nanostores/react",
-    "@nous-research/ui",
     "@novnc/novnc",
     "@streamdown/code",
     "@streamdown/math",

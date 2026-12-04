@@ -73,6 +73,15 @@ test('a cancelled canonical lookup never navigates and a newer Bot choice can re
   assert.equal(h.opens.length, 1)
 })
 
+test('the browser queries the live Bot Chat registry even when the roster has a cached id', async () => {
+  const h = canonicalHarness(() => ({ sessions: [row] }))
+  const owner = { name: 'writer', canonical_session: { id: 'stale-chat' } }
+
+  assert.equal((await h.openBotCanonicalChat(owner)).openedId, 'tip')
+  assert.equal(h.requests[0].profile, 'writer')
+  assert.equal(h.opens[0].id, 'tip')
+})
+
 test('background Bot lookup never creates a chat and failed lookups fail closed', async () => {
   const empty = canonicalHarness(() => ({ sessions: [] }))
   assert.equal(await empty.openBotCanonicalChat({ name: 'writer' }, { background: true }), null)
@@ -107,15 +116,14 @@ test('browser startup marks desktop onboarding decided without requesting or reg
   const file = path.join(root, '../desktop/src/app/contrib/wiring.tsx')
   const source = adapter('browser-plugin.ts').disableBrowserOnboardingTips(readFileSync(file, 'utf8'))
   const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  const hook = parsed.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'useFirstRunOnboarding')
+  assert.doesNotMatch(source, /useFirstRunOnboarding|TipHost/)
+  const wiring = parsed.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'ContribWiring')
+  const effect = wiring.body.statements.find(node => node.getText(parsed).includes('markOnboardingDecided()'))
   const calls = []
   const context = vm.createContext({
-    window: { __HERMES_WEB_BRIDGE__: true }, useEffect: effect => effect(), isMainWindow: () => true,
-    markOnboardingDecided: () => calls.push('decided'), decideOnboarding: () => calls.push('request'),
-    firstRunIntro: () => ({}), $onboardingChatOpener: { set: () => calls.push('opener') }
+    useEffect: effect => effect(),
+    markOnboardingDecided: () => calls.push('decided')
   })
-  vm.runInContext(ts.transpileModule(hook.getText(parsed) + '\nuseFirstRunOnboarding(() => {}, () => {}, true)', {
-    compilerOptions: { target: ts.ScriptTarget.ES2022 }
-  }).outputText, context)
+  vm.runInContext(effect.getText(parsed), context)
   assert.deepEqual(calls, ['decided'])
 })

@@ -1,6 +1,7 @@
 import type { RefObject } from 'react'
 import type { useSensors } from '@dnd-kit/core'
 import type { ChatSidebar } from '@/app/chat/sidebar'
+import { navItemActive, NavItemTrailing } from '@/app/chat/sidebar/nav-items'
 import type { SidebarNavItem } from '@/app/types'
 import type { AppView } from '@/app/routes'
 import type { DesktopConnectionsRegistry, HermesGitWorktree } from '@/global'
@@ -134,8 +135,8 @@ export function BrowserSidebarControllerSurface({ model: c }: { model: SidebarCo
     !['capabilities', 'new-session', 'skills', 'messaging', 'artifacts'].includes(item.id) && item.route !== KANBAN_ROUTE.path
   ).map(item => ({
     id: item.id, label: s.nav[item.id] ?? item.label, icon: <item.icon className="size-4 shrink-0 text-[color-mix(in_srgb,currentColor_72%,transparent)]" />,
-    active: (['messaging', 'artifacts', 'cron'].includes(item.id) && c.currentView === item.id) ||
-      (c.currentView === 'extension' && Boolean(item.route) && c.pathname === item.route), disabled: !item.action && !item.route,
+    active: navItemActive(item, c.currentView, c.pathname), disabled: !item.action && !item.route,
+    trailing: <NavItemTrailing item={item} />,
     run: () => { if (item.keybindActionId) recordAction(item.keybindActionId, 'click'); c.onNavigate(item) }
   }))
   const model: BrowserSidebarModel = {
