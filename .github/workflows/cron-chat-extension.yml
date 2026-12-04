@@ -1,0 +1,23 @@
+name: Cron chat extension
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - integrations/hermes-cron-chat/**
+      - .github/workflows/cron-chat-extension.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Apply the patch to the pinned gateway release
+        run: docker build -t athena-cron-smoke integrations/hermes-cron-chat
+      - name: Verify dedicated and per-run delivery
+        run: |
+          docker run --rm --user hermes --network none --entrypoint /opt/hermes/.venv/bin/python \
+            -v "$PWD/integrations/hermes-cron-chat/smoke.py:/tmp/smoke.py:ro" \
+            athena-cron-smoke /tmp/smoke.py

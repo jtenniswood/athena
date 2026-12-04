@@ -158,7 +158,7 @@
     "tests": [
       {
         "file": "tests/browser/upgrades.spec.mjs",
-        "scenario": "real drafts survive a previous-image upgrade after active work and unsent files are resolved"
+        "scenario": "real drafts survive a previous-image upgrade with safe attachment and response handling"
       },
       {
         "file": "tests/browser/upgrades.spec.mjs",
@@ -193,7 +193,7 @@
     "tests": [
       {
         "file": "tests/browser/upgrades.spec.mjs",
-        "scenario": "real drafts survive a previous-image upgrade after active work and unsent files are resolved"
+        "scenario": "real drafts survive a previous-image upgrade with safe attachment and response handling"
       },
       {
         "file": "tests/browser/browser.spec.mjs",
@@ -327,17 +327,21 @@
     "kind": "renderer-transform",
     "order": 30,
     "module": "components/assistant-ui/markdown-text.tsx",
-    "reason": "Link standalone HTTP and HTTPS URLs in response inline code while preserving its formatting.",
+    "reason": "Link standalone HTTP and HTTPS URLs in response inline code while preserving its formatting. Defer the full highlighter until a fenced code block can use it.",
     "owner": "apps/web-desktop/build/renderer/transforms.ts",
     "tests": [
       {
         "file": "tests/browser/browser.spec.mjs",
         "scenario": "response links open a browser tab without losing the conversation or draft"
+      },
+      {
+        "file": "tests/browser/highlighting-startup.spec.mjs",
+        "scenario": "plain chat defers the Shiki bundle and fenced code still gets highlighted"
       }
     ],
     "removal": "Remove when the upstream response renderer links standalone HTTP and HTTPS URLs in inline code.",
     "sourceHash": "ab9ea7098dada801547ef87065955796e25d516e59e0a3355881cba8bc6f3c2e",
-    "outputHash": "bf3b67dc3457456d1dfd2c98e1dc844ef01ea7ebfcfe6b285592ecfd1818b424",
+    "outputHash": "c7563948f9f74f63d8be97689ac2c7372f5dc9efe735c4a98dae6445c982d1d2",
     "handler": "browser-inline-url-links",
     "sourceRoot": "renderer"
   },
@@ -858,7 +862,7 @@
     "tests": [
       {
         "file": "tests/browser/upgrades.spec.mjs",
-        "scenario": "real drafts survive a previous-image upgrade after active work and unsent files are resolved"
+        "scenario": "real drafts survive a previous-image upgrade with safe attachment and response handling"
       }
     ],
     "removal": "Upstream provides an explicit browser preference namespace and migration contract.",

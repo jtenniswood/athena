@@ -18,9 +18,14 @@ async function signIn(page) {
 }
 
 test('the remote gateway preserves chat, drafts, attachments and server sign-out', async ({ page }) => {
-  const errors = []
+  const errors = [], sockets = []
+  page.on('websocket', socket => sockets.push(new URL(socket.url()).pathname))
   page.on('pageerror', error => errors.push(error.message))
   await signIn(page)
+  if (process.env.ATHENA_GATEWAY_MODE) {
+    const socket = process.env.ATHENA_GATEWAY_MODE === 'webapp' ? '/api/ws' : '/api/athena/gateway/ws'
+    await expect.poll(() => sockets).toContain(socket)
+  }
   expect(await page.evaluate(async () => {
     const connection = await window.hermesDesktop.getConnection()
     return { athena: window.__HERMES_WEB_BRIDGE__, owner: connection.connectionId, mode: connection.mode }
@@ -84,7 +89,7 @@ test('creating a chat from a profile group retains its gateway profile owner', a
 })
 
 test('standard server approvals persist and browser attachments reach the existing Hermes agent', async ({ page }) => {
-  test.skip(!process.env.ATHENA_STANDARD_SERVER, 'This check exercises the standard serve compatibility path.')
+  test.skip(process.env.ATHENA_STANDARD_SERVER !== '1', 'This check exercises the standard serve compatibility path.')
   const pending = new Map(), reads = [], uploads = []
   page.on('websocket', socket => {
     socket.on('framesent', ({ payload }) => {
@@ -107,6 +112,7 @@ test('standard server approvals persist and browser attachments reach the existi
   await page.getByRole('menuitemradio', { name: new RegExp(target) }).click()
   await expect(control.locator('[data-mode-name]')).toHaveText(target)
   await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Message', exact: true })).toBeEditable({ timeout: 30000 })
   await expect(control.locator('[data-mode-name]')).toHaveText(target)
   await expect(page.getByRole('alert').filter({ hasText: 'Could not load approval mode.' })).toHaveCount(0)
   await page.getByRole('button', { name: 'New session in Default', exact: true }).click()

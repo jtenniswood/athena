@@ -68,6 +68,17 @@ function rewrite(code: string, id: string): { code: string; map: null } | null {
       const target = '            remarkPlugins={REMARK_PLUGINS}'
       const anchor = "import { defaultRemarkPlugins } from 'streamdown'\n"
       if (code.split(target).length !== 2 || code.split(anchor).length !== 2) throw new Error('Response Markdown plugin configuration changed')
+      const codePlugin = '  const code = useCodePlugin()'
+      const codeLoader = 'function useCodePlugin(): CodePlugin | null {'
+      const unloadGuard = '    if (plugin) {'
+      if ([codePlugin, codeLoader, unloadGuard, '  }, [plugin])'].some(anchor => code.split(anchor).length !== 2)) {
+        throw new Error('Response Markdown code loader changed')
+      }
+      // A fence inside a quoted or nested block can also require highlighting.
+      code = code.replace(codePlugin, '  const code = useCodePlugin(/(?:```|~~~)/.test(text))')
+        .replace(codeLoader, 'function useCodePlugin(needsHighlighting: boolean): CodePlugin | null {')
+        .replace(unloadGuard, '    if (plugin || !needsHighlighting) {')
+        .replace('  }, [plugin])', '  }, [plugin, needsHighlighting])')
       const imports = `import type { Root } from 'hast'
 import { externalUrlTarget } from '@hermes/shared'
 import { SKIP, visitParents } from 'unist-util-visit-parents'

@@ -37,7 +37,7 @@ clear **Create dedicated chat**. You can reply in either kind of chat with the
 report in context. The gateway delivers while Athena is closed. Attachments
 stay in run history, and `[SILENT]` runs skip delivery as usual.
 
-Install the extension on the **Hermes gateway**, using the v0.23.0 release. For a
+Install the extension on the **Hermes gateway**, using the v0.23.6 release. For a
 Docker gateway, build the extended image from the Athena repository:
 
 ```sh
@@ -47,7 +47,7 @@ docker build -t hermes-with-cron-chats integrations/hermes-cron-chat
 Use `hermes-with-cron-chats` for the gateway container with its existing
 configuration and data volume. For a source installation, run these commands
 from the Athena repository with `HERMES_CHECKOUT` set to the path of a clean
-Hermes v0.23.0 checkout. If upgrading a source installation of the extension,
+Hermes v0.23.6 checkout. If upgrading a source installation of the extension,
 use a fresh checkout with the same Hermes data directory.
 
 ```sh

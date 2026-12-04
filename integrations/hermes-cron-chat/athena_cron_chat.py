@@ -12,21 +12,22 @@ CHAT_DELIVERY_TARGETS = {
 }
 
 
-def _title_if_empty(db, session_id, name):
-    # Hermes reserves titles across chats. Keep the job's name where possible
-    # and use the session ID for a stable disambiguator if another chat has it.
-    def write(conn):
-        current = conn.execute("SELECT title FROM sessions WHERE id = ?", (session_id,)).fetchone()
-        if current is None or current["title"]:
-            return
-        title = db.sanitize_title(name[:db.MAX_TITLE_LENGTH]) or "Scheduled task"
-        held = conn.execute("SELECT 1 FROM sessions WHERE title = ?", (title,)).fetchone()
-        if held or title == db.CANONICAL_BOT_CHAT_TITLE:
-            suffix = f" ({session_id[-12:]})"
-            title = title[:db.MAX_TITLE_LENGTH - len(suffix)].rstrip() + suffix
-        db._set_session_title_in_transaction(conn, session_id, title, source=db.TITLE_SOURCE_USER)
+def _title_if_empty(sessions, session_id, name):
+    from persistence.sqlite.conversation._store.titles import _set_session_title_in_transaction
 
-    db._execute_write(write)
+    # Check and assign in one transaction so a rename racing a report wins.
+    holder = sessions._store.holder()
+
+    def write(conn):
+        row = conn.execute("SELECT title FROM sessions WHERE id = ?", (session_id,)).fetchone()
+        if row is None or row["title"]:
+            return
+        duplicate = conn.execute(
+            "SELECT id FROM sessions WHERE title = ? AND id <> ?", (name, session_id)).fetchone()
+        title = f"{name} ({session_id[-8:]})" if duplicate else name
+        _set_session_title_in_transaction(holder, conn, session_id, title, source="user")
+
+    holder._execute_write(write)
 
 
 async def _admit(authority, job_id, name, execution_id, text, diagnostic, destination):
@@ -34,11 +35,11 @@ async def _admit(authority, job_id, name, execution_id, text, diagnostic, destin
     from gateway.session_authorities import owner_scope
     from gateway.session_contract import SessionActor
     from gateway.session_cron import _admit_local_delivery
-    from gateway.session_local import stage_local_session
+    from gateway.session_local import commit_local_session, stage_local_session
+    from gateway.session_persistence import authority_persistence
     from gateway.session_runtime_workers import tracked_write
     from hermes_cli.anon_auth import GUEST_MODEL
-    from hermes_state_keys import local_identity
-    from hermes_state_local import commit_local_session
+    from persistence.authority.bindings import local_session_id
 
     # Keep the original job-scoped identity for existing destinations. The
     # execution ID gives each per-run chat a stable identity across retries.
@@ -47,9 +48,10 @@ async def _admit(authority, job_id, name, execution_id, text, diagnostic, destin
         request_id = f"athena:cron-run-delivery:{job_id}:{execution_id}"
     actor = SessionActor(host_owner_subject(), authority.profile_id,
                          frozenset({"session:create"}), "athena-cron")
-    session_id = local_identity(authority.profile_id, actor.subject, request_id)
+    store = authority_persistence(authority)
+    session_id = local_session_id(authority.profile_id, actor.subject, request_id)
     with owner_scope(authority):
-        if authority.db.get_session(session_id) is None:
+        if store.sessions.get(session_id) is None:
             params = {"request_id": request_id, "source": "gui", "follow_profile_config": True}
             receipt = stage_local_session(authority, actor, params)
             if isinstance(receipt, dict):
@@ -58,8 +60,8 @@ async def _admit(authority, job_id, name, execution_id, text, diagnostic, destin
                 # actual selection when it is configured later.
                 receipt["policy"]["model"] = receipt["policy"]["model"] or GUEST_MODEL
                 await tracked_write(authority, partial(
-                    commit_local_session, authority.db, epoch=authority.epoch, receipt=receipt))
-        await tracked_write(authority, partial(_title_if_empty, authority.db, session_id, name))
+                    commit_local_session, store, epoch=authority.epoch, receipt=receipt))
+        await tracked_write(authority, partial(_title_if_empty, store.sessions, session_id, name))
         identity = json.dumps(["cron", destination, job_id, execution_id, diagnostic],
                               separators=(",", ":"))
         metadata = {"notification_category": "diagnostic"} if diagnostic else {}
@@ -70,7 +72,7 @@ def deliver_to_cron_chat(job_id, name, execution_id, text, *, destination, diagn
     """Submit a note to the gateway's existing durable session FIFO."""
     from gateway.session_cron import owner_for_home
     from hermes_constants import get_hermes_home
-    from hermes_state_runtime import RuntimeStoreError
+    from persistence.core.errors import AuthorityRefusal
 
     if not execution_id:
         return "Cron chat delivery requires a cron execution ID"
@@ -82,6 +84,6 @@ def deliver_to_cron_chat(job_id, name, execution_id, text, *, destination, diagn
         admitted = asyncio.run_coroutine_threadsafe(
             _admit(authority, job_id, name, execution_id, text, diagnostic, destination), loop).result(timeout=60)
     except (ValueError, KeyError, TimeoutError) as error:
-        reason = error.reason if isinstance(error, RuntimeStoreError) else type(error).__name__
+        reason = error.reason if isinstance(error, AuthorityRefusal) else type(error).__name__
         return f"Cron chat delivery could not be confirmed ({reason})"
     return None if admitted else "Cron chat refused the delivery"

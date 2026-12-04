@@ -242,12 +242,7 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
       if (pathname === '/api/cron/blueprints') return send({ blueprints: [] })
       if (pathname === '/api/cron/delivery-targets') return send({ targets: [] })
       if (pathname === '/api/cron') return send({ jobs: [] })
-      if (strict) return controls.unknown({ transport: 'http', method: req.method, path: pathname })
-      if (pathname.includes('plugins')) return send({ plugins: [] })
-      if (pathname.includes('soul')) return send({ content: 'A helpful synthetic assistant for interface review.', exists: true })
-      if (pathname.includes('files') || pathname.includes('browse')) return send({ entries: [], files: [], path: '/workspace' })
-      if (pathname.includes('toolsets')) return send({ toolsets: [], enabled: [] })
-      if (pathname === '/api/chat/file-upload') {
+      if (req.method === 'POST' && pathname === '/api/chat/file-upload') {
         const form = await new Request('http://fixture', { method: 'POST', headers: { 'content-type': req.headers['content-type'] }, body: bytes }).formData()
         const file = form.get('file')
         if (!file || typeof file === 'string') return send({ detail: 'Missing file' }, 400)
@@ -255,10 +250,15 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
         uploads.set(path, { name: file.name, type: file.type, bytes: Buffer.from(await file.arrayBuffer()) })
         return send({ path })
       }
-      if (pathname === '/api/fs/read-data-url') {
+      if (req.method === 'GET' && pathname === '/api/fs/read-data-url') {
         const file = uploads.get(url.searchParams.get('path'))
         return file ? send({ dataUrl: `data:${file.type || 'application/octet-stream'};base64,${file.bytes.toString('base64')}` }) : send({ detail: 'Missing file' }, 404)
       }
+      if (strict) return controls.unknown({ transport: 'http', method: req.method, path: pathname })
+      if (pathname.includes('plugins')) return send({ plugins: [] })
+      if (pathname.includes('soul')) return send({ content: 'A helpful synthetic assistant for interface review.', exists: true })
+      if (pathname.includes('files') || pathname.includes('browse')) return send({ entries: [], files: [], path: '/workspace' })
+      if (pathname.includes('toolsets')) return send({ toolsets: [], enabled: [] })
       if (pathname.includes('upload') || pathname.includes('attach')) return send({ ok: true, path: '/workspace/preview-attachment.txt' })
       if (pathname.includes('onboarding')) return send({ complete: true, completed: true, required: false, enabled: false, stage: 'completed' })
       return send({ ok: true, items: [], entries: [], tools: [], providers: [], channels: [], jobs: [], models: [], configured: true })

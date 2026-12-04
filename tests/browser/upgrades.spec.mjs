@@ -74,22 +74,29 @@ test('a previous-image verification refusal retries the complete handshake and r
   await other.close()
 })
 
-test('real drafts survive a previous-image upgrade after active work and unsent files are resolved', async ({ page, context, upgradeApp }) => {
+test('real drafts survive a previous-image upgrade with safe attachment and response handling', async ({ page, context, upgradeApp }) => {
   await openPrevious(page, upgradeApp, 'preview-week')
   const other = await context.newPage()
   await openPrevious(other, upgradeApp, 'preview-idea')
   await editor(page).fill('First tab keeps its own unsent draft')
   await editor(other).fill('Start a response in the other tab')
   await editor(other).press('Enter')
-  await expect(other.locator('[data-slot="composer-surface"]').getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
+  const stop = other.getByRole('button', { name: 'Stop', exact: true }).first()
+  await expect(stop).toBeVisible()
+  await expect(other.getByText('This is a', { exact: false }).last()).toBeVisible({ timeout: 20000 })
   await offerCandidate(page, upgradeApp)
-  await page.getByRole('button', { name: /^Update(?: when safe)?$/, exact: true }).click()
-  await expect(page.getByRole('status', { name: 'Application update' })).toContainText(/postponed|active response/)
-  await expectPrevious(page)
-  await expect(editor(page)).toHaveText('First tab keeps its own unsent draft')
-  await expect(other.locator('[data-slot="composer-surface"]').getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
-  await other.locator('[data-slot="composer-surface"]').getByRole('button', { name: 'Stop', exact: true }).click()
-  await expect(other.locator('[data-slot="composer-surface"]').getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0)
+  const updateStatus = page.getByRole('status', { name: 'Application update' })
+  // Older published clients wait for running work. Current clients reconnect
+  // the same gateway turn as part of the normal worker activation.
+  const resumesRunningWork = /running tasks will continue/i.test(await updateStatus.innerText())
+  if (!resumesRunningWork) {
+    await page.getByRole('button', { name: /^Update(?: when safe)?$/, exact: true }).click()
+    await expect(updateStatus).toContainText(/postponed|active response/)
+    await expectPrevious(page)
+    await expect(stop).toBeVisible()
+    await stop.click()
+    await expect(stop).toHaveCount(0)
+  }
   await editor(other).fill('Second tab keeps a different conversation draft')
   await attachFile(page)
   await page.getByRole('button', { name: /^Update(?: when safe)?$/, exact: true }).click()
@@ -104,6 +111,15 @@ test('real drafts survive a previous-image upgrade after active work and unsent 
   await expect(editor(page)).toBeVisible({ timeout: 30000 })
   await expect(editor(other)).toBeVisible({ timeout: 30000 })
   await expect(editor(page)).toHaveText('First tab keeps its own unsent draft')
+  if (resumesRunningWork) {
+    await expect(stop).toBeVisible({ timeout: 30000 })
+    expect(upgradeApp.sessions.get('preview-idea').is_active).toBe(true)
+    expect(upgradeApp.controls.calls.filter(call => call.method === 'prompt.submit')).toHaveLength(1)
+    expect(upgradeApp.controls.calls.filter(call => /interrupt|cancel/.test(call.method))).toHaveLength(0)
+    const completed = 'The running task finished after the upgrade.'
+    upgradeApp.completeResponse('preview-idea', completed)
+    await expect(other.getByText(completed, { exact: false }).last()).toBeVisible()
+  }
   await expect(editor(other)).toHaveText('Second tab keeps a different conversation draft')
   await expect(page).toHaveURL(/#\/preview-week$/)
   await expect(other).toHaveURL(/#\/preview-idea$/)

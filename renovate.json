@@ -6,6 +6,13 @@
   "internalChecksFilter": "strict",
   "packageRules": [
     {
+      "description": "Advance the cron extension gateway image together with its reviewed patch and smoke test.",
+      "matchManagers": ["dockerfile"],
+      "matchFileNames": ["integrations/hermes-cron-chat/Dockerfile"],
+      "matchPackageNames": ["nousresearch/hermes-agent"],
+      "enabled": false
+    },
+    {
       "description": "Renderer dependencies advance with the verified Hermes release and explicit reviewed fixes.",
       "matchPackageNames": [
         "@assistant-ui/core",

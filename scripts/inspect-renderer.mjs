@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
-import { createBuildModuleLoader, createRendererAdapter } from './renderer-adapter.mjs'
+import { createRendererAdapter } from './renderer-adapter.mjs'
 import { registryPath, sourceRoots } from './compatibility-registry.mjs'
 import { rendererLock, repositoryRoot, verifyRenderer } from './renderer.mjs'
 
@@ -84,11 +84,7 @@ export function previewRenderer({ candidate, entries = [], root = repositoryRoot
 
   const baseline = inspectRenderer({ entries, root })
   const webRoot = path.join(root, 'apps/web-desktop')
-  const loader = createBuildModuleLoader()
-  const load = file => loader.load(path.join(webRoot, 'build/renderer', file))
-  const branding = load('athena-branding.ts').athenaBranding()
-  const { previewBrowserTransform } = load('browser-plugin.ts')
-  const { previewRendererTransform } = load('transforms.ts')
+  const adapter = createRendererAdapter(webRoot)
   const files = {}, modules = []
   for (const module of baseline.manifest.modules) {
     const candidatePath = `${sourceRoots[module.sourceRoot]}/${module.module}`
@@ -110,10 +106,7 @@ export function previewRenderer({ candidate, entries = [], root = repositoryRoot
     result.candidateSource = `candidate/source/${key}`
     files[result.candidateSource] = source
     try {
-      let output = branding.transform(source, id)?.code ?? source
-      output = previewBrowserTransform(output, id, webRoot, 20)
-      output = previewRendererTransform(output, id)
-      output = previewBrowserTransform(output, id, webRoot, 40)
+      const output = adapter.previewTransform(source, id)
       const parsed = ts.createSourceFile(id, output, ts.ScriptTarget.Latest, true)
       if (parsed.parseDiagnostics.length) {
         throw new Error(ts.flattenDiagnosticMessageText(parsed.parseDiagnostics[0].messageText, '\n'))

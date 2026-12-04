@@ -16,11 +16,17 @@ published stable release, peels annotated tags, obtains verified Nix metadata,
 and updates the source pins and separate test fixture together:
 
 ```sh
-pnpm update:hermes --check
+pnpm update:hermes v0.23.6 --check
 pnpm update:hermes
 # Or select a specific published stable release:
 pnpm update:hermes v0.23.0
 ```
+
+Use `--check` from a prepared checkout with dependencies installed. It fetches
+the exact candidate into a temporary directory and reports the gateway image,
+dependency exceptions, and blocked transforms. The report directory includes both
+raw and adapted source for changed modules. The preflight leaves release pins and
+reviewed fingerprints intact and needs no Nix installation.
 
 The command needs GitHub CLI authentication, network access and Nix metadata
 support. Nix runs only a metadata fetch, never a local image build. If Nix is not
@@ -100,7 +106,10 @@ all production guards and meaningful behavior checks.
 Run the affected workflows, including real sign-in, chat, draft reload, file
 staging, sign-out and profile ownership. The separate fixture in
 `.github/workflows/remote-gateway.yml` starts the official standard serve listener
-with Webapp disabled and checks its installation stamp against the release commit. Real Athena image
+with Webapp disabled and checks its installation stamp against the release commit.
+Renderer pin changes also check the previous official standard gateway and the
+candidate native Webapp listener. The previous-gateway job reuses the published
+base UI image for a two-tab PWA upgrade with preserved drafts. Real Athena image
 builds run in GitHub Actions.
 
 Commit and push meaningful changes, then open a PR on `origin`. Include the old

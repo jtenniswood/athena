@@ -12,5 +12,6 @@ export function createRendererAdapter(root?: string): {
   replacement(id: string, importer?: string): string
   alias(specifier: string): string
   transform(source: string, file: string): string
+  previewTransform(source: string, file: string): string
 }
 export function rendererAdapterPlugin(root: string): Plugin
