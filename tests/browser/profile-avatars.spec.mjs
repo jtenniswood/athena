@@ -6,6 +6,14 @@ test.use({ serviceWorkers: 'block', viewport: { width: 1440, height: 960 } })
 const savedImage = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP44BECAAO4AY3wUnHtAAAAAElFTkSuQmCC'
 const newImage = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGNQSb0PAAIZAWnh2HEpAAAAAElFTkSuQmCC'
 
+// Hermes saves the generated 160×160 face separately for inter-agent notices.
+function isGeneratedFace(data) {
+  const prefix = 'data:image/png;base64,'
+  if (!data?.startsWith(prefix)) return false
+  const png = Buffer.from(data.slice(prefix.length, prefix.length + 48), 'base64')
+  return png.length >= 24 && png.readUInt32BE(16) === 160 && png.readUInt32BE(20) === 160
+}
+
 test('combined profiles edit titles and saved avatars without switching conversations', async ({ page }) => {
   const app = await createBuiltApplication()
   try {
@@ -33,7 +41,7 @@ test('combined profiles edit titles and saved avatars without switching conversa
         } else if (frame.method === 'profiles.set_asset') {
           avatar = frame.params.clear ? null : frame.params.data
           profile.has_avatar = Boolean(avatar)
-          writes.push(frame.params)
+          if (!isGeneratedFace(frame.params.data)) writes.push(frame.params)
           result = { ok: true }
         } else if (frame.method === 'profiles.configure') {
           profile.ui_meta = frame.params.ui_meta
