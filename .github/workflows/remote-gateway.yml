@@ -82,7 +82,7 @@ jobs:
           if [ "$MODE" = previous-standard ]; then
             current=$(node -p 'require("./hermes-release.json").revision')
             for ref in ${BASE_SHA:-HEAD} $(git log --first-parent --format=%H -- hermes-release.json); do
-              git show "$ref:hermes-release.json" > test-results/remote/gateway-release.json
+              git show "${ref}:hermes-release.json" > test-results/remote/gateway-release.json
               if [ "$(node -p 'require("./test-results/remote/gateway-release.json").revision')" != "$current" ]; then break; fi
             done
             test "$(node -p 'require("./test-results/remote/gateway-release.json").revision')" != "$current"
@@ -144,16 +144,27 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HERMES_TEST_IMAGE: athena:gateway-review
         run: |
-          base=${BASE_SHA:-$(git rev-parse HEAD^)}
-          image="ghcr.io/${GITHUB_REPOSITORY,,}:dev-sha-$base"
+          base_ref=${BASE_SHA:-origin/main}
+          if [ "$(git rev-parse "$base_ref")" = "$GITHUB_SHA" ]; then base_ref="$base_ref^"; fi
+          repository="ghcr.io/${GITHUB_REPOSITORY,,}"
+          digest=
+          for base in $(git rev-list --first-parent --max-count=12 "$base_ref"); do
+            if digest=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$repository:dev-sha-$base" 2>/dev/null); then
+              break
+            fi
+          done
+          if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "::error::No published Athena baseline found at $base_ref"
+            exit 1
+          fi
+          image="$repository@$digest"
           docker pull --platform linux/amd64 "$image"
-          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
-          git show "$base:hermes-release.json" > test-results/remote/previous-ui-release.json
+          git show "${base}:hermes-release.json" > test-results/remote/previous-ui-release.json
           node -e '
             const {writeFileSync} = require("node:fs")
             const rendererRevision = require("./test-results/remote/previous-ui-release.json").revision
             writeFileSync(process.argv[3], JSON.stringify({image: process.argv[1], wrapperRevision: process.argv[2], rendererRevision, platform: "linux/amd64"}))
-          ' "$digest" "$base" test-results/remote/previous-ui.json
+          ' "$image" "$base" test-results/remote/previous-ui.json
           HERMES_UPGRADE_BASELINE_FILE="$PWD/test-results/remote/previous-ui.json" \
             pnpm exec playwright test tests/browser/upgrades.spec.mjs --project=chromium \
               --grep 'real drafts survive a previous-image upgrade' --reporter=line --output test-results/pwa-upgrade

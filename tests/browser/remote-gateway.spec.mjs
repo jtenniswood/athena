@@ -112,6 +112,7 @@ test('standard server approvals persist and browser attachments reach the existi
   await page.getByRole('menuitemradio', { name: new RegExp(target) }).click()
   await expect(control.locator('[data-mode-name]')).toHaveText(target)
   await page.reload()
+  await expect(page.getByRole('textbox', { name: 'Message', exact: true })).toBeEditable({ timeout: 30000 })
   await expect(control.locator('[data-mode-name]')).toHaveText(target)
   await expect(page.getByRole('alert').filter({ hasText: 'Could not load approval mode.' })).toHaveCount(0)
   await page.getByRole('button', { name: 'New session in Default', exact: true }).click()
