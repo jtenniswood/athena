@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -50,6 +51,41 @@ export async function resolveGatewayImage(version, request = globalThis.fetch) {
   return `${repository}@${digest}`
 }
 
+async function checkRelease(release, current) {
+  const { previewRenderer, writeRendererInspection } = await import('./inspect-renderer.mjs')
+  const reportDir = mkdtempSync(path.join(tmpdir(), 'athena-hermes-release-'))
+  const checkout = path.join(reportDir, 'checkout')
+  try {
+    const git = (...args) => execFileSync('git', args, { stdio: 'inherit' })
+    git('init', '--quiet', checkout)
+    git('-C', checkout, 'fetch', '--quiet', '--depth=1', `https://github.com/${repository}.git`, release.revision)
+    git('-C', checkout, 'checkout', '--quiet', '--detach', 'FETCH_HEAD')
+    const inspection = previewRenderer({ candidate: checkout })
+    if (inspection.manifest.candidateRevision !== release.revision) throw new Error('Candidate source differs from the official release commit.')
+    const desktop = JSON.parse(readFileSync(path.join(checkout, 'apps/desktop/package.json'), 'utf8'))
+    const policy = JSON.parse(readFileSync(path.join(root, 'scripts/renderer-dependencies.json'), 'utf8'))
+    const upstream = { ...desktop.dependencies, ...desktop.devDependencies }
+    const dependencyExceptions = Object.entries(policy.overrides).map(([name, exception]) => ({
+      name, ...exception, candidate: upstream[name] ?? null, needsReview: exception.upstream !== upstream[name]
+    }))
+    const report = {
+      current, candidate: release,
+      compare: `https://github.com/${repository}/compare/${current.revision}...${release.revision}`,
+      gatewayImage: null, gatewayError: null, dependencyExceptions,
+      blocked: inspection.manifest.modules.filter(module => ['blocked', 'missing'].includes(module.status))
+    }
+    try { report.gatewayImage = await resolveGatewayImage(release.version) }
+    catch (error) { report.gatewayError = error.message }
+    writeRendererInspection(inspection, path.join(reportDir, 'sources'))
+    writeFileSync(path.join(reportDir, 'release.json'), JSON.stringify(report, null, 2) + '\n')
+    console.log(JSON.stringify(report, null, 2))
+    console.log(`Release preflight and source snapshots: ${reportDir}`)
+    if (report.gatewayError || report.blocked.length || dependencyExceptions.some(entry => entry.needsReview)) process.exitCode = 1
+  } finally {
+    rmSync(checkout, { recursive: true, force: true })
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2)
   const version = args.find(arg => !arg.startsWith('--'))
@@ -57,6 +93,7 @@ async function main() {
   const api = async endpoint => JSON.parse(execFileSync('gh', ['api', `repos/${repository}/${endpoint}`], { encoding: 'utf8' }))
   const release = await resolveRelease({ version, api })
   const current = JSON.parse(readFileSync(path.join(root, 'hermes-release.json'), 'utf8'))
+  if (args.includes('--check')) return checkRelease(release, current)
   const lock = JSON.parse(readFileSync(path.join(root, 'flake.lock'), 'utf8'))
   console.log(`Hermes ${current.version} (${current.revision}) → ${release.version} (${release.revision})`)
   if (current.version === release.version && current.revision === release.revision && lock.nodes.hermes.locked.rev === release.revision) {
@@ -64,7 +101,7 @@ async function main() {
     return
   }
   console.log(`Review: https://github.com/${repository}/compare/${current.revision}...${release.revision}`)
-  if (args.includes('--check') || args.includes('--dry-run')) return
+  if (args.includes('--dry-run')) return
   release.gatewayImage = await resolveGatewayImage(release.version)
   const metadata = JSON.parse(execFileSync('nix', ['--extra-experimental-features', 'nix-command flakes', 'flake', 'metadata', '--json', '--no-write-lock-file', `github:${repository}/${release.revision}`], { encoding: 'utf8' }))
   const next = applyRelease(lock, release, metadata)

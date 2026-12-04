@@ -16,11 +16,17 @@ published stable release, peels annotated tags, obtains verified Nix metadata,
 and updates the source pins and separate test fixture together:
 
 ```sh
-pnpm update:hermes --check
+pnpm update:hermes v0.23.6 --check
 pnpm update:hermes
 # Or select a specific published stable release:
 pnpm update:hermes v0.23.0
 ```
+
+Use `--check` from a prepared checkout with dependencies installed. It fetches
+the exact candidate into a temporary directory and reports the gateway image,
+dependency exceptions, and blocked transforms. The report directory includes both
+raw and adapted source for changed modules. The preflight leaves release pins and
+reviewed fingerprints intact and needs no Nix installation.
 
 The command needs GitHub CLI authentication, network access and Nix metadata
 support. Nix runs only a metadata fetch, never a local image build. If Nix is not

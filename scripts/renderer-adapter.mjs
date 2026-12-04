@@ -55,9 +55,10 @@ export function createRendererAdapter(root = path.join(repositoryRoot, 'apps/web
     .map(file => path.join(root, 'build/renderer', file))
   const [branding, browser, renderer] = definitions.map(loader.load)
   const stages = [
-    branding.athenaBranding(),
-    browser.browserPlugin(root), renderer.rendererCompatibilityPlugin(path.resolve(root, '../desktop/src')),
-    browser.browserActivityNotificationsPlugin(root)
+    { checked: branding.athenaBranding() },
+    { checked: browser.browserPlugin(root), preview: (code, id) => browser.previewBrowserTransform(code, id, root, 20) },
+    { checked: renderer.rendererCompatibilityPlugin(path.resolve(root, '../desktop/src')), preview: renderer.previewRendererTransform },
+    { checked: browser.browserActivityNotificationsPlugin(root), preview: (code, id) => browser.previewBrowserTransform(code, id, root, 40) }
   ]
   const aliases = adapterAliases(root)
   const roots = ['desktop', 'shared'].map(name => ({
@@ -88,20 +89,21 @@ export function createRendererAdapter(root = path.join(repositoryRoot, 'apps/web
     }
     return specifier
   }
-  const transform = (source, file) => {
+  const transform = (source, file, preview = false) => {
     const id = logicalId(file)
     let code = source
-    for (const stage of stages) {
-      const result = stage.transform?.(code, id)
+    for (const { checked, preview: inspect } of stages) {
+      const result = (preview && inspect ? inspect : checked.transform)?.(code, id)
       if (result) {
         const output = typeof result === 'string' ? result : result.code
-        if (typeof output !== 'string') throw new Error(`Adapter stage must produce synchronous source: ${stage.name}`)
+        if (typeof output !== 'string') throw new Error(`Adapter stage must produce synchronous source: ${checked.name}`)
         code = output
       }
     }
     return code
   }
-  return { root, registry, definitions: loader.files(), stages, aliases, logicalId, virtual, replacement, alias, transform }
+  return { root, registry, definitions: loader.files(), stages: stages.map(stage => stage.checked), aliases, logicalId, virtual, replacement, alias, transform,
+    previewTransform: (source, file) => transform(source, file, true) }
 }
 
 export function rendererAdapterPlugin(root) {
