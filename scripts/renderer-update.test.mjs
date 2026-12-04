@@ -112,18 +112,23 @@ test('browser connecting visual retains the boot owner and stays absent after co
   assert.equal(GatewayConnectingOverlay(), null)
 })
 
-test('browser startup marks desktop onboarding decided without requesting or registering a setup chat', () => {
-  const file = path.join(root, '../desktop/src/app/contrib/wiring.tsx')
-  const source = adapter('browser-plugin.ts').disableBrowserOnboardingTips(readFileSync(file, 'utf8'))
-  const parsed = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
-  assert.doesNotMatch(source, /useFirstRunOnboarding|TipHost/)
-  const wiring = parsed.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'ContribWiring')
-  const effect = wiring.body.statements.find(node => node.getText(parsed).includes('markOnboardingDecided()'))
+test('Hermes first-run onboarding recognizes Athena as a browser host', () => {
+  const readRenderer = module => readFileSync(path.join(root, '../desktop/src', module), 'utf8')
+  const window = { __HERMES_UI_SURFACE__: 'webapp' }
+  const document = { documentElement: { dataset: {} } }
+  const platform = evaluate(readRenderer('lib/platform.ts'), () => ({}), { window, document })
   const calls = []
-  const context = vm.createContext({
+  const { useFirstRunOnboarding } = evaluate(readRenderer('app/contrib/hooks/use-first-run-onboarding.ts'), () => ({
+    ...platform,
     useEffect: effect => effect(),
-    markOnboardingDecided: () => calls.push('decided')
-  })
-  vm.runInContext(effect.getText(parsed), context)
+    useStore: () => null,
+    useGatewayActivationEpoch: () => 0,
+    isMainWindow: () => true,
+    markOnboardingDecided: () => calls.push('decided'),
+    decideOnboarding: () => calls.push('request'),
+    firstRunIntro: () => ({}),
+    $onboardingChatOpener: { set() {} }
+  }), { window, document })
+  useFirstRunOnboarding(() => {}, () => {}, true)
   assert.deepEqual(calls, ['decided'])
 })

@@ -595,7 +595,7 @@
     "kind": "browser-transform",
     "order": 20,
     "module": "app/contrib/wiring.tsx",
-    "reason": "Keep browser session selection owner-preserving, route New session into the visible draft, disable chat tab creation, and skip desktop first-run onboarding and tips in the web app.",
+    "reason": "Route New session into the visible draft, disable chat tab creation, and omit desktop tips while retaining Hermes's onboarding and stored-session selection.",
     "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
     "tests": [
       {
@@ -620,14 +620,13 @@
       },
       {
         "file": "scripts/renderer-update.test.mjs",
-        "scenario": "browser startup marks desktop onboarding decided without requesting or registering a setup chat"
+        "scenario": "Hermes first-run onboarding recognizes Athena as a browser host"
       }
     ],
     "removal": "Upstream wiring accepts a single-conversation capability.",
     "handlers": [
       "disableBrowserSessionTabs",
-      "disableBrowserOnboardingTips",
-      "useBrowserSessionSelection",
+      "omitBrowserDesktopTips",
       "useBrowserDirectResumeOwner",
       "useBrowserSettingsToolActions",
       "useBrowserDefaultSessionProfile"
@@ -635,7 +634,7 @@
     "sourceHash": "4e3973405f9a070fb27cc68b9b4a0c1ad4644bcfaa3a5ebcd015c0cc6e4764a3",
     "sourceRoot": "renderer",
     "inputHash": "4e3973405f9a070fb27cc68b9b4a0c1ad4644bcfaa3a5ebcd015c0cc6e4764a3",
-    "outputHash": "5d560da91115a58ca12bfec1f9f9603013734816d4fed9b5f085091c8d9140cc"
+    "outputHash": "adaff941d0973719917c0ba13c7635b36298dfa7faa8cc7564d46d679143c093"
   },
   {
     "name": "single-conversation-controller",
@@ -1778,7 +1777,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "e81e4deda37701b9b8a110d45849e11768365296612223a6a8fdf63e67510877",
     "inputHash": "e81e4deda37701b9b8a110d45849e11768365296612223a6a8fdf63e67510877",
-    "outputHash": "a7c87e29bf009f07ecf1f28e93b9351c79af0a62b98672e5fde9dcc3e1ff9882"
+    "outputHash": "1ea339839f6020e2b0aca665bd3819174df5317a71f2e7300aaf38561d1439a1"
   },
   {
     "name": "browser-fresh-session-owner",

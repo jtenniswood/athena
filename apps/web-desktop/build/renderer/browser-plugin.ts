@@ -115,7 +115,7 @@ import {
   omitBrowserDesktopUpdateNotice,
   useBrowserSetupHooks,
   keepBrowserOpenOnProviderMismatch,
-  disableBrowserOnboardingTips
+  omitBrowserDesktopTips
 } from './transforms/host'
 import {
   useBrowserSessionSection, useBrowserProjectController, useBrowserSidebarController,
@@ -136,7 +136,7 @@ export {
   omitBrowserDesktopUpdateNotice,
   useBrowserSetupHooks,
   keepBrowserOpenOnProviderMismatch,
-  disableBrowserOnboardingTips
+  omitBrowserDesktopTips
 } from './transforms/host'
 import {
   replaceBrowserContract
@@ -163,7 +163,6 @@ import {
   enableBrowserUngroupedSessions,
   disableBrowserSessionTabs,
   disableBrowserSessionTileMirrors,
-  useBrowserSessionSelection,
   disableBrowserSessionOpenActions,
   useBrowserSessionLinks,
   removeBrowserZoneTabControls,
@@ -189,7 +188,6 @@ export {
   enableBrowserUngroupedSessions,
   disableBrowserSessionTabs,
   disableBrowserSessionTileMirrors,
-  useBrowserSessionSelection,
   disableBrowserSessionOpenActions,
   useBrowserSessionLinks,
   removeBrowserZoneTabControls,
@@ -262,13 +260,31 @@ export function browserPlugin(root: string): Plugin {
   }
 }
 
-function applyBrowserTransform(code: string, id: string, root: string, order: number): { code: string; map: null } | null {
+function browserTransformEntry(id: string, order: number) {
   const normalized = id.replaceAll('\\', '/').split('?')[0]
-  const entry = registry.find(item => item.kind === 'browser-transform' && item.order === order && normalized.endsWith('/desktop/src/' + item.module))
+  return registry.find(item => item.kind === 'browser-transform' && item.order === order && normalized.endsWith('/desktop/src/' + item.module))
+}
+
+function applyBrowserTransform(code: string, id: string, root: string, order: number): { code: string; map: null } | null {
+  const entry = browserTransformEntry(id, order)
   if (!entry) return null
   const digest = (value: string) => createHash('sha256').update(root ? value.replaceAll(root, '<web-root>') : value).digest('hex')
   if (digest(code) === entry.outputHash) return { code, map: null }
   if (digest(code) !== entry.inputHash) throw new Error(`Browser compatibility changed: ${entry.name} (${entry.module}). Review this registry entry.`)
+  const output = renderBrowserTransform(code, root, entry)
+  if (digest(output) !== entry.outputHash) {
+    throw new Error(`Incomplete browser compatibility transform: ${entry.name} (expected ${entry.outputHash}, got ${digest(output)})`)
+  }
+  return { code: output, map: null }
+}
+
+/** Produce review text for a candidate source. The build uses the verified transform above. */
+export function previewBrowserTransform(code: string, id: string, root: string, order: number): string {
+  const entry = browserTransformEntry(id, order)
+  return entry ? renderBrowserTransform(code, root, entry) : code
+}
+
+function renderBrowserTransform(code: string, root: string, entry: NonNullable<ReturnType<typeof browserTransformEntry>>): string {
   const handlers: Record<string, (source: string) => string> = {
     useBrowserSelectedSessionOwner, keepBrowserRenameProfile, scopeBrowserSessionTitles, scopeBrowserProjectTitles,
     useBrowserOwnedSessionRpc: source => useBrowserOwnedSessionRpc(source, root),
@@ -340,14 +356,13 @@ function applyBrowserTransform(code: string, id: string, root: string, order: nu
     useBrowserMicrophoneCapture, useBrowserComposerLayoutWidth,
     guardBrowserVoiceLifetime: source => guardBrowserVoiceLifetime(source, root),
     filterBrowserSessionMenu: source => filterBrowserSessionMenu(source, root),
-    showHiddenBotsInBrowserRoster, disableBrowserSessionTabs, disableBrowserOnboardingTips, disableBrowserSessionTileMirrors,
+    showHiddenBotsInBrowserRoster, disableBrowserSessionTabs, omitBrowserDesktopTips, disableBrowserSessionTileMirrors,
     disableBrowserSessionOpenActions: source => disableBrowserSessionOpenActions(source, root),
     filterBrowserKeybinds,
     useBrowserSessionLinks: source => useBrowserSessionLinks(source, root),
     removeBrowserZoneTabControls,
     removeBrowserShellTabControl,
     removeBrowserTabPaletteControl,
-    useBrowserSessionSelection: source => useBrowserSessionSelection(source, root),
     useBrowserBotSelection: source => useBrowserRosterSelection(source, root, 'bot'),
     useBrowserGroupSelection: source => useBrowserRosterSelection(source, root, 'group'),
     useBrowserCreatedGroupSelection: source => useBrowserRosterSelection(source, root, 'created-group'),
@@ -369,8 +384,6 @@ function applyBrowserTransform(code: string, id: string, root: string, order: nu
     if (!handlers[handler]) throw new Error(`Unknown browser compatibility handler: ${handler}`)
     output = handlers[handler](output)
   }
-  if (output === code || digest(output) !== entry.outputHash) {
-    throw new Error(`Incomplete browser compatibility transform: ${entry.name} (expected ${entry.outputHash}, got ${digest(output)})`)
-  }
-  return { code: output, map: null }
+  if (output === code) throw new Error(`Browser compatibility transform produced no change: ${entry.name}`)
+  return output
 }
