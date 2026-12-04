@@ -529,9 +529,25 @@ ${withoutStaleFront.slice(lineStart)}`
 }
 
 export const compatibilityTransforms = fixtures
-export function transformRenderer(code: string, id: string): { code: string; map: null } | null {
+function rendererFixture(id: string) {
   const normalized = id.replaceAll('\\', '/').split('?')[0]
-  const fixture = fixtures.find(item => normalized.endsWith('/desktop/src/' + item.module))
+  return fixtures.find(item => normalized.endsWith('/desktop/src/' + item.module))
+}
+
+function renderFixture(code: string, id: string, name: string): string {
+  const result = rewrite(code, id)
+  if (!result || result.code === code) throw new Error(`Incomplete renderer compatibility transform: ${name}`)
+  return result.code
+}
+
+/** Produce review text for a candidate source. The build uses transformRenderer. */
+export function previewRendererTransform(code: string, id: string): string {
+  const fixture = rendererFixture(id)
+  return fixture ? '// hermes-web-compatibility:' + fixture.name + '\n' + renderFixture(code, id, fixture.name) : code
+}
+
+export function transformRenderer(code: string, id: string): { code: string; map: null } | null {
+  const fixture = rendererFixture(id)
   if (!fixture) return null
   const marker = '// hermes-web-compatibility:' + fixture.name + '\n'
   if (code.startsWith(marker)) {
@@ -539,11 +555,11 @@ export function transformRenderer(code: string, id: string): { code: string; map
     return { code, map: null }
   }
   if (digest(code) !== fixture.sourceHash) throw new Error(`Renderer compatibility changed: ${fixture.name} (${fixture.module}). Review this transform before updating its fixture.`)
-  const result = rewrite(code, normalized)
-  if (!result || result.code === code || digest(result.code) !== fixture.outputHash) {
+  const result = renderFixture(code, id, fixture.name)
+  if (digest(result) !== fixture.outputHash) {
     throw new Error(`Incomplete renderer compatibility transform: ${fixture.name}`)
   }
-  return { code: marker + result.code, map: null }
+  return { code: marker + result, map: null }
 }
 
 function digest(code: string): string { return createHash('sha256').update(code).digest('hex') }

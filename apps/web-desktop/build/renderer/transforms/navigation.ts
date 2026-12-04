@@ -59,7 +59,10 @@ export function useBrowserOpenSessionOwner(source: string, root: string): string
   const target = 'export function openSession('
   if (source.split(target).length !== 2) throw new Error('Browser session entry point changed')
   const owner = JSON.stringify(path.join(root, 'src/upstream/selection-owner'))
-  return `import { runBrowserSessionSelection } from ${owner}\n` + source.replace(target, 'function openEngineSession(') + `
+  const navigation = JSON.stringify(path.join(root, 'src/experience/conversation-navigation'))
+  return `import { runBrowserSessionSelection } from ${owner}
+import { notifyConversationOpen } from ${navigation}
+` + source.replace(target, 'function openEngineSession(') + `
 export function openSession(
   storedSessionId: string,
   navigate: OpenSessionNavigate,
@@ -73,7 +76,7 @@ export function openSession(
   const select = () => openEngineSession(storedSessionId, navigate, browserIntent, workspaceScope)
   // Bot activation owns its existing generation and must not cancel itself.
   if (bot) select()
-  else runBrowserSessionSelection(select)
+  else runBrowserSessionSelection(select, notifyConversationOpen)
 }
 `
 }
@@ -531,8 +534,7 @@ export function disableBrowserSessionTabs(source: string): string {
   const newSession = '    onNewSessionInWorkspace: (path, owner) => startSessionInWorkspace(path, { openTab: true, owner }),'
   const browserNewSession = '    onNewSessionInWorkspace: (path, owner) => startSessionInWorkspace(path, { owner }),'
   const original = source.replace(marker, keybind).replace(disabledAction, action).replace(browserNewSession, newSession)
-  const contract = contracts.find(item => item.module === 'app/contrib/wiring.tsx')!
-  if (createHash('sha256').update(original).digest('hex') !== contract.sourceHash || original.split(keybind).length !== 2 || original.split(action).length !== 2 || original.split(newSession).length !== 2) {
+  if (original.split(keybind).length !== 2 || original.split(action).length !== 2 || original.split(newSession).length !== 2) {
     throw new Error('Browser chat tab action contract changed')
   }
   return source.replace(keybind, marker).replace(action, disabledAction).replace(newSession, browserNewSession)
@@ -548,26 +550,6 @@ export function disableBrowserSessionTileMirrors(source: string): string {
   // Browser chat navigation is single-view. The desktop-only mirrors create
   // session-tile panes that become chat tabs in the shared layout tree.
   return source.replace(target, replacement)
-}
-
-export function useBrowserSessionSelection(source: string, root: string): string {
-  const target = `  const openStoredSession = (sessionId: string, session?: SessionInfo) => {
-    const ownerRoute = sessionOwnerRouteFromRow(session)
-
-    if (ownerRoute) {
-      requestSessionResume(sessionId, ownerRoute)
-    } else {
-      forgetSessionOwnerHintsForSession(sessionId)
-      requestSessionResume(sessionId)
-    }
-
-    openSession(sessionId, navigate)
-  }`
-  if (source.split(target).length !== 2) throw new Error('Browser session selection target changed')
-  const adapter = JSON.stringify(path.join(root, 'src/upstream/selection.ts'))
-  return (`import { selectBrowserSession } from ${adapter}\n` + source).replace(target, `  const openStoredSession = (sessionId: string, session?: SessionInfo) => selectBrowserSession({
-    sessionId, connectionId: session?.connection_id, profile: session?.profile
-  }, navigate)`)
 }
 
 export function disableBrowserSessionOpenActions(source: string, root: string): string {

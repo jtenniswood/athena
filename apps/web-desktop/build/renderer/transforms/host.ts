@@ -104,11 +104,9 @@ export function keepBrowserOpenOnProviderMismatch(source: string): string {
 ${before}`]])
 }
 
-export function disableBrowserOnboardingTips(source: string): string {
+export function omitBrowserDesktopTips(source: string): string {
   return replaceBrowserContract(source, [
     ["import { TipHost } from '@/components/tips'\n", ''],
-    ["    {!isHudWindow() && !isBrowserWindow() && <TipHost />}\n", ''],
-    ["import { useFirstRunOnboarding } from './hooks/use-first-run-onboarding'", "import { markOnboardingDecided } from '@/store/onboarding-presence'"],
-    ["  useFirstRunOnboarding(requestGateway, adoptSessionRoute, gatewayState === 'open')", '  useEffect(() => { markOnboardingDecided() }, [])']
+    ["    {!isHudWindow() && !isBrowserWindow() && <TipHost />}\n", '']
   ])
 }

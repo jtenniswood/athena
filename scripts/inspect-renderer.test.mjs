@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
-import { inspectRenderer, inspectionArguments, writeRendererInspection } from './inspect-renderer.mjs'
+import { inspectRenderer, inspectionArguments, previewRenderer, writeRendererInspection } from './inspect-renderer.mjs'
 import { createRendererAdapter } from './renderer-adapter.mjs'
 import { registryPath } from './compatibility-registry.mjs'
 import { repositoryRoot, rendererLock } from './renderer.mjs'
@@ -53,10 +53,48 @@ test('inspection emits the exact shared adapter output and distinguishes module 
 test('inspection rejects unknown entries and malformed command options', () => {
   assert.throws(() => inspectRenderer({ entries: ['../unreviewed'] }), /No inspectable renderer module/)
   assert.throws(() => inspectRenderer({ entries: ['browser-runtime-singletons'] }), /No inspectable renderer module/)
-  assert.deepEqual(inspectionArguments(['--entry', 'first', '--entry', 'second', '--output', 'new-snapshot']), { entries: ['first', 'second'], output: 'new-snapshot' })
-  for (const args of [['--entry'], ['--output'], ['--unknown', 'value'], ['--entry', '--output'], ['--output', 'first', '--output', 'second']]) {
+  assert.deepEqual(inspectionArguments(['--entry', 'first', '--entry', 'second', '--output', 'new-snapshot']), { entries: ['first', 'second'], output: 'new-snapshot', candidate: null })
+  assert.equal(inspectionArguments(['--candidate', 'hermes']).candidate, 'hermes')
+  for (const args of [['--entry'], ['--output'], ['--candidate'], ['--unknown', 'value'], ['--entry', '--output'], ['--output', 'first', '--output', 'second']]) {
     assert.throws(() => inspectionArguments(args))
   }
+})
+
+test('candidate preview shows adapter changes and preserves reviewed fingerprints', t => {
+  const candidate = mkdtempSync(path.join(tmpdir(), 'athena-preview-candidate-'))
+  t.after(() => rmSync(candidate, { recursive: true, force: true }))
+  const git = (...args) => execFileSync('git', ['-C', candidate, ...args], { encoding: 'utf8' }).trim()
+  const branding = 'apps/desktop/src/components/chat/intro.tsx'
+  const recovery = 'apps/desktop/src/components/boot-failure-overlay.tsx'
+  const changedBranding = readFileSync(branding, 'utf8') + '\n// Candidate greeting.\n'
+  const changedRecovery = readFileSync(recovery, 'utf8').replace('const { actions, hint } = resolveRecoveryActions({', 'const { actions, hint } = otherRecoveryActions({')
+  for (const [file, code] of [[branding, changedBranding], [recovery, changedRecovery], ['apps/shared/src/keep.ts', 'export {}\n']]) {
+    const destination = path.join(candidate, file)
+    mkdirSync(path.dirname(destination), { recursive: true })
+    writeFileSync(destination, code)
+  }
+  git('init', '-q')
+  git('add', '.')
+  git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.com', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'Candidate renderer')
+
+  const registry = readFileSync(registryPath, 'utf8')
+  const entry = 'athena-empty-chat-branding'
+  const result = previewRenderer({ candidate, entries: [entry, 'browser-gateway-recovery', 'renderer-alias-10'] })
+  assert.equal(result.manifest.candidateRevision, git('rev-parse', 'HEAD'))
+  assert.equal(result.manifest.currentRevision, rendererLock().rev)
+  const [blocked, changed, missing] = result.manifest.modules
+  assert.equal(blocked.status, 'blocked')
+  assert.match(blocked.error, /gateway recovery action owner changed/)
+  assert.equal(result.files[blocked.candidateSource], changedRecovery)
+  assert.equal(changed.status, 'changed')
+  assert.equal(result.files[changed.candidateSource], changedBranding)
+  assert.match(result.files[changed.currentAdapted], /text="ATHENA"/)
+  assert.match(result.files[changed.candidateAdapted], /text="ATHENA"[\s\S]*Candidate greeting/)
+  assert.equal(missing.status, 'missing')
+  const adapter = createRendererAdapter()
+  assert.throws(() => adapter.transform(changedRecovery, path.resolve(recovery)), /Renderer compatibility changed/)
+  assert.equal(readFileSync(registryPath, 'utf8'), registry)
+  assert.equal(git('status', '--porcelain'), '')
 })
 
 test('the inspection command refuses existing destinations and fetched renderer directories', t => {
