@@ -18,6 +18,6 @@ jobs:
         run: docker build -t athena-cron-smoke integrations/hermes-cron-chat
       - name: Verify dedicated and per-run delivery
         run: |
-          docker run --rm --network none --entrypoint /opt/hermes/.venv/bin/python \
+          docker run --rm --user hermes --network none --entrypoint /opt/hermes/.venv/bin/python \
             -v "$PWD/integrations/hermes-cron-chat/smoke.py:/tmp/smoke.py:ro" \
             athena-cron-smoke /tmp/smoke.py

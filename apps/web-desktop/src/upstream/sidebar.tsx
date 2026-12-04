@@ -130,9 +130,9 @@ export function BrowserSidebarControllerSurface({ model: c }: { model: SidebarCo
     activeSessionId: c.activeSidebarSessionId, onArchiveSession: c.onArchiveSession, onBranchSession: c.onBranchSession,
     onDeleteSession: c.onDeleteSession, onResumeSession: c.onResumeSession, onToggleUnread: c.toggleUnread
   }
-  // Keep destinations already exposed through browser controls out of the sidebar links.
+  // Hermes protects Capabilities from contribution hides. Athena exposes it in Settings.
   const navigation = c.navItems.filter(item =>
-    !['capabilities', 'new-session', 'skills', 'messaging', 'artifacts'].includes(item.id) && item.route !== KANBAN_ROUTE.path
+    item.id !== 'capabilities' && item.route !== KANBAN_ROUTE.path
   ).map(item => ({
     id: item.id, label: s.nav[item.id] ?? item.label, icon: <item.icon className="size-4 shrink-0 text-[color-mix(in_srgb,currentColor_72%,transparent)]" />,
     active: navItemActive(item, c.currentView, c.pathname), disabled: !item.action && !item.route,
