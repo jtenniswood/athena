@@ -1,5 +1,5 @@
 # Build this optional extension on the matching Hermes gateway release.
-ARG HERMES_GATEWAY_IMAGE=nousresearch/hermes-agent@sha256:bc79a80fc9cb97521f4380c5d5b2ad88e2469e50fc1d5027339bbb42cc206854
+ARG HERMES_GATEWAY_IMAGE=nousresearch/hermes-agent@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
 FROM ${HERMES_GATEWAY_IMAGE}
 WORKDIR /opt/hermes
 COPY athena_cron_chat.py gateway/athena_cron_chat.py
