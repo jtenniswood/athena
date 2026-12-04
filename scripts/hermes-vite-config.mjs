@@ -42,5 +42,12 @@ export function rendererBuildOptions(source) {
 }
 
 export function officialRendererBuildOptions() {
-  return rendererBuildOptions(readFileSync(new URL('../apps/desktop/vite.config.ts', import.meta.url), 'utf8'))
+  const options = rendererBuildOptions(readFileSync(new URL('../apps/desktop/vite.config.ts', import.meta.url), 'utf8'))
+  // Vite's browser startup helper is shared with lazy chunks. Keep it out of
+  // the large Shiki group so the entry can preload the helper independently.
+  const chunks = options.build.rolldownOptions?.output?.advancedChunks
+  if (chunks?.groups) chunks.groups.unshift({
+    name: 'vite-preload-helper', test: /vite\/preload-helper[.]js$/, minSize: 0, priority: 20
+  })
+  return options
 }

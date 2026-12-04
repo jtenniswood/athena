@@ -337,7 +337,7 @@
     ],
     "removal": "Remove when the upstream response renderer links standalone HTTP and HTTPS URLs in inline code.",
     "sourceHash": "ab9ea7098dada801547ef87065955796e25d516e59e0a3355881cba8bc6f3c2e",
-    "outputHash": "bf3b67dc3457456d1dfd2c98e1dc844ef01ea7ebfcfe6b285592ecfd1818b424",
+    "outputHash": "c7563948f9f74f63d8be97689ac2c7372f5dc9efe735c4a98dae6445c982d1d2",
     "handler": "browser-inline-url-links",
     "sourceRoot": "renderer"
   },
