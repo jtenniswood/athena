@@ -18,11 +18,35 @@ concurrency:
   group: remote-gateway-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 jobs:
+  plan:
+    runs-on: ubuntu-26.04
+    outputs:
+      modes: ${{ steps.matrix.outputs.modes }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: matrix
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE_SHA" ] || ! git diff --quiet "$BASE_SHA" HEAD -- hermes-release.json flake.lock .github/workflows/remote-gateway.yml; then
+            echo 'modes=["standard","previous-standard","webapp"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'modes=["standard"]' >> "$GITHUB_OUTPUT"
+          fi
   remote-gateway:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: ${{ fromJSON(needs.plan.outputs.modes) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with:
@@ -35,14 +59,18 @@ jobs:
       - name: Build the UI-only image
         run: docker build --build-arg HERMES_WRAPPER_REV="$GITHUB_SHA" --build-arg HERMES_RELEASE_CHANNEL=review -t athena:gateway-review .
       - name: Start an isolated gateway and local model
+        env:
+          MODE: ${{ matrix.mode }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           mkdir -p test-results/remote/home/profiles/research
           node --input-type=module <<'JS'
           import { writeFileSync } from 'node:fs'
           const model = { default: 'athena-test-model', provider: 'custom', base_url: 'http://athena-review-model:4191/v1', api_key: 'local-review-fixture', api_mode: 'chat_completions' }
-          writeFileSync('test-results/remote/home/config.yaml', JSON.stringify({
-            model, approvals: { mode: 'manual' }, webapp: { enabled: false }
-          }))
+          const webapp = process.env.MODE === 'webapp'
+            ? { enabled: true, host: '0.0.0.0', port: 9120, public_url: 'http://localhost:4190' }
+            : { enabled: false }
+          writeFileSync('test-results/remote/home/config.yaml', JSON.stringify({ model, approvals: { mode: 'manual' }, webapp }))
           writeFileSync('test-results/remote/home/profiles/research/config.yaml', JSON.stringify({ model, webapp: { enabled: false } }))
           writeFileSync('test-results/remote/home/profiles/research/SOUL.md', 'You are a local review profile.\n')
           JS
@@ -50,23 +78,39 @@ jobs:
           docker run -d --name athena-review-model --network athena-remote-review \
             --entrypoint node -e HOST=0.0.0.0 \
             -v "$PWD/scripts/preview/model.mjs:/model.mjs:ro" athena:gateway-review /model.mjs
+          cp hermes-release.json test-results/remote/gateway-release.json
+          if [ "$MODE" = previous-standard ]; then
+            current=$(node -p 'require("./hermes-release.json").revision')
+            for ref in ${BASE_SHA:-HEAD} $(git log --first-parent --format=%H -- hermes-release.json); do
+              git show "$ref:hermes-release.json" > test-results/remote/gateway-release.json
+              if [ "$(node -p 'require("./test-results/remote/gateway-release.json").revision')" != "$current" ]; then break; fi
+            done
+            test "$(node -p 'require("./test-results/remote/gateway-release.json").revision')" != "$current"
+          fi
+          if [ "$MODE" = webapp ]; then
+            args=(gateway run --force --no-supervise)
+            port=9120
+          else
+            args=(serve --host 0.0.0.0 --port 9119)
+            port=9119
+          fi
           docker create --name athena-review-gateway --network athena-remote-review \
             -e HERMES_HOME=/opt/data \
             -e HERMES_DASHBOARD_BASIC_AUTH_USERNAME=reviewer \
             -e HERMES_DASHBOARD_BASIC_AUTH_PASSWORD=athena-local-review-fixture \
             -e HERMES_DASHBOARD_BASIC_AUTH_SECRET=athena-local-review-session-fixture \
-            "$(node -p 'require("./hermes-release.json").gatewayImage')" serve --host 0.0.0.0 --port 9119
+            "$(node -p 'require("./test-results/remote/gateway-release.json").gatewayImage')" "${args[@]}"
           docker cp test-results/remote/home/. athena-review-gateway:/opt/data/
           docker start athena-review-gateway
           docker exec athena-review-gateway cat /opt/hermes/install-stamp.json > test-results/remote/install-stamp.json
-          node -e 'const fs=require("fs"); if(JSON.parse(fs.readFileSync("test-results/remote/install-stamp.json")).commit !== require("./hermes-release.json").revision) throw new Error("Gateway fixture revision differs from the release pin")'
+          node -e 'const fs=require("fs"); if(JSON.parse(fs.readFileSync("test-results/remote/install-stamp.json")).commit !== require("./test-results/remote/gateway-release.json").revision) throw new Error("Gateway fixture revision differs from the release pin")'
           docker run -d --name athena-review-ui --network athena-remote-review \
             -p 127.0.0.1:4190:80 \
-            -e HERMES_GATEWAY_URL=http://athena-review-gateway:9119 \
+            -e HERMES_GATEWAY_URL="http://athena-review-gateway:$port" \
             athena:gateway-review
           for attempt in $(seq 1 60); do
             if curl --fail --silent http://localhost:4190/login > /dev/null; then
-              docker exec --user hermes athena-review-gateway /opt/hermes/.venv/bin/python -c 'from hermes_cli.config import load_config; c=load_config(); assert c["model"]["api_key"] == "local-review-fixture"; assert c["webapp"]["enabled"] is False'
+              docker exec --user hermes -e REVIEW_MODE="$MODE" athena-review-gateway /opt/hermes/.venv/bin/python -c 'import os; from hermes_cli.config import load_config; c=load_config(); assert c["model"]["api_key"] == "local-review-fixture"; assert c["webapp"]["enabled"] == (os.environ["REVIEW_MODE"] == "webapp")'
               exit 0
             fi
             sleep 2
@@ -91,8 +135,28 @@ jobs:
       - name: Check real gateway chat, drafts, uploads and preferences
         env:
           ATHENA_GATEWAY_TEST_URL: http://localhost:4190
-          ATHENA_STANDARD_SERVER: '1'
+          ATHENA_STANDARD_SERVER: ${{ matrix.mode != 'webapp' && '1' || '0' }}
+          ATHENA_GATEWAY_MODE: ${{ matrix.mode }}
         run: pnpm exec playwright test tests/browser/remote-gateway.spec.mjs --project=chromium --reporter=line
+      - name: Verify two-tab PWA upgrade from the previous UI
+        if: matrix.mode == 'previous-standard'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HERMES_TEST_IMAGE: athena:gateway-review
+        run: |
+          base=${BASE_SHA:-$(git rev-parse HEAD^)}
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:dev-sha-$base"
+          docker pull --platform linux/amd64 "$image"
+          digest=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image")
+          git show "$base:hermes-release.json" > test-results/remote/previous-ui-release.json
+          node -e '
+            const {writeFileSync} = require("node:fs")
+            const rendererRevision = require("./test-results/remote/previous-ui-release.json").revision
+            writeFileSync(process.argv[3], JSON.stringify({image: process.argv[1], wrapperRevision: process.argv[2], rendererRevision, platform: "linux/amd64"}))
+          ' "$digest" "$base" test-results/remote/previous-ui.json
+          HERMES_UPGRADE_BASELINE_FILE="$PWD/test-results/remote/previous-ui.json" \
+            pnpm exec playwright test tests/browser/upgrades.spec.mjs --project=chromium \
+              --grep 'real drafts survive a previous-image upgrade' --reporter=line --output test-results/pwa-upgrade
       - name: Preserve diagnostics and stop only the test containers
         if: always()
         run: |
@@ -105,6 +169,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: remote-gateway-diagnostics
+          name: remote-gateway-${{ matrix.mode }}-diagnostics
           path: test-results/
           retention-days: 7

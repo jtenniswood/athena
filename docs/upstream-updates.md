@@ -106,7 +106,10 @@ all production guards and meaningful behavior checks.
 Run the affected workflows, including real sign-in, chat, draft reload, file
 staging, sign-out and profile ownership. The separate fixture in
 `.github/workflows/remote-gateway.yml` starts the official standard serve listener
-with Webapp disabled and checks its installation stamp against the release commit. Real Athena image
+with Webapp disabled and checks its installation stamp against the release commit.
+Renderer pin changes also check the previous official standard gateway and the
+candidate native Webapp listener. The previous-gateway job reuses the published
+base UI image for a two-tab PWA upgrade with preserved drafts. Real Athena image
 builds run in GitHub Actions.
 
 Commit and push meaningful changes, then open a PR on `origin`. Include the old
