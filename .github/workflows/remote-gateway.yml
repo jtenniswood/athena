@@ -10,6 +10,8 @@ on:
       - 'apps/web-desktop/**'
       - 'scripts/**'
       - 'tests/browser/remote-gateway.spec.mjs'
+      - 'tests/browser/upgrades.spec.mjs'
+      - 'tests/browser/upgrade-fixture.mjs'
       - '.github/workflows/remote-gateway.yml'
   workflow_dispatch:
 permissions:
@@ -30,7 +32,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          if [ -z "$BASE_SHA" ] || ! git diff --quiet "$BASE_SHA" HEAD -- hermes-release.json flake.lock .github/workflows/remote-gateway.yml; then
+          if [ -z "$BASE_SHA" ] || ! git diff --quiet "$BASE_SHA" HEAD -- hermes-release.json flake.lock .github/workflows/remote-gateway.yml tests/browser/upgrades.spec.mjs tests/browser/upgrade-fixture.mjs; then
             echo 'modes=["standard","previous-standard","webapp"]' >> "$GITHUB_OUTPUT"
           else
             echo 'modes=["standard"]' >> "$GITHUB_OUTPUT"
