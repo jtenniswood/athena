@@ -1,5 +1,5 @@
-# Patch and smoke test baseline: official Hermes v0.23.0.
-ARG HERMES_GATEWAY_IMAGE=nousresearch/hermes-agent@sha256:adb7890916de63245523492be8f68f9d2095fecbec4e2a6dab7960381f0fc002
+# Patch and smoke test baseline: official Hermes v0.23.6.
+ARG HERMES_GATEWAY_IMAGE=nousresearch/hermes-agent@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b
 FROM ${HERMES_GATEWAY_IMAGE}
 WORKDIR /opt/hermes
 COPY athena_cron_chat.py gateway/athena_cron_chat.py
