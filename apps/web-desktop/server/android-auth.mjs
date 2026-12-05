@@ -5,9 +5,42 @@ import { probeIdentity, requestOrigin } from './identity.mjs'
 
 const prefix = '/api/athena/android/auth/'
 const completePath = '/android/sign-in'
-const sessionCookie = /^(?:__Host-|__Secure-)?hermes_session_(?:at|rt|provider)$/
+const sessionCookie = /^(?:__Host-|__Secure-)?(hermes_session_at|hermes_session_rt|hermes_session_provider|hermes_webapp_signin)(_[0-9a-f]{16})?$/
+const handoffCookieAttributes = 'Path=/; Secure; HttpOnly; SameSite=Lax'
 const ttl = 5 * 60 * 1000
 const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]))
+
+async function verifiedSessionCookies(target, cookieHeader, forwarded, request) {
+  const scopes = new Map()
+  for (const part of cookieHeader.split(';')) {
+    const index = part.indexOf('=')
+    if (index < 1) continue
+    const name = part.slice(0, index).trim()
+    const match = sessionCookie.exec(name)
+    if (!match) continue
+    const scope = match[2] || ''
+    if (!scopes.has(scope)) scopes.set(scope, new Map())
+    scopes.get(scope).set(name, `${name}=${part.slice(index + 1).trim()}`)
+  }
+  if (!scopes.size) scopes.set('', new Map())
+
+  // Hermes isolates gateway sessions by cookie suffix even when they share a hostname.
+  // Verify one scope at a time so approval only moves the session accepted by this gateway.
+  const signal = AbortSignal.timeout(6000)
+  for (const [scope, cookies] of scopes) {
+    const identity = await probeIdentity(target, { ...forwarded, cookie: [...cookies.values()].join('; ') },
+      (url, options) => request(url, { ...options, signal }))
+    await identity.body?.cancel()
+    if (!identity.ok) continue
+    for (const [name, pair] of cookies) cookies.set(name, `${pair}; ${handoffCookieAttributes}; Max-Age=2592000`)
+    for (const cookie of identity.headers.getSetCookie()) {
+      const name = cookie.slice(0, cookie.indexOf('='))
+      const match = sessionCookie.exec(name)
+      if (match && (match[2] || '') === scope) cookies.set(name, cookie)
+    }
+    return cookies
+  }
+}
 
 export function createAndroidAuthHandler({ target, fetch: request = globalThis.fetch, now = Date.now }) {
   const pending = new Map()
@@ -58,29 +91,25 @@ export function createAndroidAuthHandler({ target, fetch: request = globalThis.f
         const id = req.method === 'GET' ? url.searchParams.get('id') : new URLSearchParams(await readBody()).get('id')
         const entry = pending.get(id)
         if (!entry || entry.origin !== origin || entry.cookies) return page(410, 'This request has expired. Start sign-in again from the Android app.'), true
-        const identity = await probeIdentity(target,
-          { cookie: req.headers.cookie || '', 'x-forwarded-host': host, 'x-forwarded-proto': scheme }, request)
-        if (!identity.ok) return page(401, 'Sign-in was not completed. Return to the Android app and try again.'), true
+        const forwarded = { 'x-forwarded-host': host, 'x-forwarded-proto': scheme }
+        const cookieHeader = req.headers.cookie || ''
         if (req.method === 'GET') {
+          const identity = await probeIdentity(target, { ...forwarded, cookie: cookieHeader }, request)
+          await identity.body?.cancel()
+          if (!identity.ok) return page(401, 'Sign-in was not completed. Return to the Android app and try again.'), true
           const refreshed = identity.headers.getSetCookie()
           if (refreshed.length) res.setHeader('Set-Cookie', refreshed)
           page(200, `Continue if you started this sign-in in your Athena Android app. This moves your Athena sign-in from this browser to the Android app.`,
             `<form method="post" action="${completePath}"><input type="hidden" name="id" value="${escape(id)}"><button type="submit">Sign in to Athena Android</button></form>`)
         } else {
-          // Transfer only Hermes's session cookies, never unrelated cookies or the provider's PKCE state.
-          const cookies = new Map()
-          for (const part of (req.headers.cookie || '').split(';')) {
-            const index = part.indexOf('='); if (index < 1) continue
-            const name = part.slice(0, index).trim()
-            if (sessionCookie.test(name)) cookies.set(name, `${name}=${part.slice(index + 1).trim()}; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=2592000`)
-          }
-          for (const cookie of identity.headers.getSetCookie()) {
-            if (sessionCookie.test(cookie.slice(0, cookie.indexOf('=')))) cookies.set(cookie.slice(0, cookie.indexOf('=')), cookie)
-          }
-          if (![...cookies.keys()].some(name => name.endsWith('hermes_session_at'))) return page(409, 'No transferable Hermes session was found. Use a session token in the app instead.'), true
+          const cookies = await verifiedSessionCookies(target, cookieHeader, forwarded, request)
+          if (pending.get(id) !== entry || entry.cookies || now() - entry.created > ttl) return page(410, 'This request has expired. Start sign-in again from the Android app.'), true
+          if (!cookies) return page(401, 'Sign-in was not completed. Return to the Android app and try again.'), true
+          const hasAccessToken = [...cookies].some(([name, value]) => sessionCookie.exec(name)?.[1] === 'hermes_session_at' && !value.startsWith(`${name}=;`))
+          if (!hasAccessToken) return page(409, 'No transferable Hermes session was found. Use a session token in the app instead.'), true
           entry.cookies = [...cookies.values()]
           // Move rotating refresh credentials rather than sharing them between two cookie jars.
-          res.setHeader('Set-Cookie', [...cookies.keys()].map(name => `${name}=; Path=/; Secure; HttpOnly; SameSite=Lax; Max-Age=0`))
+          res.setHeader('Set-Cookie', [...cookies.keys()].map(name => `${name}=; ${handoffCookieAttributes}; Max-Age=0`))
           page(200, 'Sign-in approved. Close this browser window to return to the Athena Android app and finish connecting.')
         }
         return true

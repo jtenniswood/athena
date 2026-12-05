@@ -10,6 +10,9 @@ import { createAndroidAuthHandler } from '../../apps/web-desktop/server/android-
 
 test.use({ ignoreHTTPSErrors: true })
 let server, origin, directory
+const gateway = '0123456789abcdef'
+const accessCookie = `__Host-hermes_session_at_${gateway}`
+const bindingCookie = `__Host-hermes_webapp_signin_${gateway}`
 
 // Exercise the pinned gateway's actual redirect validator without importing its server runtime.
 const hermesSafetySource = path.resolve(realpathSync(new URL('../../apps/desktop', import.meta.url)), '../../hermes_cli/dashboard_auth/request_utils.py')
@@ -32,13 +35,16 @@ test.beforeAll(async () => {
   const key = path.join(directory, 'key.pem'), cert = path.join(directory, 'cert.pem')
   execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-keyout', key, '-out', cert,
     '-days', '1', '-subj', '/CN=localhost'], { stdio: 'ignore' })
-  const handler = createAndroidAuthHandler({ target: 'http://gateway.test', fetch: async (_url, options) =>
-    options.headers.cookie?.includes('hermes_session_at=valid') ? Response.json({ user_id: 'test' }) : Response.json({}, { status: 401 }) })
+  const session = [`${accessCookie}=valid`, `${bindingCookie}=bound`]
+  const handler = createAndroidAuthHandler({ target: 'http://gateway.test', fetch: async (_url, options) => {
+    const cookies = options.headers.cookie.split('; ')
+    return session.every(pair => cookies.includes(pair)) ? Response.json({ user_id: 'test' }) : Response.json({}, { status: 401 })
+  } })
   server = createServer({ key: await readFile(key), cert: await readFile(cert) }, (req, res) => {
     const url = new URL(req.url, 'https://' + req.headers.host)
     if (url.pathname === '/auth/login') {
       const target = hermesPostLoginTarget(url.searchParams.get('next') || '')
-      res.writeHead(302, { Location: target, 'Set-Cookie': '__Host-hermes_session_at=valid; Path=/; Secure; HttpOnly; SameSite=Lax' })
+      res.writeHead(302, { Location: target, 'Set-Cookie': session.map(pair => `${pair}; Path=/; Secure; HttpOnly; SameSite=Lax`) })
       res.end(); return
     }
     void handler(req, res).then(handled => {
@@ -91,8 +97,10 @@ test('Hermes browser session approval also preserves Origin and can be exchanged
   expect(response.request().headers().origin).toBe(origin)
   expect(response.status()).toBe(200)
   await expect(page.getByText('Sign-in approved.', { exact: false })).toBeVisible()
+  expect((await context.cookies(origin)).map(cookie => cookie.name)).not.toContain(accessCookie)
   const exchange = await context.request.post(origin + root + 'exchange', { headers: { Origin: origin }, data: { id, verifier } })
   expect(exchange.status()).toBe(200)
-  expect(exchange.headers()['set-cookie']).toContain('__Host-hermes_session_at=valid')
+  expect(exchange.headers()['set-cookie']).toContain(`${accessCookie}=valid`)
+  expect(exchange.headers()['set-cookie']).toContain(`${bindingCookie}=bound`)
   expect((await context.request.post(origin + root + 'exchange', { headers: { Origin: origin }, data: { id, verifier } })).status()).toBe(410)
 })
