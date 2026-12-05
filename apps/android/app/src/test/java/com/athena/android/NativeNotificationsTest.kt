@@ -31,7 +31,7 @@ class NativeNotificationsTest {
         assertEquals(Notification.VISIBILITY_PRIVATE, notification.visibility)
     }
 
-    @Test fun laterGenerationsDoNotRepostAChatAlertAfterDismissal() {
+    @Test fun legacyAlertsWithoutReplyIdsKeepTheirChatReceipts() {
         val origin = "https://athena.example"
         val manager = app.getSystemService(NotificationManager::class.java)
         val notifications = NativeNotifications(app)
@@ -55,6 +55,34 @@ class NativeNotificationsTest {
         payload.put("focusSessionId", "chat-1").put("eventId", "generation-4")
         assertTrue(background.show("https://other.example", payload))
         assertEquals(1, shadowOf(manager).allNotifications.size)
+    }
+
+    @Test fun laterUnreadRepliesAlertAgainWhileLocalAndFirebaseCopiesStayDismissed() {
+        val origin = "https://athena.example"
+        val manager = app.getSystemService(NotificationManager::class.java)
+        val payload = JSONObject().put("kind", "turnDone").put("focusSessionId", "old-tip")
+            .put("focusProfile", "research")
+        // Upgrade from an APK that has already recorded a notification for this chat.
+        val notifications = NativeNotifications(app)
+        assertTrue(notifications.show(origin, payload))
+        manager.cancelAll()
+        assertTrue(notifications.show(origin, payload.put("replyId", "41")))
+        assertEquals(1, shadowOf(manager).allNotifications.size)
+        manager.cancelAll()
+
+        val background = NativeNotifications(app)
+        payload.put("focusSessionId", "root").put("eventId", "push-41")
+        assertTrue(background.show(origin, payload))
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
+
+        payload.put("replyId", "42").put("eventId", "push-42")
+        assertTrue(background.show(origin, payload))
+        val next = shadowOf(manager).allNotifications.single()
+        assertEquals(0, next.flags and Notification.FLAG_ONLY_ALERT_ONCE)
+        manager.cancelAll()
+        payload.remove("eventId")
+        assertTrue(notifications.show(origin, payload))
+        assertTrue(shadowOf(manager).allNotifications.isEmpty())
     }
 
     @Test fun localChatAliasesLinkAnEarlierFirebaseAlertToTheCurrentSessionId() {

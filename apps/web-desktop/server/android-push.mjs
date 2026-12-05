@@ -176,7 +176,7 @@ export function createAndroidPush({ target, identityUrl = target, sender, fetch:
     })
     deliver()
   }
-  function enqueue({ key, bindingId, id, alert, sessionId, profile, chatTitle, promptId, background = false, completedAt = now() }) {
+  function enqueue({ key, bindingId, id, alert, sessionId, profile, chatTitle, promptId, replyId, background = false, completedAt = now() }) {
     const current = store.devices.get(key)
     if (closed || !current?.enabled || current.bindingId !== bindingId || !current.kinds[alert.kind] || store.events.has(id)) return
     const timestamp = now()
@@ -187,6 +187,7 @@ export function createAndroidPush({ target, identityUrl = target, sender, fetch:
       kind: alert.kind, title: alert.title,
       tag: current.subscription && sessionId ? JSON.stringify([profile, sessionId]) : tag,
       body: alert.kind === 'turnDone' ? 'Your response is ready.' : ['approval', 'input'].includes(alert.kind) ? alert.body : 'Open Athena to view the alert.',
+      ...(replyId ? { replyId } : {}),
       ...(sessionId ? { focusSessionId: sessionId } : {}),
       ...(sessionId && profile ? { focusProfile: profile } : {}),
       ...(current.silent ? { silent: 'true' } : {}) }
@@ -197,8 +198,8 @@ export function createAndroidPush({ target, identityUrl = target, sender, fetch:
       status: 'pending', attempts: 0, created: timestamp, updated: timestamp, nextAttempt: timestamp, expires }))
     deliver()
   }
-  const androidReplyId = (key, bindingId, profile, sessionId) =>
-    createHash('sha256').update(JSON.stringify([key, bindingId, profile || 'default', sessionId, 'reply'])).digest('hex')
+  const androidReplyId = (key, bindingId, profile, replyId) =>
+    createHash('sha256').update(JSON.stringify([key, bindingId, profile || 'default', 'reply', replyId])).digest('hex')
   const inspectionKey = row => JSON.stringify([row.profile, row.id])
   const inspectionRevision = row => JSON.stringify([row.message_count, row.last_active, row.last_read_at, row.end_reason])
   const rememberInspection = (inspected, row) => {
@@ -214,11 +215,12 @@ export function createAndroidPush({ target, identityUrl = target, sender, fetch:
     const sessionId = row._lineage_root_id || row.id
     const id = device.subscription
       ? createHash('sha256').update(JSON.stringify([key, device.bindingId, row.profile, sessionId, reply.replyId])).digest('hex')
-      : androidReplyId(key, device.bindingId, row.profile, sessionId)
+      : androidReplyId(key, device.bindingId, row.profile, reply.rowId)
     const alert = { kind: 'turnDone', title: 'Athena · Response ready',
       body: showDetails ? reply.body : 'Your response is ready.' }
     enqueue({ key, bindingId: device.bindingId, id, alert, sessionId, profile: row.profile,
-      chatTitle: showDetails ? reply.chatTitle : undefined, background: true, completedAt: reply.timestamp })
+      replyId: device.subscription ? undefined : reply.rowId, chatTitle: showDetails ? reply.chatTitle : undefined,
+      background: true, completedAt: reply.timestamp })
   }
   async function scanConfiguredRecovery() {
     if (!replyRecoveryFile) return
@@ -250,12 +252,13 @@ export function createAndroidPush({ target, identityUrl = target, sender, fetch:
       try {
         recovery.live = await scanRecentReplies({
           target, request, since, signal: shutdown.signal, profile: grant.profile,
+          allUnread: eligible.some(([, device]) => !device.subscription),
           headers: { Authorization: 'Bearer ' + grant.token },
           shouldInspect: row => recovery.inspected.get(inspectionKey(row)) !== inspectionRevision(row),
           onInspected: row => rememberInspection(recovery.inspected, row),
           onReply(row, reply) {
             for (const [key, device] of eligible) {
-              if (reply.timestamp >= device.repliesSince) enqueueRecoveredReply(key, device, row, reply, false)
+              if ((!device.subscription || reply.latest) && reply.timestamp >= device.repliesSince) enqueueRecoveredReply(key, device, row, reply, false)
             }
           }
         })
@@ -274,7 +277,7 @@ export function createAndroidPush({ target, identityUrl = target, sender, fetch:
         const since = Math.max(watch.since, now() - replyLifetimeMs)
         try {
           const authenticated = await scanRecentReplies({
-            target, headers, request, since, signal: shutdown.signal,
+            target, headers, request, since, signal: shutdown.signal, allUnread: !device.subscription,
             shouldInspect: row => watches.get(key) === watch && !recoveryCovers(key, row.profile) &&
               watch.inspected.get(inspectionKey(row)) !== inspectionRevision(row),
             onInspected: row => rememberInspection(watch.inspected, row),
@@ -603,8 +606,12 @@ export function createAndroidPush({ target, identityUrl = target, sender, fetch:
           const alert = describeAlert(event.type, payload)
           if (!alert || !current.kinds[alert.kind] || (alert.kind === 'turnDone' && !sessionId)) return
           const eventKey = promptId ?? payload.persisted_turn?.submission_id ?? event.seq ?? event.rpcId ?? Math.floor(now() / 1000)
-          const id = alert.kind === 'turnDone'
-            ? androidReplyId(key, current.bindingId, profile, sessionId)
+          // Without a committed row address, history will deliver the unread reply once it is saved.
+          const rowId = payload.persisted_turn?.final_assistant_row_id
+          const replyId = alert.kind === 'turnDone' && Number.isSafeInteger(rowId) && rowId > 0 ? String(rowId) : undefined
+          if (alert.kind === 'turnDone' && !replyId) return
+          const id = replyId
+            ? androidReplyId(key, current.bindingId, profile, replyId)
             : createHash('sha256').update(JSON.stringify([
               key, current.bindingId, profile, sessionId, event.type, event.replay_epoch || '', eventKey
             ])).digest('hex')
@@ -620,7 +627,7 @@ export function createAndroidPush({ target, identityUrl = target, sender, fetch:
             finally { titleLookups.delete(id) }
           }
           if (!eligible() || store.events.has(id)) return
-          enqueue({ key, bindingId: current.bindingId, id, alert, sessionId, profile, chatTitle, promptId })
+          enqueue({ key, bindingId: current.bindingId, id, alert, sessionId, profile, chatTitle, promptId, replyId })
         }
         const handleAlert = event => {
           void notify(event).catch(() => {

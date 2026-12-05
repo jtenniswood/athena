@@ -58,7 +58,11 @@ async function fixture(t, options = {}) {
         if (!canReadHistory) return new Response(null, { status: 401 })
         assert.equal(address.searchParams.get('inline_images'), 'false')
         const owner = JSON.stringify([address.searchParams.get('profile'), decodeURIComponent(address.pathname.split('/')[3])])
-        return Response.json({ pagination: { order: 'latest' }, messages: transcripts.get(owner) || [] })
+        const messages = transcripts.get(owner) || []
+        const offset = Number(address.searchParams.get('offset'))
+        const end = Math.max(0, messages.length - offset)
+        return Response.json({ pagination: { order: 'latest', offset },
+          messages: messages.slice(Math.max(0, end - Number(address.searchParams.get('limit'))), end) })
       }
       if (address.pathname.startsWith('/api/sessions/')) {
         assert.ok(authorized)
@@ -97,11 +101,12 @@ async function fixture(t, options = {}) {
       endpoint: 'https://fcm.googleapis.com/fcm/send/test', keys: { p256dh: 'p'.repeat(87), auth: 'a'.repeat(22) }
     }, enabled: true, ...changes })
   })
+  let nextRowId = 1
   const save = (id, message, attrs = {}) => {
     const profile = attrs.profile ?? 'research'
     const owner = JSON.stringify([profile, id])
     const messages = transcripts.get(owner) || []
-    messages.push({ id: messages.length + 1, timestamp: clock / 1000, ...message })
+    messages.push({ id: nextRowId++, timestamp: clock / 1000, ...message })
     transcripts.set(owner, messages)
     const index = rows.findIndex(row => row.id === id && row.profile === profile)
     const row = { id, profile, title: 'New chat', last_active: clock / 1000, message_count: messages.length, ...attrs }
@@ -114,7 +119,7 @@ async function fixture(t, options = {}) {
   const event = (type, seq, payload, session = 'runtime-1', admissionId) => peer.send(JSON.stringify({ jsonrpc: '2.0', method: 'event', params: {
     type, session_id: session, seq, payload, ...(admissionId ? { admission_id: admissionId } : {})
   } }))
-  const emit = (seq, status) => event('message.complete', seq, { status, text: 'Private chat content must not reach Firebase' })
+  const emit = (seq, status) => event('message.complete', seq, { status, persisted_turn: { final_assistant_row_id: seq }, text: 'Private chat content must not reach Firebase' })
   const preview = (eventId, changes = {}) => fetch(origin + '/api/athena/android/push/preview', {
     method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
     body: JSON.stringify({ eventId, bindingId, previewKey: 'p'.repeat(43), ...changes })
@@ -429,7 +434,7 @@ test('expired queued events and disabled notification kinds are never sent on re
   app.advance(2000); await app.drain()
   assert.equal(app.attempts.length, 1)
   await app.register()
-  app.event('message.complete', 12, { status: 'ok' }, 'runtime-2'); await until(() => app.attempts.length === 2); await app.drain()
+  app.event('message.complete', 12, { status: 'ok', persisted_turn: { final_assistant_row_id: 12 } }, 'runtime-2'); await until(() => app.attempts.length === 2); await app.drain()
   app.advance(3600001); await app.restart()
   assert.equal(app.sent.length, 0)
   assert.equal((await app.status()).lastDelivery.state, 'expired')
@@ -526,8 +531,38 @@ test('saved replies and scheduled results reach both devices with no chat socket
   app.save('prompt-only', { role: 'assistant', content: 'Now it is ready' })
   await app.scan()
   await app.drain()
-  assert.deepEqual(app.sent.map(([, data]) => data.focusSessionId).sort(), ['prompt-only', 'scheduled', 'unread-reply'])
+  assert.deepEqual(app.sent.map(([, data]) => data.focusSessionId).sort(), ['prompt-only', 'scheduled', 'scheduled', 'unread-reply'])
   assert.deepEqual(app.browserSent.map(([, data]) => data.focusSessionId).sort(), ['prompt-only', 'scheduled', 'scheduled', 'unread-reply'])
+})
+
+test('Android delivers each unread turn once across relay, history pages and replay', async t => {
+  const app = await fixture(t)
+  await app.register()
+  const client = app.connect()
+  await once(client, 'open')
+  await sendRunRpc(client, 1, 'session.resume')
+  const pushed = app.nextPush()
+  app.emit(91, 'ok')
+  await pushed
+  const readAt = Date.now() / 1000
+  app.save('chat-1', { role: 'assistant', content: 'Already read', timestamp: readAt })
+  app.save('chat-1', { role: 'user', content: 'Start another turn' })
+  app.advance(2000)
+  app.save('chat-1', { id: 91, role: 'assistant', content: 'First reply' })
+  app.save('chat-1', { role: 'user', content: 'Continue' })
+  app.save('chat-1', { id: 92, role: 'assistant', content: 'Second reply' })
+  app.save('chat-1', { role: 'user', content: 'Continue again' })
+  for (let n = 0; n < 35; n++) app.save('chat-1', { role: 'tool', content: 'Working' })
+  app.save('chat-1', { id: 93, role: 'assistant', content: 'Third reply' }, { last_read_at: readAt })
+  app.event('message.complete', 94, { status: 'ok' })
+  await app.scan()
+  await app.drain()
+  app.emit(92, 'ok')
+  await sendRunRpc(client, 2, 'session.resume')
+  await app.scan()
+  await app.drain()
+  assert.deepEqual(app.sent.map(([, data]) => data.replyId), ['91', '92', '93'])
+  assert.equal(new Set(app.sent.map(([, data]) => data.eventId)).size, 3)
 })
 
 test('renewed registrations recover profile-scoped replies and scheduled notes after restart', async t => {
