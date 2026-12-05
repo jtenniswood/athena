@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import org.json.JSONArray
 import org.json.JSONObject
 
 class NativeNotifications(private val context: Context) {
@@ -27,6 +28,8 @@ class NativeNotifications(private val context: Context) {
     }
     private val manager = context.getSystemService(NotificationManager::class.java)
     private val notifiedChats = context.getSharedPreferences("notified-chats", Context.MODE_PRIVATE)
+
+    private val notifiedReplies = context.getSharedPreferences("notified-replies", Context.MODE_PRIVATE)
 
     init {
         manager.createNotificationChannel(NotificationChannel("responses", "Responses and alerts", NotificationManager.IMPORTANCE_DEFAULT))
@@ -77,7 +80,13 @@ class NativeNotifications(private val context: Context) {
             val ids = listOf(sessionId) + (0 until (aliases?.length() ?: 0)).mapNotNull { aliases?.opt(it) as? String }
             ids.filter { it.isNotBlank() }.distinct().map { ServerAddress.conversationUrl(origin, it, profile) }
         } else emptyList()
-        if (chatKeys.any(notifiedChats::contains)) {
+        val replyId = payload.optString("replyId")
+        // Hermes row IDs are primary keys within a profile database, including across chat aliases.
+        val replyKey = if (replyId.isNotEmpty() && kind == "turnDone" && sessionId.isNotEmpty())
+            JSONArray(listOf(origin, profile.ifEmpty { "default" }, replyId)).toString() else null
+        val now = System.currentTimeMillis()
+        if (replyKey != null && notifiedReplies.getLong(replyKey, 0) > now) return@synchronized true
+        if (replyKey == null && chatKeys.any(notifiedChats::contains)) {
             // The WebView can link compression aliases after a Firebase alert arrives.
             rememberChats(chatKeys)
             return@synchronized true
@@ -96,13 +105,23 @@ class NativeNotifications(private val context: Context) {
             .setContentTitle(title.take(200))
             .setContentText(payload.optString("body").take(2000))
             .setStyle(Notification.BigTextStyle().bigText(payload.optString("body").take(2000)))
-            .setContentIntent(pending).setAutoCancel(true).setOnlyAlertOnce(true)
+            .setContentIntent(pending).setAutoCancel(true).setOnlyAlertOnce(replyKey == null)
             .setVisibility(Notification.VISIBILITY_PRIVATE)
             .build()
         try { manager.notify(tag, 0, notification) } catch (_: SecurityException) { return@synchronized false }
-        rememberChats(chatKeys)
+        if (replyKey == null) rememberChats(chatKeys) else rememberReply(replyKey, now)
         if (event.isNotEmpty()) prefs.edit().putStringSet("pushReceipts", (receipts.toList().takeLast(199) + event).toSet()).apply()
         return@synchronized true
+    }
+
+    private fun rememberReply(replyKey: String, now: Long) {
+        val edit = notifiedReplies.edit()
+        for ((key, expires) in notifiedReplies.all) {
+            if (expires !is Long || expires <= now) edit.remove(key)
+        }
+        // Server retries and recovered replies expire after one hour.
+        edit.putLong(replyKey, now + 2 * 60 * 60 * 1000L)
+        edit.apply()
     }
 
     private fun rememberChats(keys: List<String>) {

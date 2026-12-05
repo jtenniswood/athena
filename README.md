@@ -332,7 +332,8 @@ the session through a one-use PKCE exchange lasting five minutes. This moves
 the browser's Athena session into the app so rotating refresh tokens are not
 shared between two clients. Session-token sign-in remains available.
 
-On Android, Athena sends one response alert per chat. Alerts show the chat
+On Android, Athena sends one alert for each completed unread reply, including later replies
+in the same chat. Alerts show the chat
 title and a short response preview when available. Approval and
 input alerts open the conversation so you can respond there.
 Open **Athena Settings → Notifications** to choose which
@@ -411,8 +412,8 @@ registration can catch replies from the past hour.
 #### Reply alerts after a server restart
 
 Athena can resume missed reply alerts after a restart using the released Hermes
-session history API. It checks each configured profile for the latest completed
-unread reply in recently active chats. Alerts use generic text and expire one
+session history API. It checks each configured profile for completed unread
+replies in recently active chats. Alerts use generic text and expire one
 hour after the reply.
 
 1. Provision a stable Hermes dashboard token with

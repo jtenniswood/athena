@@ -91,11 +91,12 @@ export function installAndroidUnreadNotifications(): () => void {
         const reply = toChatMessages(page.messages).findLast(message =>
           !message.hidden && !message.interim && ['assistant', 'user'].includes(message.role) && chatMessageText(message).trim())
         const body = notificationSnippet(note?.content ?? (reply?.role === 'assistant' ? chatMessageText(reply) : ''))
-        const replyId = note?.id != null ? String(note.id) : reply?.id
+        const rowId = note || message?.role === 'assistant' ? message?.row_id ?? message?.id : undefined
+        const replyId = rowId != null ? String(rowId) : undefined
         if (!body || /^\[SILENT\]$/i.test(body) || !replyId || lastAlertedReply.get(owner) === replyId) return
         lastAlertedReply.set(owner, replyId)
         void showAndroidNotification({
-          kind: 'turnDone', chatTitle: title, focusSessionId: row.id, focusProfile: profile,
+          kind: 'turnDone', replyId, chatTitle: title, focusSessionId: row.id, focusProfile: profile,
           chatAliases: [sessionPinId(latest), ...(latest._lineage_ids ?? [])],
           tag: 'android:' + row.id, body, silent: $hapticsMuted.get()
         })

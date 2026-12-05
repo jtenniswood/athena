@@ -210,6 +210,7 @@ test('Android alerts on new unread activity and skips existing, manual and visib
   await settle()
   assert.deepEqual(shown.map(item => item.focusSessionId), ['old'])
   assert.deepEqual(requested, [['old', 'research']])
+  assert.equal(shown[0].replyId, 'reply-old')
   assert.equal(shown[0].body, 'The generated reply.')
   assert.equal(shown[0].chatTitle, 'Chat old')
   assert.equal(shown[0].focusProfile, 'research')

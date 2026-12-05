@@ -29,7 +29,26 @@ function replyText(message) {
   return ''
 }
 
-export async function scanRecentReplies({ target, headers, request, since, signal, profile: scope = 'all', shouldInspect, onInspected, onReply }) {
+function savedReply(row, message, since) {
+  const metadata = message?.display_metadata
+  const note = message?.role === 'user' && Array.isArray(metadata?.completion_note) && metadata.completion_note.length > 0
+  const text = notificationSnippet(replyText(message))
+  const timestamp = message?.timestamp * 1000
+  if (metadata?.notification_category === 'diagnostic' || !text || /^\[SILENT\]$/i.test(text) || !(timestamp >= since) ||
+      ['hidden', 'failed_turn'].includes(message.display_kind) || message._compressed_summary ||
+      message.tool_calls?.length || ['error', 'agent_error', 'content_filter', 'length'].includes(message.finish_reason) ||
+      (!note && (message.role !== 'assistant' || message.display_kind === 'internal_notification'))) {
+    return null
+  }
+  const replyId = message.message_uid || message.id
+  if (!replyId) return null
+  return {
+    replyId, rowId: String(message.row_id ?? message.id ?? replyId), timestamp,
+    chatTitle: notificationChatTitle(row.title), body: text
+  }
+}
+
+export async function scanRecentReplies({ target, headers, request, since, signal, profile: scope = 'all', allUnread = false, shouldInspect, onInspected, onReply }) {
   const read = async path => {
     const response = await request(target + path, {
       headers, redirect: 'manual', signal: AbortSignal.any([signal, AbortSignal.timeout(6000)])
@@ -52,32 +71,44 @@ export async function scanRecentReplies({ target, headers, request, since, signa
           (scope !== 'all' && row.profile !== scope) || row.archived || row.hidden || !(row.last_active * 1000 >= since) ||
           (row.source === 'cron' && row.end_reason !== 'cron_complete')) continue
       if (!shouldInspect(row)) continue
-      const profile = new URLSearchParams({ profile: row.profile, order: 'latest', limit: '4', inline_images: 'false' })
-      let page
-      try { page = await read('/api/sessions/' + encodeURIComponent(row.id) + '/messages?' + profile) }
-      catch { continue }
-      if (!page) return false
-      if (page.pagination?.order !== 'latest' || !Array.isArray(page.messages)) continue
-      // Scheduled results arrive as persisted completion notes, with the user role.
-      const message = page.messages.findLast(item => item?.role === 'user' || item?.role === 'assistant' || item?.role === 'tool')
-      const metadata = message?.display_metadata
-      const note = message?.role === 'user' && Array.isArray(metadata?.completion_note) && metadata.completion_note.length > 0
-      const text = notificationSnippet(replyText(message))
-      const timestamp = message?.timestamp * 1000
-      if (metadata?.notification_category === 'diagnostic' || !text || /^\[SILENT\]$/i.test(text) || !(timestamp >= since) ||
-          (row.last_read_at > 0 && message.timestamp <= row.last_read_at) ||
-          ['hidden', 'failed_turn'].includes(message.display_kind) || message._compressed_summary ||
-          message.tool_calls?.length || ['error', 'agent_error', 'content_filter', 'length'].includes(message.finish_reason) ||
-          (!note && (message.role !== 'assistant' || message.display_kind === 'internal_notification'))) {
-        onInspected(row)
-        continue
+      const pageSize = allUnread ? 32 : 4
+      const query = new URLSearchParams({ profile: row.profile, order: 'latest', limit: String(pageSize), inline_images: 'false' })
+      const replies = []
+      let turnEnd = true
+      let latest = true
+      let inspected = false
+      for (let offset = 0; !signal.aborted; offset += pageSize) {
+        query.set('offset', String(offset))
+        let page
+        try { page = await read('/api/sessions/' + encodeURIComponent(row.id) + '/messages?' + query) }
+        catch { break }
+        if (!page) return false
+        if (page.pagination?.order !== 'latest' || !Array.isArray(page.messages) ||
+            (offset && page.pagination.offset !== offset)) break
+        let reachedCutoff = false
+        for (const message of page.messages.toReversed()) {
+          if (!['assistant', 'user', 'tool'].includes(message?.role)) continue
+          if (message.timestamp * 1000 < since || message.timestamp <= row.last_read_at) {
+            reachedCutoff = true
+            break
+          }
+          // Only the last transcript row of a turn can be its completed reply.
+          // A scheduled completion note is a standalone result with the user role.
+          if (turnEnd || message.role === 'user') {
+            const reply = savedReply(row, message, since)
+            if (reply) replies.push({ ...reply, latest })
+          }
+          latest = false
+          turnEnd = message.role === 'user'
+          if (!allUnread) break
+        }
+        if (!allUnread || reachedCutoff || page.messages.length < pageSize) {
+          inspected = true
+          break
+        }
       }
-      const replyId = message.message_uid || message.id
-      if (!replyId) continue
-      onReply(row, {
-        replyId, timestamp, chatTitle: notificationChatTitle(row.title), body: text
-      })
-      onInspected(row)
+      for (const reply of replies.reverse()) onReply(row, reply)
+      if (inspected) onInspected(row)
     }
     // Hermes appends older pinned rows after the ordered page. Stop at the
     // last row of the ordered window once it falls outside the reply lifetime.
