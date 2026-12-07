@@ -158,8 +158,8 @@ test('nginx forwards large chat image uploads to Hermes', async () => {
   expect(otherRoute.status).toBe(413)
 })
 
-test('nginx forwards a 16 MiB PDF attachment to Hermes', async () => {
-  const fileSize = 16 * 1024 * 1024
+test('nginx forwards a 25 MiB PDF attachment to Hermes', async () => {
+  const fileSize = 25 * 1024 * 1024
   const body = new FormData()
   body.set('file', new Blob([Buffer.alloc(fileSize)], { type: 'application/pdf' }), 'fixture.pdf')
   const request = new Request(`${origin}/api/chat/file-upload?profile=fixture`, {

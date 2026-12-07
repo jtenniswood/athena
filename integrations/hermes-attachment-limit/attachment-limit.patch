@@ -1,0 +1,13 @@
+--- a/hermes_constants.py
++++ b/hermes_constants.py
+@@ -23,9 +23,9 @@
+ # Browser-hosted attachments are staged on the Hermes host and then read back
+ # as a base64 data URL for the normal remote attachment RPC. Keep the upload
+ # and read-back boundaries identical so a successful picker/drop can always be
+ # attached afterward.
+-WEBAPP_ATTACHMENT_MAX_BYTES: int = 16 * 1024 * 1024
++WEBAPP_ATTACHMENT_MAX_BYTES: int = 25 * 1024 * 1024
+
+
+ def set_hermes_home_override(path: str | Path | None):
+     """Set a context-local Hermes home override (``None``: the process home); returns a token for

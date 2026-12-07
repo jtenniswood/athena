@@ -1,5 +1,23 @@
 [
   {
+    "name": "browser-attachment-limit",
+    "kind": "renderer-transform",
+    "order": 30,
+    "module": "lib/browser-uploads.ts",
+    "sourceRoot": "renderer",
+    "reason": "Allow attachments up to 25 MiB with the corresponding Hermes gateway patch.",
+    "owner": "apps/web-desktop/build/renderer/transforms.ts",
+    "tests": [
+      {
+        "file": "tests/browser/file-picker.spec.mjs",
+        "scenario": "the browser picker stages files up to 25 MiB"
+      }
+    ],
+    "removal": "Upstream Hermes supports the 25 MiB attachment limit.",
+    "sourceHash": "1b6284d535132c012deff3627979497a43986212d8ee054b96a24521837a2ae1",
+    "outputHash": "3c065a18af9a364df989766382413cfe6221192fef3eae5ecd7c81239400be70"
+  },
+  {
     "name": "bot-session-cancellation",
     "kind": "renderer-transform",
     "order": 30,

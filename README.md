@@ -60,6 +60,27 @@ Restart Hermes to load the extension. The Athena UI image can connect to the
 same gateway URL. For CLI-created jobs, use `--deliver new-chat-per-run` or
 `--deliver dedicated-chat`.
 
+## Upload attachments up to 25 MiB
+
+Athena accepts attachments up to 25 MiB with the matching gateway patch.
+Stock Hermes v0.23.6 allows up to 16 MiB. For a Docker gateway, build the
+patched image from the Athena repository and use it for the Hermes container
+with the existing configuration and data volume.
+
+```sh
+docker build -t hermes-with-large-attachments integrations/hermes-attachment-limit
+```
+
+If you also use the scheduled chat extension, build its image with
+`--build-arg HERMES_GATEWAY_IMAGE=hermes-with-large-attachments` to include
+both changes. For a Hermes v0.23.6 source installation, set
+`HERMES_CHECKOUT` to the checkout path, apply the patch, and restart Hermes.
+
+```sh
+git -C "$HERMES_CHECKOUT" apply --check "$PWD/integrations/hermes-attachment-limit/attachment-limit.patch"
+git -C "$HERMES_CHECKOUT" apply "$PWD/integrations/hermes-attachment-limit/attachment-limit.patch"
+```
+
 ## Docker self-hosting
 
 The image contains Athena's UI, nginx and its small preferences/Android service.
@@ -281,7 +302,7 @@ confirmed that drafts are saved and recordings and active replies have finished.
 To share files from another Android app, choose **Share → Athena**, then select an
 existing chat or **New chat**. Search by chat title or profile. Shared images and
 documents are appended to the chosen chat's draft; review them and tap Send when
-ready. You can share up to 10 files, with a limit of 16 MiB per file and 32 MiB in
+ready. You can share up to 10 files, with a limit of 25 MiB per file and 32 MiB in
 total. Files wait in the app's private cache while you connect or sign in; pending
 shares expire after 24 hours. This needs an APK and hosted web interface that both
 support incoming file sharing.

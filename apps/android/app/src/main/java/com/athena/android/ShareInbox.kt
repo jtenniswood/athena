@@ -14,7 +14,7 @@ import java.util.UUID
 /** Copy temporary URI grants into private cache before sign-in or chat selection. */
 class ShareInbox(private val context: Context) {
     companion object {
-        const val FILE_LIMIT = 16 * 1024 * 1024
+        const val FILE_LIMIT = 25 * 1024 * 1024
         const val TOTAL_LIMIT = 32 * 1024 * 1024
         const val CHUNK_SIZE = 64 * 1024
         fun accepts(intent: Intent?) = intent?.action in listOf(Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE)
@@ -53,7 +53,7 @@ class ShareInbox(private val context: Context) {
                             val count = input.read(buffer)
                             if (count < 0) break
                             size += count; total += count
-                            require(size <= FILE_LIMIT && total <= TOTAL_LIMIT) { "Share files up to 16 MiB each and 32 MiB in total." }
+                            require(size <= FILE_LIMIT && total <= TOTAL_LIMIT) { "Share files up to 25 MiB each and 32 MiB in total." }
                             output.write(buffer, 0, count)
                         }
                     }

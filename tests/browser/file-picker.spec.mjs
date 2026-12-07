@@ -87,3 +87,16 @@ test('a new request releases an unanswered picker and owns a separate input', as
   await expect(page.locator('input[type="file"]')).toHaveCount(inputs)
   expect(errors).toEqual([])
 })
+
+test('the browser picker stages files up to 25 MiB', async ({ page }) => {
+  const limit = 25 * 1024 * 1024
+  const picker = await openChooser(page)
+  await picker.setFiles({ name: 'large.txt', mimeType: 'text/plain', buffer: Buffer.alloc(limit) })
+  await expect.poll(() => page.evaluate(() => window.pickerResults[1]))
+    .toEqual({ paths: ['/workspace/uploads/large.txt'] })
+
+  const oversized = await openChooser(page)
+  await oversized.setFiles({ name: 'too-large.txt', mimeType: 'text/plain', buffer: Buffer.alloc(limit + 1) })
+  await expect.poll(() => page.evaluate(() => window.pickerResults[2]))
+    .toEqual({ error: expect.stringContaining('larger than 25 MiB') })
+})
