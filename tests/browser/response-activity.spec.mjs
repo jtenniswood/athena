@@ -59,7 +59,6 @@ test('live activity stays on one line and leaves approval and the final reply vi
       } }))
       emit('message.start', { role: 'assistant' })
       emit('message.interim', { text: 'I am checking the details.' })
-      emit('tool.start', { name: 'terminal', tool_call_id: 'live-command', args: { command: 'pwd' } })
     })
     approval = () => socket.send(JSON.stringify({
       jsonrpc: '2.0', id: 'activity-approval', method: 'approval', params: {
@@ -73,7 +72,12 @@ test('live activity stays on one line and leaves approval and the final reply vi
 
   const progress = page.locator('.browser-response-activity')
   await expect(progress).toHaveCount(1)
-  await expect(progress).toHaveAccessibleName(/^Working/)
+  await expect(progress).toHaveAccessibleName(/^I am checking the details\. \d/)
+  const label = progress.getByRole('status')
+  await expect(label).toHaveCSS('animation-name', 'browser-response-shimmer')
+
+  emit('tool.start', { name: 'terminal', tool_call_id: 'live-command', args: { command: 'pwd' } })
+  await expect(progress).toHaveAccessibleName(/^Running pwd \d/)
   await expect(progress).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByText('I am checking the details.', { exact: true })).toBeHidden()
 
@@ -88,19 +92,35 @@ test('live activity stays on one line and leaves approval and the final reply vi
   approval()
   await expect(progress).toHaveAccessibleName('Waiting for your input')
   await expect(spinner).toHaveCount(0)
+  await expect(label).toHaveCSS('animation-name', 'none')
   const card = page.locator('[data-slot="tool-approval-card"][data-request-id="activity-approval"]')
   await expect(card.getByRole('button', { name: 'Reject' })).toBeVisible()
   await card.getByRole('button', { name: 'Reject' }).click()
 
   emit('tool.complete', { name: 'terminal', tool_call_id: 'live-command', result: { output: '/workspace', exit_code: 0 } })
-  emit('tool.start', { name: 'terminal', tool_call_id: 'next-command', args: { command: 'date' } })
-  await expect(progress).toHaveAccessibleName(/^Working/)
+  await expect(progress).toHaveAccessibleName(/^Thinking through the next step \d/)
+  emit('tool.start', { name: 'read_file', tool_call_id: 'next-tool', args: { path: '/workspace/notes.md' } })
+  await expect(progress).toHaveAccessibleName(/^Exploring notes\.md \d/)
   expect(await spinStart()).toBe(initialSpinStart)
 
-  emit('tool.complete', { name: 'terminal', tool_call_id: 'next-command', result: { output: 'Thursday', exit_code: 0 } })
+  emit('tool.start', {
+    name: 'tool_call', tool_call_id: 'connector-tool', args: {
+      hermes_tool_labels: [{ kind: 'connector', app: 'GitHub', text: 'Checking pull request status', preview: '#851' }]
+    }
+  })
+  await expect(progress).toHaveAccessibleName(/^Checking pull request status #851 \d/)
+  emit('tool.complete', { name: 'tool_call', tool_call_id: 'connector-tool', result: { status: 'success' } })
+  await expect(progress).toHaveAccessibleName(/^Exploring notes\.md \d/)
+
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(label).toHaveCSS('animation-name', 'none')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+
+  emit('tool.complete', { name: 'read_file', tool_call_id: 'next-tool', result: { content: 'Project notes' } })
   emit('message.complete', { status: 'complete', text: 'The check is finished.' })
 
   await expect(progress).toHaveAccessibleName(/^Response activity \d/)
+  await expect(label).toHaveCSS('animation-name', 'none')
   await expect(progress).toHaveAttribute('aria-expanded', 'false')
   await expect(page.getByText('The check is finished.', { exact: true })).toBeVisible()
   await progress.click()
