@@ -156,6 +156,12 @@ http {
             proxy_ssl_server_name on;
             proxy_read_timeout 3600s;
 
+            # Match Hermes' 16 MiB file limit plus 64 KiB of multipart framing.
+            location ~ ^/api/chat/file-upload$ {
+                client_max_body_size 16448k;
+                proxy_pass ${HERMES_GATEWAY_URL};
+            }
+
             # Hermes accepts 25 MiB images, plus base64 expansion and JSON framing.
             location ~ ^/api/chat/image-upload$ {
                 client_max_body_size 34m;

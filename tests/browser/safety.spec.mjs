@@ -75,7 +75,9 @@ window.addEventListener('hermes-update-available', event => {
 });
 ${registration};exports.registerPwa();
 </script></body></html>`)
-    } else if (req.method === 'POST' && req.url === '/api/chat/image-upload?profile=fixture') {
+    } else if (req.method === 'POST' && (
+      req.url === '/api/chat/image-upload?profile=fixture' || req.url === '/api/chat/file-upload?profile=fixture'
+    )) {
       let bytes = 0
       req.on('data', chunk => { bytes += chunk.length })
       req.on('end', () => {
@@ -154,6 +156,19 @@ test('nginx forwards large chat image uploads to Hermes', async () => {
     method: 'POST', headers, body: data.slice(0, 2 * 1024 * 1024)
   })
   expect(otherRoute.status).toBe(413)
+})
+
+test('nginx forwards a 16 MiB PDF attachment to Hermes', async () => {
+  const fileSize = 16 * 1024 * 1024
+  const body = new FormData()
+  body.set('file', new Blob([Buffer.alloc(fileSize)], { type: 'application/pdf' }), 'fixture.pdf')
+  const request = new Request(`${origin}/api/chat/file-upload?profile=fixture`, {
+    method: 'POST', headers: { Cookie: 'session=fixture' }, body
+  })
+  const expectedBytes = (await request.clone().arrayBuffer()).byteLength
+  const response = await fetch(request)
+  expect(response.status).toBe(200)
+  expect(await response.json()).toEqual({ bytes: expectedBytes, cookie: 'session=fixture' })
 })
 
 test('a controlling service worker leaves build metadata and Cloudflare callbacks on the network', async ({ page }) => {
