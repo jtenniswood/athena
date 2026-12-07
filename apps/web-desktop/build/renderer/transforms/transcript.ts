@@ -64,10 +64,20 @@ export function useBrowserResponseActivity(source: string, root: string): string
   ]])
 }
 
-/** Mark public commentary at the same boundary as its Markdown and timestamp. */
+/** Adapt the browser message parts for collapsed commentary and hidden edit rows. */
 export function markBrowserCommentaryParts(source: string, root: string): string {
   const owner = JSON.stringify(path.join(root, 'src/upstream/response-activity'))
   return `import { BrowserCommentaryPart } from ${owner}\n` + replaceBrowserContract(source, [[
+    'type CardToolName, isCardTool, isCardToolName',
+    'type CardToolName, isCardTool, isCardToolName, isFileEditTool'
+  ], [
+    '  const showToolActivity = useStore($showToolActivity)',
+    `  const showToolActivity = useStore($showToolActivity)
+
+  if (isFileEditTool(props.toolName) && !failedCallNeedsUser(props)) {
+    return null
+  }`
+  ], [
     `    <>
       <TimelineTimestamp className="mb-0.5 block" completedAt={completedAt} timestamp={timestamp} />
       <MarkdownText />
