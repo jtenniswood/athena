@@ -45,6 +45,15 @@ export function exposeGoalResumeAction(code: string): string {
 function rewrite(code: string, id: string): { code: string; map: null } | null {
 
     const normalizedId = id.replaceAll('\\', '/').split('?')[0]
+    if (normalizedId.endsWith('/desktop/src/lib/browser-uploads.ts')) {
+      const limit = 'export const BROWSER_UPLOAD_MAX_BYTES = 16 * 1024 * 1024'
+      if (code.split(limit).length !== 2) throw new Error('Browser attachment limit changed')
+      return {
+        code: code.replace(limit, 'export const BROWSER_UPLOAD_MAX_BYTES = 25 * 1024 * 1024')
+          .replace('the 16 MiB file-read cap', 'the file-read cap'),
+        map: null
+      }
+    }
     if (normalizedId.endsWith('/desktop/src/lib/clipboard.ts')) {
       // Browser copy controls share the bridge's native API and selection fallback.
       const target = '  const clipboard = navigator.clipboard'

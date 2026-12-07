@@ -204,7 +204,7 @@ export async function androidReadShare(share: AndroidSharedFiles): Promise<File[
   }
   const files: File[] = []
   for (const [index, file] of share.files.entries()) {
-    if (!Number.isSafeInteger(file.size) || file.size < 0 || file.size > 16 * 1024 * 1024) throw new Error('Shared files must be 16 MiB or less.')
+    if (!Number.isSafeInteger(file.size) || file.size < 0 || file.size > 25 * 1024 * 1024) throw new Error('Shared files must be 25 MiB or less.')
     const parts: Uint8Array<ArrayBuffer>[] = []
     let offset = 0
     while (offset < file.size) {
