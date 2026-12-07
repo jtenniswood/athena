@@ -3,8 +3,10 @@ import { useStore } from '@nanostores/react'
 import { createContext, type PropsWithChildren, useContext, useId, useMemo, useState } from 'react'
 import { useSessionView } from '@/app/chat/session-view'
 import { formatElapsed, useElapsedSeconds } from '@/components/chat/activity-timer'
+import { compactPreview } from '@/components/assistant-ui/tool/fallback-model/format'
+import { summarizeToolRun, type ToolCallLike } from '@/components/assistant-ui/tool/run-summary'
 import { setThemeCall } from '@/components/assistant-ui/theme-picker/args'
-import { connectorCalls, mcpTargets } from '@/lib/connector-tools'
+import { connectorCalls, mcpTargets, toolLabels, toolLabelTitle } from '@/lib/connector-tools'
 import { isCardTool, isSilentTool } from '@/lib/tool-render-class'
 import { $showReasoning } from '@/store/reasoning-disclosure'
 import { sessionAwaitingInput } from '@/store/prompts'
@@ -38,6 +40,9 @@ export function BrowserResponseActivity({ children, indices }: PropsWithChildren
     const cutoffs: Record<string, number> = {}
     let hasActivity = false
     let duration: number | undefined
+    let runningTool: ToolCallLike | undefined
+    let commentary = ''
+    let writing = false
     const rows = indices.map(index => s.thread.messages[index])
     const lastReply = rows.findLast(row =>
       row?.role === 'assistant' && row.content.some(part => part.type === 'text' && part.text.trim())
@@ -63,6 +68,22 @@ export function BrowserResponseActivity({ children, indices }: PropsWithChildren
         hasActivity = true
       }
 
+      if (active) {
+        for (const [index, part] of row.content.entries()) {
+          if (part.type === 'text' && part.text.trim()) {
+            if (index < cutoff) commentary = part.text
+            else if (row.status?.type === 'running') writing = true
+          }
+          if (showTools && part.type === 'tool-call' && !isSilentTool(part.toolName)) {
+            commentary = ''
+            if (part.result === undefined && !part.isError &&
+              (!('completedAt' in part) || part.completedAt === undefined)) {
+              runningTool = part
+            }
+          }
+        }
+      }
+
       hasActivity ||= row.content.some(part => {
         if (part.type === 'reasoning') return showReasoning && Boolean(part.text.trim())
         return showTools && part.type === 'tool-call' && !isCardTool(part.toolName) &&
@@ -72,12 +93,18 @@ export function BrowserResponseActivity({ children, indices }: PropsWithChildren
       })
     }
 
-    return JSON.stringify({ cutoffs, hasActivity, duration })
+    const toolLabel = runningTool && toolLabels(runningTool.args).at(-1)
+    const liveAction = runningTool
+      ? toolLabel ? toolLabelTitle(toolLabel) : summarizeToolRun([runningTool], true)
+      : writing ? 'Writing a response' : commentary
+    const liveLabel = compactPreview(liveAction, 100)
+    return JSON.stringify({ cutoffs, hasActivity, duration, liveLabel })
   })
-  const { cutoffs, hasActivity, duration } = useMemo(() => JSON.parse(signature) as {
+  const { cutoffs, hasActivity, duration, liveLabel } = useMemo(() => JSON.parse(signature) as {
     cutoffs?: Record<string, number>
     hasActivity?: boolean
     duration?: number
+    liveLabel?: string
   }, [signature])
   const [expanded, setExpanded] = useState(false)
   const contentId = useId()
@@ -90,6 +117,7 @@ export function BrowserResponseActivity({ children, indices }: PropsWithChildren
           contentId={contentId}
           duration={duration}
           expanded={expanded}
+          liveLabel={liveLabel}
           onToggle={() => setExpanded(open => !open)}
         />
       )}
@@ -114,11 +142,12 @@ function syncResponseSpinner(element: HTMLSpanElement | null) {
   }
 }
 
-function ResponseActivityButton({ active, contentId, duration, expanded, onToggle }: {
+function ResponseActivityButton({ active, contentId, duration, expanded, liveLabel, onToggle }: {
   active: boolean
   contentId: string
   duration?: number
   expanded: boolean
+  liveLabel?: string
   onToggle: () => void
 }) {
   const view = useSessionView()
@@ -127,7 +156,9 @@ function ResponseActivityButton({ active, contentId, duration, expanded, onToggl
   const awaitingInput = useStore(useMemo(() => sessionAwaitingInput(sessionId), [sessionId]))
   const working = active && !awaitingInput
   const elapsed = useElapsedSeconds(working, undefined, startedAt)
-  const label = active ? (awaitingInput ? 'Waiting for your input' : 'Working') : 'Response activity'
+  const label = active
+    ? awaitingInput ? 'Waiting for your input' : liveLabel || 'Thinking through the next step'
+    : 'Response activity'
   const seconds = working ? elapsed : active ? undefined : duration
 
   return (
@@ -140,7 +171,9 @@ function ResponseActivityButton({ active, contentId, duration, expanded, onToggl
       type="button"
     >
       {working && <span aria-hidden="true" className="browser-response-activity-spinner" ref={syncResponseSpinner} />}
-      <span role="status">{label}</span>
+      <span className="browser-response-activity-label" data-shimmer={working ? '' : undefined} role="status">
+        {label}
+      </span>
       {seconds !== undefined && <span className="browser-response-activity-time">{formatElapsed(seconds)}</span>}
       <span aria-hidden="true" className="browser-response-activity-chevron" />
     </button>
