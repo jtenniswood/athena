@@ -4076,7 +4076,7 @@
     "kind": "browser-transform",
     "order": 20,
     "module": "components/assistant-ui/thread/message-parts.tsx",
-    "reason": "Identify text preceding the final reply so it can be revealed with response activity.",
+    "reason": "Identify commentary for the response activity disclosure and suppress inline file edits while preserving failures.",
     "owner": "apps/web-desktop/build/renderer/transforms/transcript.ts",
     "tests": [
       {
@@ -4091,7 +4091,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "666b2868342351f25ff1c244cfeb01359a49fa671f3b3d38a27beb1e631b2dd2",
     "inputHash": "666b2868342351f25ff1c244cfeb01359a49fa671f3b3d38a27beb1e631b2dd2",
-    "outputHash": "a709b20715d33573ace1cbdf4a38e5248aef90a2cf761a1cf677062092b198b8"
+    "outputHash": "644c6db712db793411b2093a6509bca02b3bcd70a0c43bc50c119c8af6e62596"
   },
   {
     "name": "browser-cloud-transfer-capability",

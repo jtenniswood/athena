@@ -407,6 +407,7 @@ body[data-hide-auxiliary-transcript-content] .browser-shell [data-slot="aui_assi
   to { background-position: 0% 0; }
 }
 
+.browser-shell [data-slot="aui_changed-files"] { display: none; }
 .browser-response-content, [data-browser-commentary] { display: contents; }
 .browser-response-content[data-activity-summary] [data-slot="aui_turn-duration"],
 .browser-response-content[data-activity-summary] > [data-role="assistant"] > [data-slot="aui_assistant-message-content"] >
