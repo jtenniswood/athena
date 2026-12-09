@@ -30,10 +30,11 @@ function composer({ preference = 'queue', busy = true, disabled = false, attachm
     if (name === 'react') return { useRef: current => ({ current }), useLayoutEffect() {} }
     if (name === '@/i18n') return { useI18n: () => ({ t: { desktop: {} } }), translateNow: key => key }
     if (name.endsWith('/chat-runtime')) return { isSlashCommandText: text => /^\/\w/.test(text) }
-    if (name.endsWith('/desktop-slash-commands')) return { isSideTaskSlashCommand: () => false }
+    if (name.endsWith('/desktop-slash-commands')) return { isSideTaskSlashCommand: () => false, queueSlashPrompt: () => null, slashWithAttachmentsRefusal: () => null }
     if (name.endsWith('/touch-interaction')) return { isTouchInteraction: () => false }
     if (name.endsWith('/onboarding-session')) return { isOnboardingChat: () => false }
     if (name.endsWith('/composer-outbox')) return { journalOutgoingSend: () => ({ move() {}, retire() {} }) }
+    if (name === '@/store/shell-policy') return { $setupGuideOnboarding: { get: () => false } }
     if (name === '@/store/backend-transition') return { changesBackend: kind => kind === 'starting' || kind === 'stopping' }
     if (name.endsWith('/notifications')) return { notify() {} }
     if (name === '@hermes/shared') return { randomUuid: () => crypto.randomUUID(), SLASH_COMMAND_RE: /^\/\w/ }

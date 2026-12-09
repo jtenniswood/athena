@@ -25,7 +25,7 @@ export function exposeBrowserSettingsRowRefs(source: string): string {
   const list = replaceBrowserContract(source.slice(listStart, toggleStart), [
     ['  className\n', '  className,\n  presentationRef\n'],
     ['  className?: string\n', '  className?: string\n  presentationRef?: Ref<HTMLDivElement>\n'],
-    ["<div className={cn('@container', className)}", "<div ref={presentationRef} className={cn('@container', className)}"]
+    ["      className={cn('@container', className)}", "      ref={presentationRef}\n      className={cn('@container', className)}"]
   ])
   const toggle = replaceBrowserContract(source.slice(toggleStart, toggleEnd), [
     ['  onChange,\n', '  onChange,\n  presentationRef,\n'],
@@ -86,35 +86,35 @@ export function keepBrowserPluginManagementInSettings(source: string): string {
 
 export function keepBrowserPluginInstallInSettings(source: string): string {
   return replaceBrowserContract(source, [
-    ['function finishInstall(request: PluginInstallRequest, navigate: (to: string) => void)', 'function finishInstall(request: PluginInstallRequest, navigate: (to: string) => void, onSettings: boolean)'],
-    ["    navigate('/capabilities?tab=plugins')", "    navigate(onSettings ? '/settings?tab=plugins&manage=1' : '/capabilities?tab=plugins')"],
-    ['finishInstall(request, navigate)', 'finishInstall(request, navigate, onSettings)'],
-    ['function InstallView({ request, installing, onInstallingChange }: InstallViewProps)', 'function InstallView({ request, installing, onInstallingChange, onSettings }: InstallViewProps)'],
-    ['interface InstallViewProps {', 'interface InstallViewProps {\n  onSettings: boolean'],
-    ['            onInstallingChange={setInstalling}', '            onInstallingChange={setInstalling}\n            onSettings={onSettings}'],
-    ['    if (request && onSettings) {', '    if (request && onSettings && !window.__HERMES_WEB_BRIDGE__) {'],
-    ['open={request !== null && !onSettings}', 'open={request !== null && (!onSettings || window.__HERMES_WEB_BRIDGE__)}']
+    ['background: boolean): void {', 'background: boolean, launchedInSettings: boolean): void {'],
+    ["    navigate('/capabilities?tab=plugins')", "    navigate(launchedInSettings ? '/settings?tab=plugins&manage=1' : '/capabilities?tab=plugins')"],
+    ['  const { request, installing, onRunningChange, background, backgroundRef, onBackgroundChange, shown } = props',
+      '  const { request, installing, onRunningChange, background, backgroundRef, onBackgroundChange, shown } = props\n  const path = useLocation().pathname\n  const launchedInSettings = useRef(path.startsWith(SETTINGS_ROUTE)).current'],
+    ['finishInstall(request, navigate, hidden)', 'finishInstall(request, navigate, hidden, launchedInSettings)'],
+    ['    if (request && onSettings && !hidden) {', '    if (request && onSettings && !hidden && !window.__HERMES_WEB_BRIDGE__) {'],
+    ['shown={!onSettings}', 'shown={!onSettings || Boolean(window.__HERMES_WEB_BRIDGE__)}'],
+    ['open={request !== null && !onSettings}', 'open={request !== null && (!onSettings || Boolean(window.__HERMES_WEB_BRIDGE__))}']
   ])
 }
 
 export function useBrowserSettingsToolActions(source: string, root: string): string {
   const target = '<SettingsView\n'
-  const end = '\n        </Suspense>\n      )}\n\n      {currentView'
+  const end = '\n          </Suspense>\n        )}\n\n        {currentView'
   if (source.split(target).length !== 2 || source.split(end).length !== 2) throw new Error('Browser settings tool action boundary changed')
   const owner = JSON.stringify(path.join(root, 'src/experience/settings/embedded-overlay'))
   return `import { BrowserSettingsToolActions } from ${owner}\n` + source
-    .replace(target, '<BrowserSettingsToolActions.Provider value={{ onDeleteSession: removeSession, onOpenSession: sessionId => openSession(sessionId, navigate) }}>\n          <SettingsView\n')
-    .replace(end, '\n          </BrowserSettingsToolActions.Provider>' + end)
+    .replace(target, '<BrowserSettingsToolActions.Provider value={{ onDeleteSession: removeSession, onOpenSession: sessionId => openSession(sessionId, navigate) }}>\n              <SettingsView\n')
+    .replace(end, '\n            </BrowserSettingsToolActions.Provider>' + end)
 }
 
 export function useBrowserConfigurationSettings(source: string, root: string): string {
   const replacements: [string, string][] = [
     ['  importInputRef\n}: ConfigSettingsProps)', '  importInputRef,\n  configurationCommands,\n  configurationScopeProfile\n}: ConfigSettingsProps)'],
     ['      importInputRef={importInputRef}', '      importInputRef={importInputRef}\n      configurationCommands={configurationCommands}\n      configurationScopeProfile={configurationScopeProfile}'],
-    ['  importInputRef: React.RefObject<HTMLInputElement | null>', '  importInputRef: React.RefObject<HTMLInputElement | null>\n  configurationCommands: BrowserConfigurationCommands\n  configurationScopeProfile?: string'],
+    ['  importInputRef: React.RefObject<HTMLInputElement | null>', '  importInputRef: React.RefObject<HTMLInputElement | null>\n  configurationCommands?: BrowserConfigurationCommands\n  configurationScopeProfile?: string'],
     ['  importInputRef,\n  scopeProfile', '  importInputRef,\n  configurationCommands,\n  configurationScopeProfile,\n  scopeProfile'],
-    ['  const scopeProfile = useStore($settingsRequestProfile)', '  const requestScopeProfile = useStore($settingsRequestProfile)\n  const scopeProfile = activeSectionId === \'browser-configuration\' ? configurationScopeProfile : requestScopeProfile'],
-    ["  const visibleFields =", `  if (activeSectionId === 'browser-configuration') {
+    ['  const scopeProfile = owner?.profile ?? selectedProfile', "  const scopeProfile = activeSectionId === 'browser-configuration' ? configurationScopeProfile : owner?.profile ?? selectedProfile"],
+    ["  const visibleFields =", `  if (activeSectionId === 'browser-configuration' && configurationCommands) {
     return <SettingsContent>
       <BrowserConfigurationPage commands={configurationCommands} scopeProfile={configurationScopeProfile} />
       <input accept=".json,application/json" className="hidden" onChange={handleImport} ref={importInputRef} type="file" />
@@ -132,72 +132,55 @@ export function useBrowserConfigurationSettings(source: string, root: string): s
 }
 
 export function hideBrowserAppearanceOnlySettings(source: string): string {
-  const replacements: [string, string][] = [
-    ['              {a.intro}', '              {!window.__HERMES_WEB_BRIDGE__ && a.intro}'],
-    ['<SectionHeading icon={Palette} title={a.title} />', '{!window.__HERMES_WEB_BRIDGE__ && <SectionHeading icon={Palette} title={a.title} />}'],
-    [
-      "  const show = (id: AppearanceSubpageId) => subpage === undefined || subpage === id",
-      `  const show = (id: AppearanceSubpageId) => {
-    return window.__HERMES_WEB_BRIDGE__
-      ? ['general', 'typography', 'window-layout', 'chat-display'].includes(id)
-      : subpage === undefined || subpage === id
-  }`
-    ],
-    ['                <TerminalFontSetting />', '                {!window.__HERMES_WEB_BRIDGE__ && <TerminalFontSetting />}'],
-    ["{show('pet') && (", "{show('pet') && !window.__HERMES_WEB_BRIDGE__ && ("],
-    ["{show('window-layout') && TRANSLUCENCY_SUPPORTED && (", "{show('window-layout') && TRANSLUCENCY_SUPPORTED && !window.__HERMES_WEB_BRIDGE__ && ("],
-    [
-      '                  <MarketplaceThemeResults installs={installs} onInstalled={name => setTheme(name)} query={query} />',
-      '                  {!window.__HERMES_WEB_BRIDGE__ && <MarketplaceThemeResults installs={installs} onInstalled={name => setTheme(name)} query={query} />}'
-    ],
+  const browserSubpages = "['general', 'typography', 'window-layout', 'chat-display']"
+  const visible = 'subpage === undefined || subpage === id'
+  const selected = 'const show = (id: AppearanceSubpageId) => ' + visible
+  const detail = 'function AppearanceSettingsDetail('
+  const detailStart = source.indexOf(detail)
+  if (detailStart < 0) throw new Error('Browser appearance settings detail changed')
+  const details = replaceBrowserContract(source.slice(detailStart), [
+    [selected, `const show = (id: AppearanceSubpageId) => (${visible}) &&
+    (!window.__HERMES_WEB_BRIDGE__ || ${browserSubpages}.includes(id))`],
+    ['<RedesignedInterfaceToggle />', '{!window.__HERMES_WEB_BRIDGE__ && <RedesignedInterfaceToggle />}'],
+    ['            <SectionHeading icon={Palette} title={a.title} />', '            {!window.__HERMES_WEB_BRIDGE__ && <SectionHeading icon={Palette} title={a.title} />}'],
+    ['              {a.intro}', '              {!window.__HERMES_WEB_BRIDGE__ && a.intro}']
+  ])
+  let rows = source.slice(0, detailStart)
+  const hostOnly = ['TabStripRow', 'AppActionsRow', 'WindowTranslucencySetting', 'BubbleRow', 'TipsRow', 'ToursRow']
+  for (const name of hostOnly) {
+    const start = rows.indexOf('function ' + name + '(')
+    const render = rows.indexOf('  return (', start)
+    const nextFunction = rows.indexOf('\nfunction ', start + 1)
+    if (start < 0 || render < start || (nextFunction >= 0 && render > nextFunction)) {
+      throw new Error('Browser appearance row changed: ' + name)
+    }
+    rows = rows.slice(0, render) + '  if (window.__HERMES_WEB_BRIDGE__) return null\n\n' + rows.slice(render)
+  }
+  rows = replaceBrowserContract(rows, [
+    ['            <MarketplaceThemeResults installs={installs} onInstalled={name => setTheme(name)} query={query} />', '            {!window.__HERMES_WEB_BRIDGE__ && <MarketplaceThemeResults installs={installs} onInstalled={name => setTheme(name)} query={query} />}'],
     ['placeholder={a.themeSearchPlaceholder}', 'placeholder="Search available themes"'],
     ['description={a.themeDesc}', 'description="Choose from themes available in this web app."'],
-    ["          {show('theme') && (\n            <ListRow", "          {show('theme') && (\n            <>\n              <SectionHeading icon={Palette} title=\"Colour theme\" />\n              <ListRow"],
-    ['              id={settingElementId(ids.theme)}', '              className="browser-theme-mode-row"\n              id={settingElementId(ids.theme)}'],
-    ['              wide\n            />\n          )}\n\n          {show(\'typography\')', '              wide\n              />\n            </>\n          )}\n\n          {show(\'typography\')']
-  ]
-  let output = source
-  for (const [before, after] of replacements) {
-    if (output.split(before).length !== 2) throw new Error('Browser appearance capability boundary changed')
-    output = output.replace(before, after)
-  }
-  for (const title of ['tabStripTitle', 'appActionsTitle']) {
-    const marker = `title={a.${title}}`
-    if (output.split(marker).length !== 2) throw new Error(`Browser appearance setting boundary changed: ${title}`)
-    const titleIndex = output.indexOf(marker)
-    const visibility = "{show('window-layout') && ("
-    const start = output.lastIndexOf(visibility, titleIndex)
-    if (start < 0) throw new Error(`Browser appearance setting boundary changed: ${title}`)
-    output = `${output.slice(0, start)}{show('window-layout') && !window.__HERMES_WEB_BRIDGE__ && (${output.slice(start + visibility.length)}`
-  }
-  for (const title of ['tipsTitle', 'toursTitle', 'userBubbleTitle']) {
-    const marker = `label={a.${title}}`
-    const markerPosition = output.indexOf(marker)
-    const conditionStart = output.lastIndexOf('{show(', markerPosition)
-    const conditionEnd = conditionStart < 0 ? -1 : output.indexOf('&&', conditionStart)
-    if (markerPosition < 0 || conditionStart < 0 || conditionEnd < 0 || conditionEnd >= markerPosition) {
-      throw new Error(`Browser appearance setting boundary changed: ${title}`)
-    }
-    const guardEnd = conditionEnd + '&&'.length
-    output = output.slice(0, guardEnd) + ' !window.__HERMES_WEB_BRIDGE__ &&' + output.slice(guardEnd)
-  }
-  return output
+    ['      id={includeId ? settingElementId(ids.theme) : undefined}', '      className="browser-theme-mode-row"\n      id={includeId ? settingElementId(ids.theme) : undefined}']
+  ])
+  const terminal = '<TerminalFontSetting />'
+  if (rows.split(terminal).length !== 3) throw new Error('Browser appearance terminal font changed')
+  return rows.replaceAll(terminal, '{!window.__HERMES_WEB_BRIDGE__ && <TerminalFontSetting />}') + details
 }
 
 export function hideBrowserLocalProjectDirectory(source: string): string {
-  const target = 'function DefaultProjectDirSetting() {'
+  const target = 'function DefaultProjectDirSetting({ compact = false }: { compact?: boolean } = {}) {'
   if (source.split(target).length !== 2) throw new Error('Browser archived-chat directory boundary changed')
   return source.replace(target, `${target}\n  if (window.__HERMES_WEB_BRIDGE__) return null`)
 }
 
 export function useBrowserArchivedSessionsTable(source: string, root: string): string {
   const replacements: [string, string][] = [
-    ['      <AutoArchiveSetting />', '      <AutoArchiveSetting />\n      <ArchiveRetentionSetting />'],
+    ['                <AutoArchiveSetting />', '                <AutoArchiveSetting />\n                <ArchiveRetentionSetting />'],
     ['    void load()\n  }, [load])', '    void load()\n    return subscribeArchivedChatCleanup(load)\n  }, [load])'],
-    ['        <div className="grid gap-1">', '        <BrowserArchivedSessionsTable title={s.archivedTitle}>'],
-    ['              <div className="scroll-mt-6 rounded-lg" id={`archived-session-${session.id}`} key={session.id}>\n                <ListRow', '              <BrowserArchivedSessionRow id={`archived-session-${session.id}`} key={session.id}'],
-    ['                  hint={label ? `${label} · ${s.messages(session.message_count)}` : s.messages(session.message_count)}', '                  workspace={label}\n                  messageCount={session.message_count}\n                  messageLabel={s.messages(session.message_count)}'],
-    ['                />\n              </div>\n            )\n          })}\n        </div>', '              />\n            )\n          })}\n        </BrowserArchivedSessionsTable>']
+    ['      <div className="grid gap-1">', '      <BrowserArchivedSessionsTable title={s.archivedTitle}>'],
+    ['            <div className="scroll-mt-6 rounded-lg" id={`archived-session-${session.id}`} key={rowKey}>\n              <ListRow', '            <BrowserArchivedSessionRow id={`archived-session-${session.id}`} key={rowKey}'],
+    ['                hint={label ? `${label} · ${s.messages(session.message_count)}` : s.messages(session.message_count)}', '                workspace={label}\n                messageCount={session.message_count}\n                messageLabel={s.messages(session.message_count)}'],
+    ['              />\n            </div>\n          )\n        })}\n      </div>', '            />\n          )\n        })}\n      </BrowserArchivedSessionsTable>']
   ]
   let output = source
   for (const [before, after] of replacements) {
@@ -210,29 +193,12 @@ export function useBrowserArchivedSessionsTable(source: string, root: string): s
 
 export function filterBrowserSettingsFields(source: string, root: string): string {
   const owner = JSON.stringify(path.join(root, 'src/experience/settings/policy'))
-  const target = "  ).filter(([key]) => key !== DELEGATION_ROUTE_COMPANION_KEY)"
-  if (source.split(target).length !== 2) throw new Error('Browser settings field visibility target changed')
-  let output = source.replace(target, target + '.filter(([key]) => isSettingsFieldVisible(key))')
-  const mapStart = '          {visibleFields.map(([key, field]) => (\n'
-  const mapEnd = '\n          ))}'
-  const mapStartIndex = output.indexOf(mapStart)
-  const mapEndIndex = output.indexOf(mapEnd, mapStartIndex)
-  if (mapStartIndex < 0 || mapEndIndex < 0 || output.indexOf(mapStart, mapStartIndex + mapStart.length) >= 0) {
-    throw new Error('Browser settings field rendering boundary changed')
-  }
-  const browserOnlyControls: [string, string][] = [
-    ["const showDesktopSettings = activeSectionId === 'advanced'", "const showDesktopSettings = !window.__HERMES_WEB_BRIDGE__ && activeSectionId === 'advanced'"],
-    ["const showAttachments = activeSectionId === 'chat'", "const showAttachments = !window.__HERMES_WEB_BRIDGE__ && activeSectionId === 'chat'"]
-  ]
-  for (const [before, after] of browserOnlyControls) {
-    if (output.split(before).length !== 2) throw new Error('Browser device-only configuration boundary changed')
-    output = output.replace(before, after)
-  }
-  // The empty state follows the controls that survive browser capability filtering.
-  output = replaceBrowserContract(output, [[
-    "      ? activeSectionId !== 'chat'", "      ? !showAttachments"
-  ]])
-  return `import { isSettingsFieldVisible } from ${owner}\n` + output
+  return `import { isSettingsFieldVisible } from ${owner}\n` + replaceBrowserContract(source, [
+    ["key !== DELEGATION_ROUTE_COMPANION_KEY && (!agentModel || key !== 'fallback_providers')", "key !== DELEGATION_ROUTE_COMPANION_KEY && (!agentModel || key !== 'fallback_providers') && isSettingsFieldVisible(key)"],
+    ["showDesktopSettings: !hasOwner && activeSectionId === 'advanced'", "showDesktopSettings: !window.__HERMES_WEB_BRIDGE__ && !hasOwner && activeSectionId === 'advanced'"],
+    ["showAttachments: !hasOwner && activeSectionId === 'chat'", "showAttachments: !window.__HERMES_WEB_BRIDGE__ && !hasOwner && activeSectionId === 'chat'"],
+    ["      ? activeSectionId !== 'chat'", "      ? !showAttachments"]
+  ])
 }
 
 export function keepBrowserProfileTabFocus(source: string): string {
@@ -298,7 +264,7 @@ export function useBrowserProfileScopeTabs(source: string): string {
     ],
     [
       '      onClick={onSelect}\n      type="button"',
-      '      aria-pressed={active}\n      onClick={onSelect}\n      type="button"'
+      '      onClick={onSelect}\n      type="button"'
     ]
   ]
   let output = source
@@ -330,17 +296,15 @@ export function filterBrowserSettingsSearch(source: string, root: string): strin
 }
 
 export function filterBrowserSettingsPalette(source: string, root: string): string {
-  const sectionTarget = '...SECTIONS.map(section => ({'
-  const nonConfigTarget = '...NON_CONFIG_SETTINGS.map(entry => ({'
-  if (source.split(sectionTarget).length !== 3 || source.split(nonConfigTarget).length !== 3) {
-    throw new Error('Browser settings palette targets changed')
-  }
   const owner = JSON.stringify(path.join(root, 'src/experience/settings/policy'))
   const dialog = '<DialogPrimitive.Content\n        aria-describedby={undefined}'
-  if (source.split(dialog).length !== 2) throw new Error('Browser settings search dialog changed')
-  const start = 'items: [\n          ...SECTIONS.map'
+  const start = 'items: [\n          ...settingsDestinationItems({'
   const end = / {10}\.\.\.backupPaletteEntries\(t\)\.map\([^\n]+\n {8}\]/g
-  if (source.split(start).length !== 3 || [...source.matchAll(end)].length !== 2) throw new Error('Browser settings palette grouping changed')
+  const entries = '          }).map(entry => ({\n            icon: entry.icon,'
+  if (source.split(dialog).length !== 2 || source.split(start).length !== 3 ||
+      [...source.matchAll(end)].length !== 2 || source.split(entries).length !== 3) {
+    throw new Error('Browser settings palette grouping changed')
+  }
   const marketplaceGroup = `// Pinned at the top: drills into the Marketplace browser.
           {
             items: [`
@@ -365,20 +329,10 @@ export function filterBrowserSettingsPalette(source: string, root: string): stri
   if (paletteSource === browserSource) throw new Error('Browser pet palette controls changed')
   return `import { isSettingsSectionVisible, presentSettingsPalette, settingsPageLabel } from ${owner}\n` + paletteSource
     .replace(dialog, dialog + "\n        data-browser-command-palette=\"\"")
-    .replaceAll(start, 'items: presentSettingsPalette([\n          ...SECTIONS.map')
-    .replaceAll(end, match => match + ", (tab, label) => ({ icon: Settings2, id: 'set-' + tab, label, keywords: ['settings'], run: go(settingsTab(tab)) }))")
-    .replaceAll(sectionTarget, '...SECTIONS.filter(section => isSettingsSectionVisible(section.id)).map(section => ({')
-    .replaceAll(nonConfigTarget, '...NON_CONFIG_SETTINGS.filter(entry => isSettingsSectionVisible(entry.tab)).map(entry => ({')
+    .replaceAll(start, 'items: presentSettingsPalette([\n          ...settingsDestinationItems({')
+    .replaceAll(end, match => match + ", (tab, label) => ({ icon: Settings, id: 'set-' + tab, label, keywords: ['settings'], run: go(settingsTab(tab)) }))")
+    .replaceAll(entries, '          }).filter(entry => isSettingsSectionVisible(entry.tab)).map(entry => ({\n            icon: entry.icon,')
     .replaceAll('heading: t.settings.nav.apiKeys,', "heading: settingsPageLabel('keys', t.settings.nav.apiKeys),")
-}
-
-export function removeBrowserPetAvatarTab(source: string): string {
-  const option = "          { id: 'pet', label: b.avatar.tabPet }\n"
-  const render = "      {tab === 'pet' ? <PetTab image={image} onImage={onImage} /> : null}\n"
-  if (source.split(option).length !== 2 || source.split(render).length !== 2) {
-    throw new Error('Browser pet avatar tab boundary changed')
-  }
-  return source.replace(option, '').replace(render, '')
 }
 
 export function removeBrowserPetSlashCommands(source: string): string {
@@ -395,41 +349,19 @@ export function removeBrowserPetSlashCommands(source: string): string {
 }
 
 export function trackBrowserSettingsSaves(source: string, root: string): string {
-  const effectStart = '  // eslint-disable-next-line no-restricted-syntax -- autosave bookkeeping refs, not an atom mirror\n  useEffect(() => {'
-  const effectEnd = '  }, [config, onConfigSaved, saveVersion, writeScope, scopeProfile])'
-  const queueStart = '      saveQueueRef.current = saveQueueRef.current.then(async () => {'
-  const queueEnd = '\n      })\n    }, 550)'
-  const from = source.indexOf(effectStart)
-  const to = source.indexOf(effectEnd, from)
-  const bodyFrom = source.indexOf(queueStart, from)
-  const bodyTo = source.indexOf(queueEnd, bodyFrom)
-  if (from < 0 || to < 0 || bodyFrom < from || bodyTo < bodyFrom || bodyTo > to) {
-    throw new Error('Browser settings autosave command boundary changed')
-  }
-  let body = source.slice(bodyFrom + queueStart.length, bodyTo)
-  body = replaceBrowserContract(body, [
-    ["          // The saved snapshot becomes the new baseline", "          // An older active-profile request must not seed the new profile's cache.\n          if (browserSettingsSave.scope !== browserSaveScope) return\n\n          // The saved snapshot becomes the new baseline"],
-    ["            notifyError(err, c.autosaveFailed)\n          }", "            notifyError(err, c.autosaveFailed)\n          }\n          throw err"]
-  ])
-  const command = `  const saveBrowserSettingsSnapshot = (snapshot: HermesConfigRecord, v: number, browserSaveScope: number): Promise<void> => {
-    saveQueueRef.current = saveQueueRef.current.catch(() => {}).then(async () => {${body}
-    })
-    return saveQueueRef.current
-  }`
-  let output = source.slice(0, from) + command + source.slice(to + effectEnd.length)
-  output = replaceBrowserContract(output, [
-    ['  // The editable draft is local (debounced autosave watches it), but it\'s seeded', '  // The editable draft is local (browser saves debounce its edits), but it\'s seeded'],
-    ['  // B. Drop the seed + draft (re-seeds from B\'s refetch) and zero saveVersion so\n  // the pending debounced autosave is cancelled by its effect cleanup.', '  // B. Drop the seed + draft (re-seeds from B\'s refetch) and cancel unsent\n  // browser saves. Requests already in flight remain part of readiness.'],
-    ["import { useEffect, useMemo, useRef, useState } from 'react'", "import { useEffect, useId, useMemo, useRef, useState } from 'react'"],
-    ['  const saveQueueRef = useRef<Promise<void>>(Promise.resolve())', `  const saveQueueRef = useRef<Promise<void>>(Promise.resolve())
-  const browserWorkId = useId()
-  const browserSettingsSave = useMemo(() => createBrowserSettingsSaveOwner(\`settings-config:\${browserWorkId}\`), [browserWorkId])`],
-    ['  const [saveVersion, setSaveVersion] = useState(0)\n', ''],
-    ['    setSaveVersion(0)\n    saveQueueRef.current = Promise.resolve()', '    browserSettingsSave.resetScope()\n    saveQueueRef.current = Promise.resolve()'],
-    ['    setSaveVersion(saveVersionRef.current)', '    const v = saveVersionRef.current\n    const browserSaveScope = browserSettingsSave.scope\n    browserSettingsSave.schedule(() => saveBrowserSettingsSnapshot(next, v, browserSaveScope))']
-  ])
   const service = JSON.stringify(path.join(root, 'src/platform/settings-save'))
-  return `import { createBrowserSettingsSaveOwner } from ${service}\n${output}`
+  return `import { createBrowserSettingsSaveOwner } from ${service}\n` + replaceBrowserContract(source, [
+    ['useEffect, useLayoutEffect', 'useEffect, useId, useLayoutEffect'],
+    ['  const mounted = useRef(true)', `  const browserWorkId = useId()
+  const browserSettingsSave = useMemo(() => createBrowserSettingsSaveOwner(\`settings-config:\${browserWorkId}\`), [browserWorkId])
+  const mounted = useRef(true)`],
+    ['    draft.current = null\n    savedDiscoverySignatureRef.current', '    browserSettingsSave.resetScope()\n    draft.current = null\n    savedDiscoverySignatureRef.current'],
+    ['    const t = window.setTimeout(() => {\n      // Chained onto the queue', '    const browserSaveScope = browserSettingsSave.scope\n    browserSettingsSave.schedule(() => {\n      // Chained onto the queue'],
+    ['          hermesConfigCacheWriter(pending.writeScope)(snapshot)', '          if (browserSettingsSave.scope !== browserSaveScope) return\n          hermesConfigCacheWriter(pending.writeScope)(snapshot)'],
+    ['      pending.queue = pending.queue.then(async () => {', '      pending.queue = pending.queue.catch(() => {}).then(async () => {'],
+    ['            notifyError(err, c.autosaveFailed)\n          }\n        }\n      })\n    }, 550)\n\n    return () => window.clearTimeout(t)', '            notifyError(err, c.autosaveFailed)\n          }\n          throw err\n        }\n      })\n      return pending.queue\n    })'],
+    ['  }, [config, draft, editsActiveAgent, onConfigSaved, owner, queryClient, saveVersion])', '  }, [browserSettingsSave, config, draft, editsActiveAgent, onConfigSaved, owner, queryClient, saveVersion])']
+  ])
 }
 
 export function useBrowserSettingsFrame(source: string, root: string): string {
@@ -442,17 +374,18 @@ export function useBrowserSettingsFrame(source: string, root: string): string {
 
 export function filterBrowserKeybinds(source: string): string {
   const browserSet = `const BROWSER_UNSUPPORTED_KEYBINDS = new Set([\n  'session.newTab', 'session.newWindow', 'session.next', 'session.prev', 'view.toggleTabStrip',\n  'view.showBrowser', 'view.toggleHud', 'view.showTerminal', 'view.newTerminal',\n  'view.nextTerminal', 'view.prevTerminal', 'view.closeTerminal',\n  'view.terminalCopy', 'view.terminalPaste', 'hud.snapToPointer',\n  'view.findInPage', 'view.findNext', 'view.findPrevious'\n])\n`
-  const actionTarget = '  const actionList = allKeybindActions(contributions)'
+  const actionTarget = '  const allActions = useStore($offeredKeybindActions)'
   const readonlyTarget = '  const [query, setQuery] = useState(\'\')'
   if (source.includes('BROWSER_UNSUPPORTED_KEYBINDS')) return source
   const screenshotTarget = 'return <ShortcutSettings includeScreenshot={subpage === undefined} />'
   if (source.split(actionTarget).length !== 2 || source.split(readonlyTarget).length !== 2 || source.split(screenshotTarget).length !== 2) {
     throw new Error('Browser keybind contract changed')
   }
-  const output = source.replace(actionTarget, `${browserSet}\n${actionTarget.replace('allKeybindActions(contributions)', 'allKeybindActions(contributions).filter(action => !BROWSER_UNSUPPORTED_KEYBINDS.has(action.id))')}`)
-    .replace(readonlyTarget, "  const browserReadonly = KEYBIND_READONLY.filter(shortcut => !BROWSER_UNSUPPORTED_KEYBINDS.has(shortcut.id))\n" + readonlyTarget)
-    .replaceAll('return KEYBIND_READONLY.filter', 'return browserReadonly.filter')
-    .replaceAll('const readonly = KEYBIND_READONLY.filter', 'const readonly = browserReadonly.filter')
+  const output = source.replace('function ShortcutSettings(', browserSet + '\nfunction ShortcutSettings(')
+    .replace(actionTarget, actionTarget + '.filter(action => !BROWSER_UNSUPPORTED_KEYBINDS.has(action.id))')
+    .replace('function matchShortcuts(', "const browserReadonly = KEYBIND_READONLY.filter(shortcut => !BROWSER_UNSUPPORTED_KEYBINDS.has(shortcut.id))\n\nfunction matchShortcuts(")
+    .replace('const readonly = KEYBIND_READONLY.filter', 'const readonly = browserReadonly.filter')
+    .replace('readonly: KEYBIND_READONLY', 'readonly: browserReadonly')
     .replace(screenshotTarget, 'return <ShortcutSettings includeScreenshot={false} />')
   if (!output.includes('BROWSER_UNSUPPORTED_KEYBINDS') || output.includes('return KEYBIND_READONLY.filter')) throw new Error('Browser keybind transform was partially modified')
   return output

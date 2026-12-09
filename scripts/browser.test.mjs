@@ -99,22 +99,23 @@ test('plugin installs return to the settings manager only when launched from set
   const output = keepBrowserPluginInstallInSettings(source)
   const parsed = ts.createSourceFile('plugin.tsx', output, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX)
   const finish = parsed.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'finishInstall').getText(parsed)
-  for (const onSettings of [false, true]) for (const stayAfterInstall of [false, true]) {
+  for (const onSettings of [false, true]) for (const stayAfterInstall of [false, true]) for (const background of [false, true]) {
     let actual, closed = false
-    const code = ts.transpileModule(finish + '\nfinishInstall(request, navigate, onSettings)', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText
-    vm.runInNewContext(code, { request: { stayAfterInstall }, onSettings, closePluginInstallRequest: () => { closed = true }, navigate: value => { actual = value } })
-    assert.equal(actual, stayAfterInstall ? undefined : onSettings ? '/settings?tab=plugins&manage=1' : '/capabilities?tab=plugins')
+    const request = { repo: 'example/plugin', stayAfterInstall }
+    const code = ts.transpileModule(finish + '\nfinishInstall(request, navigate, background, onSettings)', { compilerOptions: { target: ts.ScriptTarget.ES2022 } }).outputText
+    vm.runInNewContext(code, { request, onSettings, background, $pluginInstallRequest: { get: () => request },
+      closePluginInstallRequest: () => { closed = true }, navigate: value => { actual = value } })
+    assert.equal(actual, stayAfterInstall || background ? undefined : onSettings ? '/settings?tab=plugins&manage=1' : '/capabilities?tab=plugins')
     assert.ok(closed)
   }
-  assert.match(output, /finishInstall\(request, navigate, onSettings\)/)
-  assert.match(output, /onSettings=\{onSettings\}/)
+  assert.match(output, /finishInstall\(request, navigate, hidden, launchedInSettings\)/)
   assert.throws(() => keepBrowserPluginInstallInSettings(source.replace("navigate('/capabilities?tab=plugins')", 'navigate(destination)')), /hook target changed/)
 })
 test('composer queue action receives an explicit browser identity', () => {
-  const source = '<button aria-label={c.queueMessage}><Layers3 /></button>\n<button aria-label={showStop ? c.stop : sendLabel}><Send /></button>'
+  const source = readFileSync(path.join(root, '../desktop/src/app/chat/composer/controls.tsx'), 'utf8')
   const output = useBrowserTouchHooks(source, '/workspace/apps/web-desktop')
   assert.match(output, /data-browser-queue-action="" data-browser-composer-action="" aria-label=\{c\.queueMessage\}/)
-  assert.match(output, /data-browser-send-action="" data-browser-composer-action="" aria-label=\{showStop \? c\.stop : sendLabel\}/)
+  assert.match(output, /data-browser-send-action="" data-browser-composer-action="" aria-label=\{label\}/)
   assert.doesNotMatch(readFileSync(path.join(root, 'src/experience/followup-preferences.ts'), 'utf8'), /lucide-layers-3/)
 })
 test('accepted composer submissions report only successful sends', () => {
@@ -208,7 +209,7 @@ test('browser message bubbles stay solid despite saved transparency and later wr
   }
   assert.throws(() => keepBrowserMessageBubblesSolid(source.replace('clampIntensity(storedString(KEY))', '0')), /transparency boundary changed/)
   const appearance = readFileSync(path.join(root, '../desktop/src/app/settings/appearance-settings.tsx'), 'utf8')
-  assert.match(hideBrowserAppearanceOnlySettings(appearance), /!window\.__HERMES_WEB_BRIDGE__ && \(\s*<ListRow[\s\S]*title=\{a\.userBubbleTitle\}/)
+  assert.match(hideBrowserAppearanceOnlySettings(appearance), /function BubbleRow\([\s\S]*?if \(window\.__HERMES_WEB_BRIDGE__\) return null\s*return \(\s*<ListRow/)
   const { isSettingsFieldVisible } = load('src/experience/settings/policy.ts')
   assert.equal(isSettingsFieldVisible('appearance.user-bubble'), false)
 })
@@ -277,16 +278,17 @@ test('settings policy stays aligned across page fields, deep search, and palette
   assert.doesNotMatch(adaptedSettings, /return \(<OverlayView/)
   assert.match(adaptedSettings, /configurationCommands=\{configurationCommands\}/)
   assert.match(adaptedSettings, /configurationScopeProfile=\{scopeProfile\}/)
-  assert.match(adaptedSettings, /title: `\$\{t\.settings\.resetConfirm\} — \$\{scopeProfile\}`/)
+  assert.match(adaptedSettings, /useConfigTransfer\(importInputRef, onConfigSaved\)/)
   assert.match(filterBrowserSettingsFields(config, root), /isSettingsFieldVisible\(key\)/)
   const adaptedConfig = useBrowserConfigurationSettings(config, root)
   assert.match(adaptedConfig, /BrowserConfigurationPage commands=\{configurationCommands\} scopeProfile=\{configurationScopeProfile\}/)
-  assert.match(adaptedConfig, /activeSectionId === 'browser-configuration' \? configurationScopeProfile : requestScopeProfile/)
+  assert.match(adaptedConfig, /activeSectionId === 'browser-configuration' \? configurationScopeProfile : owner\?\.profile \?\? selectedProfile/)
   assert.match(filterBrowserSettingsSearch(search, root), /subpageEntries: subpageEntries\.filter/)
   assert.match(filterBrowserSettingsSearch(search, root), /settingEntries: settingEntries\.filter/)
   assert.match(filterBrowserSettingsSearch(search, root), /isSettingsSectionVisible\(entry\.target\.view\)/)
-  assert.match(filterBrowserSettingsPalette(palette, root), /SECTIONS\.filter\(section => isSettingsSectionVisible/)
-  assert.match(filterBrowserSettingsPalette(palette, root), /NON_CONFIG_SETTINGS\.filter\(entry => isSettingsSectionVisible/)
+  const adaptedPalette = filterBrowserSettingsPalette(palette, root)
+  assert.equal([...adaptedPalette.matchAll(/filter\(entry => isSettingsSectionVisible\(entry.tab\)\)/g)].length, 2)
+  assert.equal([...adaptedPalette.matchAll(/items: presentSettingsPalette\(/g)].length, 2)
 })
 test('settings routes preserve aliases, profile scope, field links, and unknown native destinations', () => {
   const { browserSettingsDestination, browserSettingsSubpage } = load('src/experience/settings/route-policy.ts', { URLSearchParams })
@@ -316,7 +318,7 @@ test('browser omits generic activity toasts while preserving unread tracking and
   const notifications = [], unread = []
   const mocks = {
     atom: value => ({ get: () => value, set: next => { value = next } }),
-    host: { notify: notice => notifications.push(notice) },
+    host: { notify: notice => notifications.push(notice), state: {} },
     markSessionUnreadFinished: id => unread.push(id),
     $selectedBot: { get: () => null },
     rosterWatermarks: new Map(),
@@ -332,7 +334,7 @@ test('browser omits generic activity toasts while preserving unread tracking and
   vm.runInContext(ts.transpileModule(output, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText, context)
   const { $activityToasts, trackInboundActivity } = context.exports
   $activityToasts.set(true)
-  const poll = (last_active, preview) => trackInboundActivity([{ id: 'bot-chat', name: 'Hermes', activity: { last_active, preview } }])
+  const poll = (last_active, preview) => trackInboundActivity([{ id: 'bot-chat', name: 'Hermes', activity: { id: 'bot-chat', last_active, preview } }])
   poll(1, '') // Seed the watermark without announcing old activity.
   poll(2, '')
   poll(3, 'Background task completed')
@@ -520,7 +522,7 @@ test('browser settings remove desktop-only keybind rows', () => {
   const source = readFileSync(path.join(root, '../desktop/src/app/settings/keybind-settings.tsx'), 'utf8')
   const output = filterBrowserKeybinds(source)
   assert.match(output, /BROWSER_UNSUPPORTED_KEYBINDS/)
-  assert.match(output, /allKeybindActions\(contributions\)\.filter/)
+  assert.match(output, /useStore\(\$offeredKeybindActions\)\.filter/)
   assert.match(output, /browserReadonly\.filter/)
   assert.equal(filterBrowserKeybinds(output), output)
   assert.throws(() => filterBrowserKeybinds(source.replace("const [query, setQuery] = useState('')", "const [query, setQuery] = useState('changed')")), /keybind contract changed/)
@@ -533,7 +535,7 @@ test('browser session menus omit tab and window actions while preserving hide-ta
   assert.doesNotMatch(output, /surface === 'row' && !alreadyTabbed/)
   assert.doesNotMatch(output, /canOpenSessionWindow\(\)/)
   assert.match(output, /canOpenSessionInTerminal\(\)/)
-  assert.match(output, /onHideTabBar,\s*renameable = true,\s*surface = 'row'/)
+  assert.match(output, /onHideTabBar,[\s\S]{0,90}renameable = true,\s*surface = 'row'/)
 })
 
 test('browser workspace removes chat tabs while retaining tool groups', () => {
@@ -573,7 +575,7 @@ test('narrow tool overlays retain upstream behavior without duplicating browser 
   assert.equal(filterBrowserNarrowNavigation(output, root), output)
   assert.throws(() => filterBrowserNarrowNavigation(source + '\n// drift', root), /contract changed/)
   assert.match(output, /import \{ isBrowserToolPane \} from .*browser-pane-composition/)
-  assert.match(output, /panes\.filter\(p => isBrowserToolPane\(p\.id\)/)
+  assert.match(output, /panes\.filter\(\s*p => isBrowserToolPane\(p\.id\)/)
   assert.match(output, /Close \$\{revealed.title \?\? revealed.id\} panel/)
   assert.throws(() => filterBrowserNarrowNavigation(output.replace('closeTabPane(revealed.id)', 'closeTabPane("files")'), root), /contract changed/)
 })
@@ -589,12 +591,11 @@ test('empty workspace panels retain a working close action', () => {
 })
 
 test('browser status chrome reuses the checked upstream item renderer', () => {
-  const { exportBrowserStatusbarItem } = load('build/renderer/browser-plugin.ts')
   const source = readFileSync(path.join(root, '../desktop/src/app/shell/statusbar-controls.tsx'), 'utf8')
-  const output = exportBrowserStatusbarItem(source)
-  assert.equal(exportBrowserStatusbarItem(output), output)
-  assert.throws(() => exportBrowserStatusbarItem(source + '\n// drift'), /statusbar item contract changed/)
-  assert.equal(output.replace('export const StatusbarItemView', 'const StatusbarItemView'), source)
+  const registry = JSON.parse(readFileSync(path.join(root, 'build/renderer/compatibility-registry.json'), 'utf8'))
+  const item = registry.find(entry => entry.specifier === 'hermes:statusbar-item')
+  assert.match(source, /export const StatusbarItemView = memo/)
+  assert.equal(item.module, 'app/shell/statusbar-controls.tsx')
 })
 
 test('startup recovery retries a module-load failure once and never loops with blocked storage', () => {
@@ -625,3 +626,17 @@ test('entry recovery has an independent static fallback', () => {
 })
 
 // The split-menu adapter runs after the settings row is inserted.
+
+test('Athena keeps its own shell when upstream defaults to the redesign', () => {
+  const { keepAthenaShell } = createBuildModuleLoader().load(path.join(root, 'build/renderer/transforms/host.ts'))
+  const source = readFileSync(path.join(root, '../desktop/src/store/shell-variant.ts'), 'utf8')
+  const transformed = keepAthenaShell(source)
+  const parsed = ts.createSourceFile('shell-variant.ts', transformed, ts.ScriptTarget.Latest, true)
+  const resolver = parsed.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'resolvePortalPreferred')
+  const compiled = ts.transpileModule(resolver.getText(parsed), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText
+  const context = vm.createContext({ exports: {}, PORTAL_SHELL_RELEASE_ENABLED: true })
+  vm.runInContext(compiled, context)
+  assert.equal(context.exports.resolvePortalPreferred(null, null), false)
+  assert.equal(context.exports.resolvePortalPreferred(true, true), false)
+  assert.equal(context.exports.resolvePortalPreferred(false, null), false)
+})

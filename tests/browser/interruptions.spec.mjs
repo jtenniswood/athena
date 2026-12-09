@@ -19,7 +19,7 @@ test.extend({ contextOptions: { hasTouch: true } })('phone navigation closes for
   await bots.tap()
   await expect(bots).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: /Research · @/ }).tap()
-  await expect(page).toHaveURL(/#\/preview-research$/)
+  await expect(page).toHaveURL(/#\/preview-research\?connection=web-single&profile=research$/)
   await expect(page.locator('#browser-navigation')).toBeHidden()
   await openNavigation()
   await page.getByRole('button', { name: 'All profiles', exact: true }).click()

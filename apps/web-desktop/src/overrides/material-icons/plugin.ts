@@ -58,7 +58,7 @@ const inlineIcons: Readonly<Record<string, Array<[RegExp, string]>>> = {
     [/<svg aria-hidden="true" className=\{cn\('size-16', className\)\} viewBox="0 0 64 64">[\s\S]*?<\/svg>/,
       '<MaterialIcon symbol="deployed_code" className={cn(\'size-16\', className)} />']
   ],
-  'components/assistant-ui/thread/assistant-message.tsx': [
+  'components/ui/square-alert.tsx': [
     [/<svg aria-hidden className=\{className\} fill="currentColor" height="20" viewBox="0 0 20 20" width="20">[\s\S]*?<\/svg>/,
       '<MaterialIcon symbol="error" className={className} size={20} />']
   ],

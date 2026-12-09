@@ -11,9 +11,12 @@ export function useBrowserPinWrites(source: string, root: string): string {
   const imports = JSON.stringify(path.join(root, 'src/upstream/browser-pin-writes'))
   const write = `let browserPreviousPinOrder: readonly string[] = []
 
-function writePin(id: string, pinned: boolean, profile?: null | string): void {
+function writePin(id: string, pinned: boolean, profile?: null | string, connectionId?: null | string): void {
   const restoreIndex = browserPreviousPinOrder.indexOf(id)
   const confirmed = unconfirmed.get(id)?.value ?? loadedRowFor(id)?.pinned ?? !pinned
+  const ownerConnectionId = connectionId?.trim() || $connection.get()?.connectionId?.trim() || ambientOwnerConnectionId() || null
+  const resolvedProfile = normalizeProfileKey(profile || $activeGatewayProfile.get())
+  $sessionPinWriteIntent.set({ id, connectionId: ownerConnectionId, profile: resolvedProfile, value: pinned })
   unconfirmed.set(id, { at: Date.now(), value: pinned })
   queueBrowserPinWrite(id, pinned, profile, confirmed, (value, failed) => {
     // Keep the confirmed value ahead of session pages issued before this write.
@@ -22,24 +25,31 @@ function writePin(id: string, pinned: boolean, profile?: null | string): void {
       pending.delete(id)
       if (value) mirrored.add(id)
       else mirrored.delete(id)
-      // Mirror bookkeeping is settled before notifying the reconciliation owner.
-      if (value) pinSession(id, restoreIndex < 0 ? undefined : restoreIndex)
-      else unpinSession(id)
+      // Settle both row flags and saved order before their listeners reconcile.
+      reconciling = true
+      try {
+        applyRowPinned(id, value, profile)
+        if (value) pinSession(id, restoreIndex < 0 ? undefined : restoreIndex)
+        else unpinSession(id)
+      } finally {
+        reconciling = false
+      }
     }
     publishUnconfirmed()
-  })
+  }, ownerConnectionId)
+  applyRowPinned(id, pinned, profile)
 }
 `
   const replacements = [
     ["import { setSessionPinnedRemote } from '@/hermes'", `import { hasBrowserPinWrite, queueBrowserPinWrite, resetBrowserPinWrites } from ${imports}`],
     [source.slice(start, end), write],
     ['    if (guard && guardKey) {', '    if (hasBrowserPinWrite(pinId) || hasBrowserPinWrite(row.id)) continue\n\n    if (guard && guardKey) {'],
-    ['void writePin(id, false, profileFor(id)).catch(() => {})', 'writePin(id, false, profileFor(id))'],
-    [`void writePin(id, true, row.profile).catch(() => {
+    ['void writePin(id, false, row?.profile ?? profileFor(id), row?.connection_id).catch(() => {})', 'writePin(id, false, row?.profile ?? profileFor(id), row?.connection_id)'],
+    [`void writePin(id, true, row.profile, row.connection_id).catch(() => {
       // Let a later reconcile retry the mirror.
       mirrored.delete(id)
       pending.add(id)
-    })`, 'writePin(id, true, row.profile)'],
+    })`, 'writePin(id, true, row.profile, row.connection_id)'],
     ['$pinnedSessionIds.listen(reconcile)', `$pinnedSessionIds.listen((_ids, previous) => {
     // Capture the removed pin's position before reconciliation queues its unpin.
     browserPreviousPinOrder = previous ?? []
@@ -120,7 +130,8 @@ export function useBrowserOverlayFocusOwner(source: string, root: string): strin
     .replace('export function OverlayView({', 'function BrowserStandaloneOverlayView({')
     .concat('\nexport function OverlayView(props: OverlayViewProps) {\n  const embedded = useSettingsEmbeddedOverlay()\n  return embedded ? <BrowserSettingsEmbeddedContent>{props.children}</BrowserSettingsEmbeddedContent> : <BrowserStandaloneOverlayView {...props} />\n}\n')
     .replace(start, start + '\n  const browserOverlayRef = useBrowserOverlayFocus()')
-    .replace(element, '    <div\n      ref={browserOverlayRef}\n      tabIndex={-1}\n      className={cn(')
+    .replace('      tabIndex={page && !inTile ? -1 : undefined}', '      tabIndex={-1}')
+    .replace('      ref={surfaceRef}', '      ref={browserOverlayRef}')
 }
 
 export function respectBrowserOverlayFocusReturn(source: string, root: string): string {
@@ -154,8 +165,8 @@ export function scopeBrowserStorage(source: string): string {
 }
 
 export function filterBrowserNarrowNavigation(source: string, root: string): string {
-  const before = 'panes.filter(p => paneChrome(p).collapsible && inTree.has(p.id)'
-  const after = 'panes.filter(p => isBrowserToolPane(p.id) && paneChrome(p).collapsible && inTree.has(p.id)'
+  const before = 'p => paneChrome(p).collapsible && inTree.has(p.id)'
+  const after = 'p => isBrowserToolPane(p.id) && paneChrome(p).collapsible && inTree.has(p.id)'
   const owner = `import { isBrowserToolPane } from ${JSON.stringify(path.join(root, 'src/experience/browser-pane-composition'))}\n`
   const headerTarget = '          {/* Zone-mates share the overlay'
   const closeHeader = `          <div className="browser-overlay-title">
@@ -191,15 +202,6 @@ export function closeBrowserWorkspacePanels(source: string): string {
   const original = source.replace(after, before)
   const contract = contracts.find(item => item.module === 'components/pane-shell/tree/store.ts')!
   if (createHash('sha256').update(original).digest('hex') !== contract.sourceHash || original.split(before).length !== 2) throw new Error('Browser empty-panel close contract changed')
-  return original.replace(before, after)
-}
-
-export function exportBrowserStatusbarItem(source: string): string {
-  const before = 'const StatusbarItemView = memo(function StatusbarItemView('
-  const after = 'export ' + before
-  const original = source.replace(after, before)
-  const contract = contracts.find(item => item.module === 'app/shell/statusbar-controls.tsx')!
-  if (createHash('sha256').update(original).digest('hex') !== contract.sourceHash || original.split(before).length !== 2) throw new Error('Browser statusbar item contract changed')
   return original.replace(before, after)
 }
 
@@ -488,7 +490,7 @@ const SIDEBAR_DEFAULT_ROW_META: SidebarRowMeta[] = ['preview', 'updated']
   grouped => grouped ? 'project' : 'none'
 )
 
-export const $sidebarOrdering: ReadableAtom<SidebarOrdering> = atom('manual')
+export const $sidebarOrdering = atom<SidebarOrdering>('manual')
 
 `],
     ["    $sidebarOrdering,\n", ""],
@@ -509,6 +511,10 @@ export function setSidebarGrouping(grouping: SidebarGrouping) {
   setSidebarAgentsGrouped(grouping === 'project')
 }
 
+export function setSidebarOrdering(ordering: SidebarOrdering) {
+  $sidebarOrdering.set(ordering)
+}
+
 export function cycleSidebarGrouping() {
   const fallback = $profileScope.get() === ALL_PROFILES ? $sidebarAllProfilesAgentsGrouped.get() : $sidebarFlatAgentsGrouped.get()
   const visible = browserProfileShowsProjects($browserProfileProjectVisibility.get(), sidebarProjectVisibilityTarget(), fallback)
@@ -516,7 +522,6 @@ export function cycleSidebarGrouping() {
 }
 
 `],
-    [sidebarSourceBlock(source, "export function toggleSidebarStatusFilter", "export function toggleSidebarProfileFilter"), ""],
     [sidebarSourceBlock(source, "/** Every knob the filter menu owns", "  $sidebarRowMeta.set(SIDEBAR_DEFAULT_ROW_META)"), `export function resetSidebarView() {
   $sidebarFlatAgentsGrouped.set(false)
   $sidebarAllProfilesAgentsGrouped.set(false)
@@ -553,12 +558,12 @@ export function disableBrowserSessionTileMirrors(source: string): string {
 }
 
 export function disableBrowserSessionOpenActions(source: string, root: string): string {
-  const tabCondition = "...(surface === 'row' && !alreadyTabbed"
+  const tabCondition = "...(surface === 'row'\n      ? [\n          openInNewTabMenuItem({"
   const windowCondition = '...(canOpenSessionWindow()'
   const closeCondition = '...(tabPaneId\n'
   const projectTarget = '        >\n          {node.label}\n        </kit.Item>'
   const contextCopyTarget = '      <CopyButton\n        appearance={kit.copyAppearance}'
-  const contextProjectTarget = '      <kit.Sub>\n        <kit.SubTrigger disabled={!sessionId}>\n          <Codicon name="folder"'
+  const contextProjectTarget = '      <kit.Sub>\n        <kit.SubTrigger disabled={!sessionId || (!portal && !actionScope.ambient)}>\n          <Codicon name="folder"'
   const copyImport = "import { CopyButton } from '@/components/ui/copy-button'\n"
   const contract = contracts.find(item => item.module === 'app/chat/sidebar/session-actions-menu.tsx')!
   if (createHash('sha256').update(source).digest('hex') !== contract.sourceHash || source.split(tabCondition).length !== 2 || source.split(windowCondition).length !== 2 || source.split(closeCondition).length !== 3 || source.split(projectTarget).length !== 2 || source.split(contextCopyTarget).length !== 2 || source.split(contextProjectTarget).length !== 2 || source.split(copyImport).length !== 2) {
@@ -566,7 +571,8 @@ export function disableBrowserSessionOpenActions(source: string, root: string): 
   }
   // Browser chat is single-view. Remove tab/window and copy/branch/export
   // actions while retaining session mutations and project destinations.
-  const output = source.replace(tabCondition, '...(false').replace(windowCondition, '...(false')
+  const output = source.replace(tabCondition, tabCondition.replace("surface === 'row'", 'false')).replace(windowCondition, '...(false')
+    .replace('...(actionScope.canOpenTerminal && !isRemote', '...(false && actionScope.canOpenTerminal && !isRemote')
     .replaceAll(closeCondition, '...(tabPaneId && !window.__HERMES_WEB_BRIDGE__\n')
     .replace(projectTarget, '        >\n          <Codicon name="root-folder" size="0.875rem" />\n          {node.label}\n        </kit.Item>')
   const copyStart = output.indexOf(contextCopyTarget)
@@ -640,7 +646,7 @@ export function useBrowserSessionLinks(source: string, root: string): string {
 
 /** Pane fallback menus retain reload and app actions without desktop tab verbs. */
 export function removeBrowserZoneTabControls(source: string): string {
-  const start = source.indexOf('        <kit.Separator />\n        {paneTabCloseItems(kit, {')
+  const start = source.indexOf('        {(() => {\n          if (!closeRows) {')
   const end = source.indexOf('        {minimizable &&', start)
   if (start < 0 || end < 0) throw new Error('Browser zone tab menu boundary changed')
   return source.slice(0, start) + source.slice(end)

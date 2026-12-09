@@ -26,6 +26,7 @@ function navigation({ active = 'default', all = false, hidden = ['archived'], na
     useBrowserEngine: () => ({ profiles: { useProfiles: () => model }, surfaces: { ProfileEditor: 'editor' } }),
     useMobileBrowser: () => false,
     readHiddenProfiles: () => hidden,
+    useHiddenProfileGroups: () => false,
     readHideAllProfilesButton: () => false,
     BrowserActionSurface: 'surface',
     avatarColor: () => null

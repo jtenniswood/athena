@@ -7,13 +7,14 @@ export function useBrowserSettingsController(source: string, root: string): stri
     ["import { servedByHermesCloud } from '@/lib/hermes-cloud-host'", "import { transferAvailable } from '@/lib/hermes-cloud-agents'"],
     ['icon: servedByHermesCloud() ? Archive : CloudUpload', 'icon: transferAvailable() ? CloudUpload : Archive'],
     ['label: servedByHermesCloud() ? t.settings.nav.backupOnly : t.settings.nav.backup', 'label: transferAvailable() ? t.settings.nav.backup : t.settings.nav.backupOnly'],
-    ["useRouteEnumParam('tab', SETTINGS_VIEWS, 'config:model' as SettingsViewId)", 'useBrowserSettingsDestination(SETTINGS_VIEWS)'],
+    [`useRouteEnumParam(
+    'tab',
+    SETTINGS_VIEWS,
+    (simplified ? 'billing' : 'config:model') as SettingsViewId
+  )`, 'useBrowserSettingsDestination(SETTINGS_VIEWS)'],
     ['const subpage = resolveSettingsSubpage(activeView, params)', 'const subpage = browserSettingsSubpage(activeView, params, resolveSettingsSubpage)'],
     ['const destination = page ?? settingsSubpages(view)[0]?.id', 'const destination = page ?? browserSettingsDefaultSubpage(view, settingsSubpages(view))'],
     ['const children = settingsSubpages(view)', 'const children = browserSettingsChildren(view, settingsSubpages(view))'],
-    ['getHermesConfigRecord()', 'getHermesConfigRecord(scopeProfile)'],
-    ['saveHermesConfig(await getHermesConfigDefaults())', 'saveHermesConfig(await getHermesConfigDefaults(), scopeProfile)'],
-    ['title: t.settings.resetConfirm', 'title: `${t.settings.resetConfirm} — ${scopeProfile}`']
   ] as const
   for (const [before, after] of replacements) {
     if (source.split(before).length !== 2) throw new Error(`Renderer settings controller contract changed: ${before}`)
@@ -39,7 +40,10 @@ export function useBrowserSettingsController(source: string, root: string): stri
     search: { label: t.settings.search.pill, hint: searchCombo ? formatCombo(searchCombo) : '',
       active: paletteOpen, open: () => { triggerHaptic('open'); openCommandPalettePage('settings') } }
   }`)
-  const statements: ts.Statement[] = []
+  const statements: ts.Statement[] = [
+    statement("const searchCombo = bindingsFor('nav.commandPalette')[0]"),
+    statement('const paletteOpen = useStore($commandPaletteOpen)')
+  ]
   let content = false
   for (const node of settings.body.statements) {
     if (ts.isReturnStatement(node)) continue

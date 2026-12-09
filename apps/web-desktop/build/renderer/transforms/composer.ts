@@ -51,7 +51,6 @@ export function useBrowserComposerCompositionSubmit(source: string): string {
                 return
               }`
   return replaceBrowserContract(source, [
-    ["  useRef\n} from 'react'", "  useRef,\n  useState\n} from 'react'"],
     ['  beginComposerComposition,', '  beginComposerComposition,\n  composerPlainText,'],
     ['  const composingRef = useRef(false)', '  const [compositionHasText, setCompositionHasText] = useState(false)\n  const composingRef = useRef(false)'],
     ['  const hasComposerPayload = hasText || attachments.length > 0', '  const hasComposerPayload = hasText || compositionHasText || attachments.length > 0'],
@@ -71,8 +70,7 @@ export function useBrowserComposerCompositionSubmit(source: string): string {
     scheduleFlushEditorToDraft(event.currentTarget)`],
     ['    if (composingRef.current && !event.nativeEvent.isComposing) {',
       '    if (composingRef.current && !event.nativeEvent.isComposing) {\n      setCompositionHasText(false)'],
-    ['        onBlur={() => {', '        onBlur={() => {\n          setCompositionHasText(false)'],
-    ['        onCompositionEnd={event => {', '        onCompositionEnd={event => {\n          setCompositionHasText(false)'],
+    ['    setComposing(false)', '    setComposing(false)\n    setCompositionHasText(false)'],
     [submitGuard, `            onSubmit={e => {
               e.preventDefault()
 
@@ -142,22 +140,26 @@ export function guardBrowserVoiceLifetime(source: string, root: string): string 
 }
 
 export function useBrowserComposerLayoutWidth(source: string): string {
-  const target = '    const { width } = composer.getBoundingClientRect()'
+  const target = '    const composerBox = composer.getBoundingClientRect()\n    const width = composerBox.width / browserUiScale(composer, composerBox)'
   if (source.split(target).length !== 2) throw new Error('Browser composer width target changed')
   return source.replace(target, `    // Breakpoints use layout pixels; screen coordinates include browser UI zoom.
     const width = composer.offsetWidth`)
 }
 
 export function useBrowserTouchHooks(source: string, root: string): string {
-  const sendTarget = 'aria-label={showStop ? c.stop : sendLabel}'
-  const labels = ['c.queueMessage', 'showStop ? c.stop : sendLabel', 'state.tools.label', 'copy.openModelPicker', 'triggerLabel', 'label', 'title']
+  const sendTarget = 'aria-label={label}\n        className={redesigned ?'
+  const labels = ['c.queueMessage', 'state.tools.label', 'copy.openModelPicker', 'triggerLabel', 'label', 'title']
   const targets = labels.map(label => `aria-label={${label}}`).filter(target => source.includes(target))
   if (!targets.length) throw new Error('Browser composer touch controls changed')
   let output = source
   for (const target of targets) {
-    const expected = target === 'aria-label={label}' && source.includes('function renderSteerButton(') ? 2 : 1
+    const expected = target === 'aria-label={label}' && source.includes('function renderSteerButton(') ? 3 : 1
     if (output.split(target).length !== expected + 1) throw new Error('Browser composer touch target changed: ' + target)
-    output = output.replaceAll(target, `${target === sendTarget ? 'data-browser-send-action="" ' : ''}${target === 'aria-label={c.queueMessage}' ? 'data-browser-queue-action="" ' : ''}data-browser-composer-action="" ${target}`)
+    output = output.replaceAll(target, `${target === 'aria-label={c.queueMessage}' ? 'data-browser-queue-action="" ' : ''}data-browser-composer-action="" ${target}`)
+  }
+  if (source.includes('function ComposerPrimaryAction(')) {
+    const action = 'data-browser-composer-action="" ' + sendTarget
+    output = replaceBrowserContract(output, [[action, 'data-browser-send-action="" ' + action]])
   }
   if (source.includes("const tourMarker = useTourMarker('model-pill')")) {
     const marker = 'data-tour={tourMarker}'
@@ -176,7 +178,7 @@ export function useBrowserTouchHooks(source: string, root: string): string {
       .replace(reasoningTarget, reasoningTarget + '              <BrowserApprovalComposerControl />\n')
     output = replaceBrowserContract(output, [
       ['import { Ear, EarOff,', 'import { ArrowUp, Ear, EarOff,'],
-      ['<Codicon name="arrow-up" size="0.875rem" />', '<ArrowUp aria-hidden="true" className={iconSize.sm} />']
+      ["<Codicon name={redesigned ? 'newline' : 'arrow-up'} size={redesigned ? '1rem' : '0.875rem'} />", "redesigned ? <Codicon name=\"newline\" size=\"1rem\" /> : <ArrowUp aria-hidden=\"true\" className={iconSize.sm} />"]
     ])
   }
   return output
@@ -216,8 +218,8 @@ export function useBrowserAlternateSubmit(source: string, root: string): string 
   source = source.slice(0, start) + keyboard.replace('        queueDraft()', '        submitDraft(true)') + source.slice(end)
   const policy = JSON.stringify(path.join(root, 'src/experience/followup-preferences'))
   return replaceBrowserContract(source, [
-    ["import { useBusyInputMode } from '@/app/session/hooks/use-busy-input-mode'", `import { useFollowupBehavior } from ${policy}`],
-    [`  const busyInputMode = useBusyInputMode({\n    sessionId: sessionId ?? null,\n    storedSessionId: queueSessionKey ?? null,\n    requestGateway: requestBusyConfig\n  })`, '  const busyInputMode = useFollowupBehavior()']
+    ["import { useComposerBusyInput } from './hooks/use-composer-busy-input'", `import { useComposerBusyInput } from './hooks/use-composer-busy-input'\nimport { useFollowupBehavior } from ${policy}`],
+    ['  const { busyInputMode, requestBusyConfig } = useComposerBusyInput({ gateway, queueSessionKey, sessionId })', '  const { requestBusyConfig } = useComposerBusyInput({ gateway, queueSessionKey, sessionId })\n  const busyInputMode = useFollowupBehavior()']
   ])
 }
 
@@ -282,14 +284,18 @@ ${controls}`],
 
 ${keyboard}`],
       ['    <ComposerControls\n', '    <ComposerControls\n      onAcceptPrediction={showBrowserPrediction ? acceptBrowserPrediction : undefined}\n'],
-      ['        data-placeholder={placeholder}', `        aria-placeholder={showBrowserPrediction ? browserPrediction : undefined}
-        data-browser-prediction={showBrowserPrediction ? '' : undefined}
+      ['        aria-placeholder={surfaceMode.label}', '        aria-placeholder={showBrowserPrediction ? browserPrediction : surfaceMode.label}'],
+      ['        data-placeholder={placeholder}', `        data-browser-prediction={showBrowserPrediction ? '' : undefined}
         data-placeholder={showBrowserPrediction ? browserPrediction : placeholder}`],
       ['        onInput={handleEditorInput}', `        onInput={event => {
           editBrowserPrediction()
           handleEditorInput(event)
         }}`],
-      ['        onCompositionStart={event => {', '        onCompositionStart={event => {\n          editBrowserPrediction()']
+      ['        {...blurCompositionHandlers}', `        {...blurCompositionHandlers}
+        onCompositionStart={event => {
+          editBrowserPrediction()
+          blurCompositionHandlers.onCompositionStart(event)
+        }}`]
     ])
 }
 
@@ -297,7 +303,7 @@ export function useBrowserPredictionControl(source: string): string {
   return replaceBrowserContract(source, [
     ['  onDictate,\n  onQueue,', '  onAcceptPrediction,\n  onDictate,\n  onQueue,'],
     ['  onDictate: () => void\n  onQueue:', '  onAcceptPrediction?: () => boolean\n  onDictate: () => void\n  onQueue:'],
-    ['      {showVoicePrimary ? (', `      {onAcceptPrediction ? (
+    ['      <ComposerPrimaryAction', `      {onAcceptPrediction ? (
         <Button
           aria-label="Accept suggested prompt"
           data-browser-composer-action=""
@@ -310,7 +316,8 @@ export function useBrowserPredictionControl(source: string): string {
         >
           Tab
         </Button>
-      ) : showVoicePrimary ? (`]
+      ) : null}
+      <ComposerPrimaryAction`]
   ])
 }
 

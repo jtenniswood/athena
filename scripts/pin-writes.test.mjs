@@ -26,13 +26,16 @@ function harness({ rows = [{ id: 'chat', profile: 'research', pinned: false }], 
   const dependencies = {
     $primaryGatewayRoute: atom({ connectionId: null, mode: 'remote' }), $connection: atom({}), ambientOwnerConnectionId: () => 'local',
     atom, $pinnedSessionIds: pins, $sessions: sessions, $cronSessions: cron, $messagingSessions: messaging, $activeGatewayProfile: profile,
+    setSessions: update => sessions.set(update(sessions.get())),
+    setCronSessions: update => cron.set(update(cron.get())),
+    setMessagingSessions: update => messaging.set(update(messaging.get())),
     normalizeProfileKey: value => value || 'default',
     sessionMatchesStoredId: (row, id) => row.id === id || row.root_session_id === id,
     sessionPinId: row => row.root_session_id || row.id,
     pinSession: (id, index) => { if (!pins.get().includes(id)) { const next = [...pins.get()]; next.splice(index ?? next.length, 0, id); pins.set(next) } },
     unpinSession: id => { if (pins.get().includes(id)) pins.set(pins.get().filter(value => value !== id)) },
     onConnectionScopeChange: callback => { dependencies.rescope = callback },
-    setSessionPinnedRemote: (id, pinned, profile) => new Promise((resolve, reject) => requests.push({ id, pinned, profile, resolve, reject })),
+    setSessionPinnedRemote: (id, pinned, profile) => new Promise((resolve, reject) => requests.push({ id, pinned, profile: profile?.profile ?? profile, connectionId: profile?.connectionId, resolve, reject })),
     reportActionFailure: message => errors.push(message),
     isSessionRemovalPending: () => removing
   }

@@ -35,6 +35,9 @@ function harness() {
     frontMainIfSelected: () => {},
     openSessionTile: (...args) => calls.push(['tile', ...args]),
     reuseBlankDraftTile: () => false,
+    canOpenSessionOwner: () => true,
+    sessionRouteOwnerForWindow: owner => owner,
+    clearStaleBrowserProfileSearch() {},
     canOpenSessionWindow: () => false,
     sessionRoute: id => '/' + id
   }

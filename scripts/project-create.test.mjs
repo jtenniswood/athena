@@ -40,7 +40,7 @@ test('project creation retains its dialog profile and rejects a changed owner be
   const { useBrowserProjectCreateOwner } = createBuildModuleLoader().load(path.join(root, 'build/renderer/transforms/project-create.ts'))
   const source = useBrowserProjectCreateOwner(readFileSync('apps/desktop/src/store/projects.ts', 'utf8'))
   const tree = ts.createSourceFile('projects.ts', source, ts.ScriptTarget.Latest, true)
-  const names = ['openProjectCreate', 'activeProjectsContext', 'stillOnWritableProjectOwner', 'createProject']
+  const names = ['openProjectCreate', 'openActiveGateway', 'activeProjectsContext', 'stillOnWritableProjectOwner', 'createProject']
   const functions = tree.statements.filter(node => ts.isFunctionDeclaration(node) && names.includes(node.name?.text)).map(node => node.getText(tree)).join('\n')
   let profile = 'research', state, reconnect
   const writes = []

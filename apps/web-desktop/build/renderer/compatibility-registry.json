@@ -14,8 +14,8 @@
       }
     ],
     "removal": "Upstream Hermes supports the 25 MiB attachment limit.",
-    "sourceHash": "1b6284d535132c012deff3627979497a43986212d8ee054b96a24521837a2ae1",
-    "outputHash": "3c065a18af9a364df989766382413cfe6221192fef3eae5ecd7c81239400be70"
+    "sourceHash": "5e57e5cfdd3240e042bce5088e1ee3c1c4be4a97845524ce3189336754272990",
+    "outputHash": "b5bcc99a39f4dd24bceb4f99e23fb9aca8f0880c6304ab42d14a643c96c197cb"
   },
   {
     "name": "bot-session-cancellation",
@@ -31,8 +31,8 @@
       }
     ],
     "removal": "Remove when routed Bot opens use public browser navigation contracts with equivalent interruption tests.",
-    "sourceHash": "6029db6d9abf589ce2e19175385ec9300559802e9b7cc2e5c98b9e113c183b12",
-    "outputHash": "46e4a32bc953630af0ee6027729e333a550826b1dadfb1bf1c118a363e4c03b2",
+    "sourceHash": "17eabb42c7fc846c0ff464bbfbe888a2a416db07c160144191702be93abd7609",
+    "outputHash": "885e46e8910c4840a026f596eeb4cc7468b8b830959dd06539b453034efc0162",
     "handler": "bot-session-cancellation",
     "sourceRoot": "renderer"
   },
@@ -50,8 +50,8 @@
       }
     ],
     "removal": "Remove when the upstream gateway registry supports shared browser connections without backend activation.",
-    "sourceHash": "d72f4fe17c48529d839c820a34140cbc25cde265e686732d88d53db72678cca2",
-    "outputHash": "51f310d094c77506acf6596d7aab397a1331ae8b0705afc47ac2f3f7d5f9a433",
+    "sourceHash": "fcc9ef2112dd53430580e9fc411d9d021e206c2aba24b5028126d090755c63e5",
+    "outputHash": "5d4d0218e9de9463b898221f21e5c3ddf519062fb61c87edd5bcd2b6aec69415",
     "handler": "shared-gateway-activation",
     "sourceRoot": "renderer"
   },
@@ -73,8 +73,8 @@
       }
     ],
     "removal": "Remove when the upstream bridge can receive a separate transport owner for the serving origin.",
-    "sourceHash": "efb64db55719277074d7d7fb4396d961361aaf6dcf47e7850d141fa80c3ef2e1",
-    "outputHash": "2757791a5ae545e9e4aa49c1c464636ebba8de30debfbb5d8524bf9b9fc5700b",
+    "sourceHash": "21c1397b7ee94e5fce690a92a45d8155819a372b63064eb135e2dc78c64aad8c",
+    "outputHash": "39a8ef6be58e81c155f3574c25c52e41379813099de8059628771c9b03279f70",
     "handler": "browser-transport-owner",
     "sourceRoot": "renderer"
   },
@@ -96,8 +96,8 @@
       }
     ],
     "removal": "Remove when upstream profile selection supports a browser-owned scope without starting desktop backends.",
-    "sourceHash": "3635113e702fbd19d7635024cd7b4aa837537e5f99d5653931c2bce6d474e0aa",
-    "outputHash": "a03f046956c14a2f0cb691fef8571dac5cf3829c6ddf22f018b0b87abd245820",
+    "sourceHash": "3d243745d37bee0ca76dbfc626f8710d393074ee97779910de1b1ee42cda7da5",
+    "outputHash": "9c68ce14454f31d8f88b9045ef18f5e806455bcc93edc12ad60214d7842025bc",
     "handler": "browser-profile-selection",
     "sourceRoot": "renderer"
   },
@@ -115,8 +115,8 @@
       }
     ],
     "removal": "Remove when upstream canonical Bot navigation never reopens stale desktop tabs in the browser.",
-    "sourceHash": "25f20bc8c774e6dc1360a5f486c9b9b17a359dd33777ea08d673de613997bdfb",
-    "outputHash": "10703988469ea42189169cd80300ed99c694f534ca793a02a9574d28eccbebff",
+    "sourceHash": "f8e93802cee3aa877f226a673df229bd1b66423df8372fc42e10812d9d03158f",
+    "outputHash": "e626abf6a3523264dff76a59b842ce861ed2e8c30c77d28347c533c031d3b2d2",
     "handler": "bot-roster-opening",
     "sourceRoot": "renderer"
   },
@@ -134,8 +134,8 @@
       }
     ],
     "removal": "Remove when shared-gateway sidebar refresh accepts the browser profile scope as a public input.",
-    "sourceHash": "ccc21f5e6214d274adb8614060977b9fe88ecea37f9fd20e16a17ba3f0df736a",
-    "outputHash": "b5b0b7296bf63970063c800ccf7bfbd0ef3a933921c268050ba322dec89fb050",
+    "sourceHash": "65caf843791c2ee56bb77c0a16eedfa043192fad89de8a965f9b634ae4c75d4d",
+    "outputHash": "ed0654cbb1dcfc9d30c644eadcb16e493f2f62c637a5414deefd89a9e8360cd2",
     "handler": "profile-session-refresh",
     "sourceRoot": "renderer"
   },
@@ -161,8 +161,8 @@
       }
     ],
     "removal": "Remove when upstream canonical lookup and deduplicated opens support the single-gateway browser route.",
-    "sourceHash": "475ba26fbd8ca29fdc19cfa51c244700ce48b01dde4dcf0e21adea6f8e18b931",
-    "outputHash": "ad29db3678396cc54b66eb9615f4f13f2bfa781a6f6477b959a29aa7f1bdfdf2",
+    "sourceHash": "215367dbaf75b14e531d100cdbae5723d3533e626924b69b820f79065efad5c5",
+    "outputHash": "1b88904c69ac1d9db03b8946347b7ba2e000e62f50f02d5f1da54eabfd8b7c35",
     "handler": "canonical-bot-chat",
     "sourceRoot": "renderer"
   },
@@ -196,8 +196,8 @@
       }
     ],
     "removal": "Remove when upstream exposes a public complete draft and attachment snapshot for safe browser updates.",
-    "sourceHash": "248c6aea1b27e9929ff24fa08d586df428e70a84fbf56a72ac9c094d6b0fb906",
-    "outputHash": "b77ded48bc756ef227ddd137f6fb5864378d62ee485eb9ca71bf83109c15b844",
+    "sourceHash": "02ffb13a81b0f1ba7d957bd61eb642957c5e080b45ddf964396ae61e5295f4ec",
+    "outputHash": "ca0350dba9898dac06b72483c03bb7905eeb38a625d3a09df683e6d2e8e6ae1e",
     "handler": "browser-draft-snapshot",
     "sourceRoot": "renderer"
   },
@@ -227,8 +227,8 @@
       }
     ],
     "removal": "Remove when upstream exposes a public flush-all-composers operation with queue/history refusal.",
-    "sourceHash": "924be0abc3a30ee3e6715d751020c1a7cc610d373a3e58c10a4d10d809ebe00f",
-    "outputHash": "af24aa171ee19d740d96270da1119dd45e76e73030dfa61adfa85a6976ec5ff5",
+    "sourceHash": "18beeefc8e2ab8442d65a864dbf3f610ef28587fc748db987f68a486ce52da16",
+    "outputHash": "b93be4dc62b20a9a1acd07185ba40b8909ad08ad2be7af7b4a1ca876359987c0",
     "handler": "browser-flush-all-composers",
     "sourceRoot": "renderer"
   },
@@ -266,8 +266,8 @@
       }
     ],
     "removal": "Remove when upstream recovery offers configured-gateway actions without native backend/log assumptions.",
-    "sourceHash": "97006142587d69101e6c00f8575fc04b14d03ce6741f7ab405a78e98ec2493b0",
-    "outputHash": "716d31fc07e476075e2a99bf11b0d07e7671cefe1ca7c309e7b0a98837cc4776",
+    "sourceHash": "0caa5bc354ae37bdb49d39ed0122a5e59eeeeba6c835af80b45da299f430a73b",
+    "outputHash": "f66cacc25670504e2c8a9d960d36a08749515e6d956280fcd26b77a51c3d9793",
     "handler": "browser-gateway-recovery",
     "sourceRoot": "renderer"
   },
@@ -293,8 +293,8 @@
       }
     ],
     "removal": "Remove when public gateway contracts preserve browser selection during background profile readiness and same-gateway credential refresh.",
-    "sourceHash": "6ef92a0b0925fa76bb6d7c1151d0adbde8c3e1a19f6ff12f2e1255642cfd4cdf",
-    "outputHash": "b0f97c564ca94784185c86c2a10748bb4222897ec9a7518c3ccf58f02c4e8e53",
+    "sourceHash": "24c3bb6ed6b4372809d2fd2e64b72951a8ee84ff6df6d07c0c9fd4668c52e8fa",
+    "outputHash": "6e478fdc31d430d1b606922ce5ba85fafe1f2683c32e13a4ef774c0c98793c18",
     "handler": "browser-profile-commit",
     "sourceRoot": "renderer"
   },
@@ -316,8 +316,8 @@
       }
     ],
     "removal": "Remove when the engine exposes a fresh-after-pending reconnect command for browser credential changes.",
-    "sourceHash": "5150b06b388e5ae799270d0ba83af1beb83fdaffd97864dea16d3c22b139d670",
-    "outputHash": "4e3aeb5e34d5d6502da10cd79d1fd38fee8535763937af20e6a13ee15ec38544",
+    "sourceHash": "1dc7c679b0b5e0735f0553bd72afb2585e945c0e03a35ce72e481b4b5bcb844e",
+    "outputHash": "28a6b998e4d53e8ec9cda431c9c5f86f5b4c3c938d09fa045b982cce22cd7bbf",
     "handler": "browser-credential-reconnect",
     "sourceRoot": "renderer"
   },
@@ -335,8 +335,8 @@
       }
     ],
     "removal": "Remove when upstream external links support browser-tab routing without a desktop preview pane.",
-    "sourceHash": "20d2d4381b0baa346dac790cd53675d6e672ac2fd30a36560991d0374f7519f2",
-    "outputHash": "9e8fb0bed8aadd70d9a5f59515776b7255fd4b6d09d97f4668560f165e85c188",
+    "sourceHash": "1aad76781ba318f5467f302e4d79cb0f3e2a3bbf7a7d57368bd0a6333775de28",
+    "outputHash": "209482d35b5dcaee6b107c80965d29e92ee5a70d4e2a787ce40818aa3ee01d62",
     "handler": "browser-external-links",
     "sourceRoot": "renderer"
   },
@@ -358,8 +358,8 @@
       }
     ],
     "removal": "Remove when the upstream response renderer links standalone HTTP and HTTPS URLs in inline code.",
-    "sourceHash": "ab9ea7098dada801547ef87065955796e25d516e59e0a3355881cba8bc6f3c2e",
-    "outputHash": "c7563948f9f74f63d8be97689ac2c7372f5dc9efe735c4a98dae6445c982d1d2",
+    "sourceHash": "7b13dcff8f41e64b2853d57be9ad3907ba44d25f15cbdd500cf77fd8573fdd99",
+    "outputHash": "26c0fa5de22115bef85e33def61a8a523978a226fd1a07689decc27bef2ca63e",
     "handler": "browser-inline-url-links",
     "sourceRoot": "renderer"
   },
@@ -377,8 +377,8 @@
       }
     ],
     "removal": "Remove when upstream bare-URL preprocessing preserves HTML tag attributes.",
-    "sourceHash": "72a206d1dc8fe8d437dde78da42f00e70e758ef4f145bae1a9930f6164a25321",
-    "outputHash": "9ba99e3fde77dfd7defcb9147d6efafea616dfb61374152c310b8396263b92ee",
+    "sourceHash": "bacba9742e3ab514c6fe5df6f9497afa1558862924ed2ccec18d92dab9ad1db9",
+    "outputHash": "5e043c76b9458abdcae155a704932ed71ffd50aa3fe464af71c931c39c3d68fe",
     "handler": "browser-html-link-attributes",
     "sourceRoot": "renderer"
   },
@@ -411,10 +411,10 @@
     "handlers": [
       "ungroupedStore"
     ],
-    "sourceHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
+    "sourceHash": "d0bab64cd9af6d9b9b0a0815336983e5338d8d3a6458d7f7b7c9a39204b1ed1b",
     "sourceRoot": "renderer",
-    "inputHash": "b036ba9cbf09093271bcbfaf825ab5fea1e41f674750e9f1c26f0c6efbd1674f",
-    "outputHash": "7bdc3aa97987674cfad08810ed9845dc061e60abb4849230f03fc753eea805aa"
+    "inputHash": "d0bab64cd9af6d9b9b0a0815336983e5338d8d3a6458d7f7b7c9a39204b1ed1b",
+    "outputHash": "910c4117e1b5a95c19b5b2c09027895f17d8dcfc7cebc91b3cf1dc2de4f0f330"
   },
   {
     "name": "browser-session-filters",
@@ -505,10 +505,10 @@
     "handlers": [
       "useBrowserMicrophoneCapture"
     ],
-    "sourceHash": "9ac307ddec801045e980a16e6157aa8b8a8b31b99f7f5ddb096a724458a3e02e",
+    "sourceHash": "cb11768b28718bc2800ab708ce0c12d71f4838bada2ab24450dc24083a7fd5b4",
     "sourceRoot": "renderer",
-    "inputHash": "9ac307ddec801045e980a16e6157aa8b8a8b31b99f7f5ddb096a724458a3e02e",
-    "outputHash": "49f9c55680f514422076061d02106de14f07f42a5d8a5bbb4626c5cdd2455ac6"
+    "inputHash": "cb11768b28718bc2800ab708ce0c12d71f4838bada2ab24450dc24083a7fd5b4",
+    "outputHash": "0c5052265105381916911ba6fde34bcd68586510e97884c188c720f36925120b"
   },
   {
     "name": "browser-voice-lifetime",
@@ -532,9 +532,9 @@
       "guardBrowserVoiceLifetime"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "d4a971e349bf723ac04e189b1e17ecf5095b0b057fa778c15964ffbc44006908",
-    "inputHash": "d4a971e349bf723ac04e189b1e17ecf5095b0b057fa778c15964ffbc44006908",
-    "outputHash": "ec2a19957f8e74cfc97fdb131a6f23f059ee59dc7da45805320165decb3add20"
+    "sourceHash": "557ef15569876e52962150b72ffba87d965fd012c86c590ce6f921e1b9b120b3",
+    "inputHash": "557ef15569876e52962150b72ffba87d965fd012c86c590ce6f921e1b9b120b3",
+    "outputHash": "5e5767a1e2c301fc8ab01f7f649a40b7181a3b9fe1a653013194e2d6c8133658"
   },
   {
     "name": "composer-layout-width",
@@ -553,10 +553,10 @@
     "handlers": [
       "useBrowserComposerLayoutWidth"
     ],
-    "sourceHash": "9dbe74abda47803c1beef91016832a332a1092d39d150789733965af92da6d54",
+    "sourceHash": "ef08b634c8dfbe90a74d465af0f9be0a7506041cb4cb716e542880b4f47a26de",
     "sourceRoot": "renderer",
-    "inputHash": "9dbe74abda47803c1beef91016832a332a1092d39d150789733965af92da6d54",
-    "outputHash": "a8753fa80a43ca80fd2bbf190ed391589b23e60ff72c6d5afbb843eabed1c687"
+    "inputHash": "ef08b634c8dfbe90a74d465af0f9be0a7506041cb4cb716e542880b4f47a26de",
+    "outputHash": "5b76c471005186b04d44887e07569636f62ea2eecba14084f01b88ba25da49dd"
   },
   {
     "name": "browser-sidebar-composition",
@@ -607,10 +607,10 @@
     "handlers": [
       "useBrowserSidebarController"
     ],
-    "sourceHash": "2a23d8f09ee5e37bc313e56444ea2734b46e9b090eda893e260d2667607963d6",
+    "sourceHash": "3654bccd85f7b488da6419a9ac9a4d8766a879adac2155c9d0d7347ed51d12fd",
     "sourceRoot": "renderer",
-    "inputHash": "2a23d8f09ee5e37bc313e56444ea2734b46e9b090eda893e260d2667607963d6",
-    "outputHash": "6874e0fd0fe9ef066603f515146456f89c8c24a5ae0c64e3c536dde905b22d85"
+    "inputHash": "3654bccd85f7b488da6419a9ac9a4d8766a879adac2155c9d0d7347ed51d12fd",
+    "outputHash": "5e7b185d0afeb51ffdf3d5e56904d93ee8ed6c29663ac18e9e5d887acc22fb59"
   },
   {
     "name": "single-conversation-wiring",
@@ -653,10 +653,10 @@
       "useBrowserSettingsToolActions",
       "useBrowserDefaultSessionProfile"
     ],
-    "sourceHash": "4e3973405f9a070fb27cc68b9b4a0c1ad4644bcfaa3a5ebcd015c0cc6e4764a3",
+    "sourceHash": "8f8c6ae595a0938675a689b3e6c9de6d11cc9aa6e048e9a6a02553fbc709fc95",
     "sourceRoot": "renderer",
-    "inputHash": "4e3973405f9a070fb27cc68b9b4a0c1ad4644bcfaa3a5ebcd015c0cc6e4764a3",
-    "outputHash": "adaff941d0973719917c0ba13c7635b36298dfa7faa8cc7564d46d679143c093"
+    "inputHash": "8f8c6ae595a0938675a689b3e6c9de6d11cc9aa6e048e9a6a02553fbc709fc95",
+    "outputHash": "e38d3f665b308d084476f20ef4e62c65fa146f4b0ef09980c743d2966368ee8a"
   },
   {
     "name": "single-conversation-controller",
@@ -680,10 +680,10 @@
       "disableBrowserSessionTileMirrors",
       "removeBrowserTabPaletteControl"
     ],
-    "sourceHash": "c18d3d7dfdd36bef5ab368ac542a9c41a033eed73a52600e54f3b432bdafdcb1",
+    "sourceHash": "440bc7e643929e9fc6a6541f7f1540dfb64a5e18ff759e4b87b2318a98b30483",
     "sourceRoot": "renderer",
-    "inputHash": "c18d3d7dfdd36bef5ab368ac542a9c41a033eed73a52600e54f3b432bdafdcb1",
-    "outputHash": "7fa2ceb8becc6f581b79449f4ee8ce063b9489c86e5724ff05c10462a021b4b3"
+    "inputHash": "440bc7e643929e9fc6a6541f7f1540dfb64a5e18ff759e4b87b2318a98b30483",
+    "outputHash": "9993dda67f2c8aa1dd6002d81f719b377a6b50eca51269bc0b999604c94e3164"
   },
   {
     "name": "single-conversation-rows",
@@ -715,7 +715,7 @@
       }
     ],
     "removal": "Remove when Hermes provides an equivalent public row projection and command contract.",
-    "sourceHash": "e9421e927c0bd0f377d01f4d7156d188590b0dbe6875292bcb781cdf9efe6365",
+    "sourceHash": "30f2c4ba0f6a42f12a9ceb7b22e995904f8b5ef5b015e994f36429c4dec4ca75",
     "sourceRoot": "renderer",
     "replacement": "src/upstream/session-row.tsx"
   },
@@ -753,10 +753,10 @@
       "disableBrowserSessionOpenActions",
       "keepBrowserRenameProfile"
     ],
-    "sourceHash": "49dae00d5ab0ca48e33fc43792670c6fbec433c41658797a9cf8ee931ef183e9",
+    "sourceHash": "3823ab657c8092c75a26612d614c5f1ecdd1f148d7093e6ee8742a3b50b52053",
     "sourceRoot": "renderer",
-    "inputHash": "49dae00d5ab0ca48e33fc43792670c6fbec433c41658797a9cf8ee931ef183e9",
-    "outputHash": "196c2e1d9f8517e0d2f112e9123e1c741f1788a67a3b434460e7a0fdf587f3ca"
+    "inputHash": "3823ab657c8092c75a26612d614c5f1ecdd1f148d7093e6ee8742a3b50b52053",
+    "outputHash": "a87b04de4f745ca16e19e4d5f4cd9762d542a46810fe18ccda8660660a3e40bb"
   },
   {
     "name": "canonical-bot-row-actions",
@@ -777,10 +777,10 @@
       "removeBrowserNewBotChatAction",
       "useBrowserBotSelection"
     ],
-    "sourceHash": "2b870e78749e841ebebefa59f54f67475bce309c8eb9bee3da4740f0a40ed93f",
+    "sourceHash": "794da65b562aaa77a5069b5e83e0079afa0a6e04081d95ad3444bf83c148377e",
     "sourceRoot": "renderer",
-    "inputHash": "2b870e78749e841ebebefa59f54f67475bce309c8eb9bee3da4740f0a40ed93f",
-    "outputHash": "7b12350a59cc65cafbda272f318f65d459fd2702c18d17b9733fe94fe85ae0bd"
+    "inputHash": "794da65b562aaa77a5069b5e83e0079afa0a6e04081d95ad3444bf83c148377e",
+    "outputHash": "0eb568e70ea75046343bb148f7c4e674f4c6af55551935c3a44136a680ee4c71"
   },
   {
     "name": "browser-keybinds",
@@ -799,32 +799,10 @@
     "handlers": [
       "filterBrowserKeybinds"
     ],
-    "sourceHash": "dc0747987f1fb007f99f115eade1ae9b8e0bf5f644d7c1a1bd692256f284644f",
+    "sourceHash": "da8613eac0c7926a693f96ec81601569a7ffec42276d2eabe07a9c8437ad1156",
     "sourceRoot": "renderer",
-    "inputHash": "dc0747987f1fb007f99f115eade1ae9b8e0bf5f644d7c1a1bd692256f284644f",
-    "outputHash": "b38a431ef52982c219ae75d7eb82b3afa64918e485534847ac2da2122b426c5e"
-  },
-  {
-    "name": "statusbar-item-export",
-    "kind": "browser-transform",
-    "order": 20,
-    "module": "app/shell/statusbar-controls.tsx",
-    "reason": "Expose the shared item renderer to browser toolbar composition.",
-    "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
-    "tests": [
-      {
-        "file": "tests/browser/browser.spec.mjs",
-        "scenario": "approval mode keeps the selected profile mode and composer icon synchronized"
-      }
-    ],
-    "removal": "Upstream exports the statusbar item renderer publicly.",
-    "handlers": [
-      "exportBrowserStatusbarItem"
-    ],
-    "sourceHash": "872e1ec53f913dcf4603a71aec34f550b4078b3778e8591682d93cc28a5562fa",
-    "sourceRoot": "renderer",
-    "inputHash": "872e1ec53f913dcf4603a71aec34f550b4078b3778e8591682d93cc28a5562fa",
-    "outputHash": "35a919e8bc423e47aa657f3fa6211c60ec2aa7ff59a11ce1a32471486299675a"
+    "inputHash": "da8613eac0c7926a693f96ec81601569a7ffec42276d2eabe07a9c8437ad1156",
+    "outputHash": "07c4b1f3bf883c9c3b71c10df2fc49230eaca31f667836fc3e72cc3ef6c4e88e"
   },
   {
     "name": "empty-panel-close",
@@ -843,10 +821,10 @@
     "handlers": [
       "closeBrowserWorkspacePanels"
     ],
-    "sourceHash": "7d66ea947776367a1ccece20496c2fc503b0f38f9226e9fc7f1e5e0dd7d0a24c",
+    "sourceHash": "30a76f5bf9fa9ec2075dc3609bc842133e6c9504ed779987c89fc2baba1c7ba7",
     "sourceRoot": "renderer",
-    "inputHash": "7d66ea947776367a1ccece20496c2fc503b0f38f9226e9fc7f1e5e0dd7d0a24c",
-    "outputHash": "599702f66b1af200dc7f70e5736ba7116471da2d886d2a65309776c90bcbc049"
+    "inputHash": "30a76f5bf9fa9ec2075dc3609bc842133e6c9504ed779987c89fc2baba1c7ba7",
+    "outputHash": "3023a5b6bcd3303ec2691cb57008b6bd0dfb7d19aeb301cf1bcbaa96573c28a2"
   },
   {
     "name": "browser-narrow-panels",
@@ -865,10 +843,10 @@
     "handlers": [
       "filterBrowserNarrowNavigation"
     ],
-    "sourceHash": "3025c1afe3c98cd309afdbdef09d8f60df3d4392d5f7969a04cfe82cfc3c0540",
+    "sourceHash": "10bc26388c8bec45f0895d2478ac30cc1dcc4bbf5c03b47c7fe2088c566790a9",
     "sourceRoot": "renderer",
-    "inputHash": "3025c1afe3c98cd309afdbdef09d8f60df3d4392d5f7969a04cfe82cfc3c0540",
-    "outputHash": "6edb450cea9f80b31950063ac9774b4028b36253d98c0a936d126289e4c236ab"
+    "inputHash": "10bc26388c8bec45f0895d2478ac30cc1dcc4bbf5c03b47c7fe2088c566790a9",
+    "outputHash": "26295f088348c45868cf3f13ceb0f3be969fc5d6cd07d95eba130e92663c4740"
   },
   {
     "name": "browser-layout-storage",
@@ -887,10 +865,10 @@
     "handlers": [
       "scopeBrowserStorage"
     ],
-    "sourceHash": "3b498e74ce22f3231888a61040cf5c4e7c25984bb151c483f111fdb2a2ed6b2e",
+    "sourceHash": "286dd62d6b59503f134da33baf4cfd900d1e2a154d286e456f866cfebb8f203c",
     "sourceRoot": "renderer",
-    "inputHash": "3b498e74ce22f3231888a61040cf5c4e7c25984bb151c483f111fdb2a2ed6b2e",
-    "outputHash": "3ddb30f5449c3e106259ec571a0a81de5986e0331d404e5561979d0449036ff2"
+    "inputHash": "286dd62d6b59503f134da33baf4cfd900d1e2a154d286e456f866cfebb8f203c",
+    "outputHash": "a9b106c41825671c9df84997ebe307b09135d725b71b4508165206bd9426e94d"
   },
   {
     "name": "browser-activity-notifications",
@@ -912,10 +890,10 @@
     "after": [
       "bot-roster-opening"
     ],
-    "sourceHash": "25f20bc8c774e6dc1360a5f486c9b9b17a359dd33777ea08d673de613997bdfb",
+    "sourceHash": "f8e93802cee3aa877f226a673df229bd1b66423df8372fc42e10812d9d03158f",
     "sourceRoot": "renderer",
-    "inputHash": "7cdbefdee900e5181fcf1b048404c4c9bdc39052d6817d5b006a9ec7357a610f",
-    "outputHash": "95bb9d6f13fbc7a7a273645375dd148b89180128b8ccd743f9bf695001ab3380"
+    "inputHash": "5d5ded469ce5ab5cc87c6862df7267c24eefd3619d19733e7cc2ff729b641912",
+    "outputHash": "e9156993d23b207cb52066c84d86e627707168db0e69b8fe565e493d5be702f9"
   },
   {
     "name": "configured-gateway-settings",
@@ -944,7 +922,7 @@
     ],
     "removal": "Keep browser ownership until upstream offers an equivalent public composition point.",
     "replacement": "src/overrides/gateway-settings.tsx",
-    "sourceHash": "fb153868ecde6e9c9f6804a452cf44844cc20d378451d219884404b5eb42d5d5",
+    "sourceHash": "829d3bcc296d27820c5aed0ba18853da0656d0fa95e142558b32a2c9c7e726a3",
     "sourceRoot": "renderer"
   },
   {
@@ -962,7 +940,7 @@
     ],
     "removal": "Keep browser ownership until upstream offers an equivalent public composition point.",
     "replacement": "src/experience/browser-bots-toolbar.tsx",
-    "sourceHash": "c648a7201274d23b7a62a08bfa428c5a9029c40fc00bde91a13ff7cd6b158ddc",
+    "sourceHash": "10d9f2cca8c96a8e38da0e4cc71c6be22ed9c4ffb382ed4e3e1895454fac1fdb",
     "sourceRoot": "renderer"
   },
   {
@@ -980,7 +958,7 @@
     ],
     "removal": "Keep browser ownership until upstream offers an equivalent public composition point.",
     "replacement": "src/experience/browser-approval-mode-menu.tsx",
-    "sourceHash": "0dcc6d44db1f6f1e11fef9471350befa780dca3ffb280c14c790c800e298a493",
+    "sourceHash": "970dcbf6a05219a86c44a417c5448178fc366b9c926522deed8d9c2d04dc5b2a",
     "sourceRoot": "renderer"
   },
   {
@@ -1020,11 +998,12 @@
     ],
     "removal": "Keep browser ownership until upstream offers an equivalent public composition point.",
     "replacement": "src/upstream/browser-titlebar.tsx",
-    "sourceHash": "516791454f58cdb277be208f487f773caeda1cd7c0f3c9d93b85c0fd63c7672f",
+    "sourceHash": "a30ca5a6631e149e4e7f1abadf6e3ed2250f836ae359b07da08d5103428f3d19",
     "sourceRoot": "renderer",
     "bypassImporters": [
       "/upstream/browser-titlebar.tsx",
-      "/upstream/browser-statusbar.tsx"
+      "/upstream/browser-statusbar.tsx",
+      "/desktop/src/app/redesign/portal-conversation-header.tsx"
     ]
   },
   {
@@ -1046,11 +1025,13 @@
     ],
     "removal": "Keep browser ownership until upstream offers an equivalent public composition point.",
     "replacement": "src/upstream/browser-statusbar.tsx",
-    "sourceHash": "872e1ec53f913dcf4603a71aec34f550b4078b3778e8591682d93cc28a5562fa",
+    "sourceHash": "22554627fc901788b0e2142fc535e9c4d615071d807b06115a2ded6778c31963",
     "sourceRoot": "renderer",
     "bypassImporters": [
       "/upstream/browser-titlebar.tsx",
-      "/upstream/browser-statusbar.tsx"
+      "/upstream/browser-statusbar.tsx",
+      "/desktop/src/app/redesign/portal-status-bar.tsx",
+      "/desktop/src/app/shell/hooks/use-statusbar-items.tsx"
     ]
   },
   {
@@ -1084,7 +1065,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "172b4a628d690ad04f73865f199090b54e93848de570323c8580e08b44703912",
+    "sourceHash": "637b2ad1bf83502b2a18f84bd18a79879e79846bc969ab7b269bb8d31cdfed71",
     "sourceRoot": "renderer"
   },
   {
@@ -1118,7 +1099,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "1b487437546355ae0bac2ec39fb06532fe775e89818f67f4426799d7701a2123",
+    "sourceHash": "161941a9ecea45203bbbb44b04dc0bf1a4a6b239f52def0bed01e3ed25363367",
     "sourceRoot": "renderer"
   },
   {
@@ -1135,7 +1116,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "2cd27d92ab22f1800633780dedc0d5e2769053220cd03ecdce2333b255df7034",
+    "sourceHash": "4bd0802113d925f0d8a3073aa7ecce556bc10555bbc4c20fa2c72d521ab0f631",
     "sourceRoot": "renderer"
   },
   {
@@ -1152,7 +1133,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "0a7bbfff9abc89dba6784a6452f3cd3f05f2c45aa9c42fe0cea752fc2b57e668",
+    "sourceHash": "9365d1b488411f6b7b2b4e1039e645daaf1bc1748eef6cd7fc09368dc40e63e6",
     "sourceRoot": "renderer"
   },
   {
@@ -1169,7 +1150,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "366d9f8a34cd0069bcc74677b0fa162c164a88286a3dc1ff8167fa8f15800398",
+    "sourceHash": "4247ccb8d8387b6459dc896aba0eea5818b13d59349154c70cd277ba29dbe846",
     "sourceRoot": "renderer"
   },
   {
@@ -1186,7 +1167,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "ce3dd6423a4d00267b99c91b820e5538a0a1fe219682c2a89709b040ba68678f",
+    "sourceHash": "15c6e182f7c40df2a8997d24cc6aec020b5fe686ac5e56e79e85916ca128e555",
     "sourceRoot": "renderer"
   },
   {
@@ -1203,7 +1184,7 @@
       }
     ],
     "removal": "Remove when the browser adapter no longer imports this composition contract.",
-    "sourceHash": "657b9d56ec485a7063610b2cecaf2e4adcf5c50698809bc87ddb28324a59aff1",
+    "sourceHash": "399ad20bc8ec2e7ee30760d329fbbdf4ebd4cbd0c3a53a2112f5b15b63c2fb08",
     "sourceRoot": "renderer"
   },
   {
@@ -1324,7 +1305,7 @@
     "specifier": "@hermes/plugin-sdk",
     "replacement": "../desktop/src/sdk/index.ts",
     "aliasGroup": "renderer",
-    "sourceHash": "6029db6d9abf589ce2e19175385ec9300559802e9b7cc2e5c98b9e113c183b12"
+    "sourceHash": "17eabb42c7fc846c0ff464bbfbe888a2a416db07c160144191702be93abd7609"
   },
   {
     "name": "renderer-alias-6",
@@ -1348,7 +1329,7 @@
     "specifier": "@hermes/shared/billing",
     "replacement": "../shared/src/billing-types.ts",
     "aliasGroup": "renderer",
-    "sourceHash": "69d529855196cf2736895bfee788e53f1bd1debbcdb30c21912b1ac1c8c5433b"
+    "sourceHash": "fb1f10bb5925e57919cbdb5620cdcf6aa3abb27b78ee546eeba725421f900e23"
   },
   {
     "name": "renderer-alias-7",
@@ -1444,7 +1425,7 @@
     "specifier": "@hermes/shared",
     "replacement": "../shared/src/index.ts",
     "aliasGroup": "renderer",
-    "sourceHash": "be56d1c5aa813d6694d291384a9e306926a0e72543ba35879fa605b2ede62e79"
+    "sourceHash": "9784c6479941530dff23ce201a67f62fbe50f286a885f7b17790785b4dfaa4fc"
   },
   {
     "name": "renderer-alias-11",
@@ -1628,7 +1609,7 @@
     ],
     "removal": "Remove when upstream publishes a standalone statusbar item module.",
     "specifier": "hermes:statusbar-item",
-    "sourceHash": "872e1ec53f913dcf4603a71aec34f550b4078b3778e8591682d93cc28a5562fa",
+    "sourceHash": "22554627fc901788b0e2142fc535e9c4d615071d807b06115a2ded6778c31963",
     "sourceRoot": "renderer"
   },
   {
@@ -1742,7 +1723,7 @@
     ],
     "removal": "Remove when upstream unread writes serialize per owner, preserve newer intent, and reject unconfirmed acknowledgments.",
     "replacement": "src/upstream/browser-unread.ts",
-    "sourceHash": "9f807c3079e7a67ea4ee73e7bd8e722db342200821d098f73361bebe32626a39",
+    "sourceHash": "1a376f15f2de22197da3962d574c7922915cf5b9b94b41bb95b157a77328076a",
     "sourceRoot": "renderer"
   },
   {
@@ -1775,9 +1756,9 @@
     ],
     "removal": "Remove when upstream pin persistence serializes writes, fences pending intent, invalidates old connection work, and reports current failures.",
     "sourceRoot": "renderer",
-    "sourceHash": "b9eb9924e9407031119d5ae8a0e669f36556678d94747a48a84fabe6f02dc7e3",
-    "inputHash": "b9eb9924e9407031119d5ae8a0e669f36556678d94747a48a84fabe6f02dc7e3",
-    "outputHash": "8e90e083b861c29c9c72ea3adb1dc76a3047090001aef1e4a70adffff7160c96"
+    "sourceHash": "9745e8b875ed6ddba6d2bff10623ee00c300333a582797e6585f5b88abf51d4a",
+    "inputHash": "9745e8b875ed6ddba6d2bff10623ee00c300333a582797e6585f5b88abf51d4a",
+    "outputHash": "8462e3409e84dc90bd5e1572c84f1d6567e36e8aeab5a149656b8202e2f6aa9e"
   },
   {
     "name": "browser-session-open-owner",
@@ -1797,9 +1778,9 @@
     ],
     "removal": "Remove when upstream shared session entry points supersede older Bot selections and release group identity.",
     "sourceRoot": "renderer",
-    "sourceHash": "e81e4deda37701b9b8a110d45849e11768365296612223a6a8fdf63e67510877",
-    "inputHash": "e81e4deda37701b9b8a110d45849e11768365296612223a6a8fdf63e67510877",
-    "outputHash": "1ea339839f6020e2b0aca665bd3819174df5317a71f2e7300aaf38561d1439a1"
+    "sourceHash": "c58faf2a415a9a2ea53c7ee65ecb1e66668f66467eb389d6966b54f3d9177d59",
+    "inputHash": "c58faf2a415a9a2ea53c7ee65ecb1e66668f66467eb389d6966b54f3d9177d59",
+    "outputHash": "b7467dbee29a9f7830b421d9caea65dbe348dcd8d848d206392481f296d5814d"
   },
   {
     "name": "browser-fresh-session-owner",
@@ -1824,9 +1805,9 @@
     ],
     "removal": "Remove when upstream shared session entry points supersede older Bot selections and release group identity. Remove the archive adapter when upstream provides archive Undo in the browser shell.",
     "sourceRoot": "renderer",
-    "sourceHash": "08cb6154d3d12631f9e2755afc0206dbaa1f927951d2c0d98937f06325bd7be1",
-    "inputHash": "08cb6154d3d12631f9e2755afc0206dbaa1f927951d2c0d98937f06325bd7be1",
-    "outputHash": "125a92d49107b552e953126ef78986398bb3a5e3dd68d256aeb89150be7ec52e"
+    "sourceHash": "1b63fdf9d65b2fcb6e686182268a4e102a1ea28fa89b3adefdb89e6ca2dbf3c9",
+    "inputHash": "1b63fdf9d65b2fcb6e686182268a4e102a1ea28fa89b3adefdb89e6ca2dbf3c9",
+    "outputHash": "52edc200430e9a33d9a2b63f1257bd931817717facd5d16b2fc916bcd641b7e6"
   },
   {
     "name": "browser-overlay-focus-owner",
@@ -1850,9 +1831,9 @@
     ],
     "removal": "Remove when upstream workspace overlays own focus entry, nested-surface-aware tab containment, and focus restoration in the browser.",
     "sourceRoot": "renderer",
-    "sourceHash": "8c00d982af8f3ca4d99245695d08d3d9020eea6298072cd925886fb997444afb",
-    "inputHash": "8c00d982af8f3ca4d99245695d08d3d9020eea6298072cd925886fb997444afb",
-    "outputHash": "4f4ea3ffd87fbe71b992e2853d49994dc148ba1b01f5a908030fa6a06517fc76"
+    "sourceHash": "793d8ad44e9799a616b1ad348c4bbb1da9e7e704ebf2a200e939fd7a021c3d84",
+    "inputHash": "793d8ad44e9799a616b1ad348c4bbb1da9e7e704ebf2a200e939fd7a021c3d84",
+    "outputHash": "fa623f46825688ab330fb24a100733de78b14dcf4a70fa399025e4808c93d46a"
   },
   {
     "name": "browser-overlay-return-focus",
@@ -1875,9 +1856,9 @@
     ],
     "removal": "Remove when upstream avoids automatic composer focus on mobile and respects focus restored by closing browser overlays.",
     "sourceRoot": "renderer",
-    "sourceHash": "924be0abc3a30ee3e6715d751020c1a7cc610d373a3e58c10a4d10d809ebe00f",
-    "inputHash": "2ebe7474c2ecfaf1af4502a19746d4519f5aaa800885623c4690448a90e1d353",
-    "outputHash": "bf94eb8490f3e97db1ad87b22c8ce6f75f0bfb17acea9de3dfc30f88a77b0fcb"
+    "sourceHash": "18beeefc8e2ab8442d65a864dbf3f610ef28587fc748db987f68a486ce52da16",
+    "inputHash": "f0b9edc4dba7622bf73d5648486cfbfdce8a9b658dd33a9bc17d52ddc9abf515",
+    "outputHash": "36c3115b561ed846f7a834a2c289eaf4c0b7d70936d14486e53b7d775b0f0f18"
   },
   {
     "name": "browser-workspace-route-lifetime",
@@ -1897,9 +1878,9 @@
     ],
     "removal": "Remove when upstream workspace routes preserve the mounted conversation and attachments while browser tools or overlays are open.",
     "sourceRoot": "renderer",
-    "sourceHash": "04bc7befdcc4fa6591c71a5d3bf921f4ee1185540c97769b8bc25491d9a6a3e0",
-    "inputHash": "04bc7befdcc4fa6591c71a5d3bf921f4ee1185540c97769b8bc25491d9a6a3e0",
-    "outputHash": "e559ef487d33c39067f6518eb1ad479b6a39ae83d1669080cbbffddb2dbc034f"
+    "sourceHash": "88d0f1b32dddceb97950c6835b3d20a7dfc760f2d9161bde24c67d6ccf916bc9",
+    "inputHash": "88d0f1b32dddceb97950c6835b3d20a7dfc760f2d9161bde24c67d6ccf916bc9",
+    "outputHash": "04ded41e7f00f505200802cff23f97b80800c028cb06fbc7436f9cf5e196a0b7"
   },
   {
     "name": "browser-bot-dialog-return-focus",
@@ -1919,9 +1900,9 @@
     ],
     "removal": "Remove when upstream controlled Bot creation and section dialogs restore their opening control and fit browser viewport scaling.",
     "sourceRoot": "renderer",
-    "sourceHash": "a3cf85bc5e7345018d85ede5cbaa4e98b5da131e620dce90ae7d56f70f409fb3",
-    "inputHash": "a3cf85bc5e7345018d85ede5cbaa4e98b5da131e620dce90ae7d56f70f409fb3",
-    "outputHash": "e433bcbc9e31521120cdcff2b0de5cc6fccb4df3bc445617fce80e3f4d7bb5a8"
+    "sourceHash": "eac7e9d6a7cd6bdbda40a5993d2121fabbc4a631008bff428ee02dbfbd6f5c50",
+    "inputHash": "eac7e9d6a7cd6bdbda40a5993d2121fabbc4a631008bff428ee02dbfbd6f5c50",
+    "outputHash": "893e6cc66bb816c0d68788c54536a413e4a23a2e6ad702851c903f50c2af6c3e"
   },
   {
     "name": "browser-section-dialog-return-focus",
@@ -1941,9 +1922,9 @@
     ],
     "removal": "Remove when upstream controlled Bot creation and section dialogs restore their opening control and fit browser viewport scaling.",
     "sourceRoot": "renderer",
-    "sourceHash": "5309ea659da31ba545bc3d5c60ead52acef528866da81f082791f485e5627acf",
-    "inputHash": "5309ea659da31ba545bc3d5c60ead52acef528866da81f082791f485e5627acf",
-    "outputHash": "f07330cdd311d5a675a31bfecb2ac51a517bd1a950d3b07f0b2e13256112095a"
+    "sourceHash": "83d6bbda55ded0f50d263ceede6558004e6e12c8450112cc541ce996db8ca4f4",
+    "inputHash": "83d6bbda55ded0f50d263ceede6558004e6e12c8450112cc541ce996db8ca4f4",
+    "outputHash": "bed3a52701fa5a9bfc3ca9ac4a5b5ddcb9897318895d96f82abf28334b5bef7e"
   },
   {
     "name": "browser-roster-action-surfaces",
@@ -1966,9 +1947,9 @@
     ],
     "removal": "Remove when upstream exposes shared browser row action surfaces and authoritative commands for all roster operations.",
     "sourceRoot": "renderer",
-    "sourceHash": "2b870e78749e841ebebefa59f54f67475bce309c8eb9bee3da4740f0a40ed93f",
-    "inputHash": "7b12350a59cc65cafbda272f318f65d459fd2702c18d17b9733fe94fe85ae0bd",
-    "outputHash": "a9049ecbb57525cb5cf54421f903e59039453431b6e9a79f41705ed1edcfa13b"
+    "sourceHash": "794da65b562aaa77a5069b5e83e0079afa0a6e04081d95ad3444bf83c148377e",
+    "inputHash": "0eb568e70ea75046343bb148f7c4e674f4c6af55551935c3a44136a680ee4c71",
+    "outputHash": "abd8c60dc38b13e8a8b7fcb7e6de2359fade8a167dcbd1f48be7edbeaf1db66e"
   },
   {
     "name": "browser-section-action-surface",
@@ -1988,9 +1969,9 @@
     ],
     "removal": "Remove when upstream section headings expose accessible browser action surfaces with stable focus targets.",
     "sourceRoot": "renderer",
-    "sourceHash": "5309ea659da31ba545bc3d5c60ead52acef528866da81f082791f485e5627acf",
-    "inputHash": "f07330cdd311d5a675a31bfecb2ac51a517bd1a950d3b07f0b2e13256112095a",
-    "outputHash": "8d4f4fa7e664baba5ef575180b32e138ecdf01becb4fc4dc0098e8623a311587"
+    "sourceHash": "83d6bbda55ded0f50d263ceede6558004e6e12c8450112cc541ce996db8ca4f4",
+    "inputHash": "bed3a52701fa5a9bfc3ca9ac4a5b5ddcb9897318895d96f82abf28334b5bef7e",
+    "outputHash": "113fb3e0ebd19210240308713b57e77fde6a2ba98f45a69cd1968e005d6f455e"
   },
   {
     "name": "browser-group-dialog-focus",
@@ -2013,9 +1994,9 @@
     ],
     "removal": "Remove when upstream group membership dialogs restore their opening control and respect browser scale.",
     "sourceRoot": "renderer",
-    "sourceHash": "a3cf85bc5e7345018d85ede5cbaa4e98b5da131e620dce90ae7d56f70f409fb3",
-    "inputHash": "e433bcbc9e31521120cdcff2b0de5cc6fccb4df3bc445617fce80e3f4d7bb5a8",
-    "outputHash": "9bd4cf09bce19f0de30d297c9563f34d31f10d959294051c1526a23826653f79"
+    "sourceHash": "eac7e9d6a7cd6bdbda40a5993d2121fabbc4a631008bff428ee02dbfbd6f5c50",
+    "inputHash": "893e6cc66bb816c0d68788c54536a413e4a23a2e6ad702851c903f50c2af6c3e",
+    "outputHash": "4910995b62270d448550a69c871863e96253ca9ed3b1a505a0b7f360c409147c"
   },
   {
     "name": "browser-edit-dialog-focus",
@@ -2035,9 +2016,9 @@
     ],
     "removal": "Remove when upstream profile edit dialogs restore their opening control and respect browser scale.",
     "sourceRoot": "renderer",
-    "sourceHash": "49404a68480ac46570fec85130628d147b7d61c5325ab7369045455f448ab0bb",
-    "inputHash": "49404a68480ac46570fec85130628d147b7d61c5325ab7369045455f448ab0bb",
-    "outputHash": "1ae6a6c92d8ec4c418b382f9b1460091e428c5d3debc7015530aabc1ad45b54a"
+    "sourceHash": "2213b1975b04111a5e92da202da296f0a39922ad9acfd99c2241558444199e69",
+    "inputHash": "2213b1975b04111a5e92da202da296f0a39922ad9acfd99c2241558444199e69",
+    "outputHash": "ee53f5756962274161ba2174f3c4026ce18cc1349b17b995fed276edb4652d99"
   },
   {
     "name": "browser-confirm-dialog-focus",
@@ -2057,9 +2038,9 @@
     ],
     "removal": "Remove when upstream controlled confirmation dialogs restore a valid opening control and respect browser scale.",
     "sourceRoot": "renderer",
-    "sourceHash": "c51e11d6a8d7dabe48e895537f4f8982d5ce1bca1f70305c020f590a1ba26b28",
-    "inputHash": "c51e11d6a8d7dabe48e895537f4f8982d5ce1bca1f70305c020f590a1ba26b28",
-    "outputHash": "6ff3ca1c056f65d46ec35a5619aeb6650f430e29140bc4b153e3af1a1cbcafeb"
+    "sourceHash": "24682f5ac86bb170b40bf2fd142d208e9aaf68bb92d2dc9f9aa37753528b0dd2",
+    "inputHash": "24682f5ac86bb170b40bf2fd142d208e9aaf68bb92d2dc9f9aa37753528b0dd2",
+    "outputHash": "6026a25a3cb39ca334132dd69241bca9634786378952ef1c348d2520883cc3ff"
   },
   {
     "name": "browser-sessions-section-styling",
@@ -2108,9 +2089,9 @@
       "sessionReorderingSection"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
-    "inputHash": "50d53fe09bc24e89580123cbfd7bffbd0959b823e91dff83a81b5455da97dbef",
-    "outputHash": "a62dbc3fee29fd1d89204018c3619f0d1753f032196fce7a7374332d7e62c84d"
+    "sourceHash": "88548b5fe7750c6c3ba2247d577b7f5c417a49030cb770320aa2c0dd6fad6fdf",
+    "inputHash": "88548b5fe7750c6c3ba2247d577b7f5c417a49030cb770320aa2c0dd6fad6fdf",
+    "outputHash": "643a1c0594c5445295f2e6c562b7e680560cb7030a1aa6f47fc6cc4f5df85801"
   },
   {
     "name": "browser-cron-jobs-section-styling",
@@ -2150,9 +2131,9 @@
       "useBrowserCronController"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "6eeb7e59b123451c18b3757a5c384b060f5b4259bb12712e4eddbddcc5dafdad",
-    "inputHash": "6eeb7e59b123451c18b3757a5c384b060f5b4259bb12712e4eddbddcc5dafdad",
-    "outputHash": "47c3607a6da58abdf0a4056ba98f57cae369c808e7d1b560893f3674bf3256eb"
+    "sourceHash": "df870a8e2872a343a2db08a242ce9c8449cb0a4399066fd71dd2ac1752ec28f1",
+    "inputHash": "df870a8e2872a343a2db08a242ce9c8449cb0a4399066fd71dd2ac1752ec28f1",
+    "outputHash": "0df20246fff096f7ec44737e11803751e9ec09134806799f76ca1ae4db36a539"
   },
   {
     "name": "browser-draft-persistence-alias",
@@ -2192,9 +2173,9 @@
       "omitBrowserDesktopUpdateNotice"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "be5ab535cfd9438cc8632e2d7cff979877ef10275a09d87cf598528650f2b8cb",
-    "inputHash": "be5ab535cfd9438cc8632e2d7cff979877ef10275a09d87cf598528650f2b8cb",
-    "outputHash": "398ee2e87e8e2d3675e0b2719d6c8eed15cc6e72373b23d2cd817a1563abd408"
+    "sourceHash": "681818fa26505421d5cae10d8b776daed807c988f5c7537aebbe4eae5fc6f68e",
+    "inputHash": "681818fa26505421d5cae10d8b776daed807c988f5c7537aebbe4eae5fc6f68e",
+    "outputHash": "ae1d65e8d455375aaf8cae1d0e0a90cd2cc1d11b67aef1b2e379fb2630f5f5bd"
   },
   {
     "name": "browser-provider-readiness-mismatch",
@@ -2214,9 +2195,9 @@
       "keepBrowserOpenOnProviderMismatch"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "d58306cdb91d49ae2d95ddab4992c5c980f5d2796bbe70f1cef0ac1aab38c6de",
-    "inputHash": "d58306cdb91d49ae2d95ddab4992c5c980f5d2796bbe70f1cef0ac1aab38c6de",
-    "outputHash": "030e5f0745f91f16175c339234eb7baf6835ad0fca8e0f961dd10a8d172b8b56"
+    "sourceHash": "e8a9eb864e672d061325c219283b094c1b1df8c5921210f3371d5fe4ef426d2d",
+    "inputHash": "e8a9eb864e672d061325c219283b094c1b1df8c5921210f3371d5fe4ef426d2d",
+    "outputHash": "ce187f51484891e3d8bf4aa5e3e9f9c5ada8722b068e919353420b99ab63d88f"
   },
   {
     "name": "browser-semantic-desktop-install-overlay",
@@ -2293,9 +2274,9 @@
       "useBrowserPredictionControl"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "a4b0680a39bf8e88f1d25d55e1994fbee6af32a113278ed05e5a6aab79278feb",
-    "inputHash": "a4b0680a39bf8e88f1d25d55e1994fbee6af32a113278ed05e5a6aab79278feb",
-    "outputHash": "e0ab84502774e61b514d0fde798b9b48f0eeafbbe796f96f30d782094f9facff"
+    "sourceHash": "9ae72024ba993e74fe17b7da00635282e2e77f5de618dbf55026d02df990c507",
+    "inputHash": "9ae72024ba993e74fe17b7da00635282e2e77f5de618dbf55026d02df990c507",
+    "outputHash": "f51a947c850500323ea22e73d21cf8a67484b4d845ccb7b771466e60ae0a035b"
   },
   {
     "name": "browser-semantic-context-menu",
@@ -2345,9 +2326,9 @@
       "useBrowserTouchHooks"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "2532737fd662e952eb398c57deb0cfebe8dd62ca2f14f5bcd603e0221152ed9f",
-    "inputHash": "2532737fd662e952eb398c57deb0cfebe8dd62ca2f14f5bcd603e0221152ed9f",
-    "outputHash": "f910bb7e447870f1fd6d2b538877162590baf1f403592f590a1d1f33b7119a4d"
+    "sourceHash": "38ef0728f4988596b945972b72f1155f2c25d7636c327c2497b6c050b3c7edae",
+    "inputHash": "38ef0728f4988596b945972b72f1155f2c25d7636c327c2497b6c050b3c7edae",
+    "outputHash": "54cc62a288541d8523ccff8465f447ad8b50a619ced3ef3a21db387297ee5c45"
   },
   {
     "name": "browser-semantic-voice-menu",
@@ -2364,7 +2345,7 @@
     ],
     "removal": "Remove when upstream exposes equivalent stable browser hooks.",
     "sourceRoot": "renderer",
-    "sourceHash": "392cff54e8ea488091c1ec952742b1119e8bcafbd6276756682085312853ef45",
+    "sourceHash": "827da627a5ebe587847cfe80373d2f00b31e7f9ebd33356fc9af30f9ba6989d3",
     "replacement": "src/overrides/voice-input.tsx"
   },
   {
@@ -2433,9 +2414,9 @@
       "useBrowserCodingActionHooks"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "3c94bb8ba4c359a0dc249ec4b13169b34b535503f15a1b27d71d5e1a0b74100a",
-    "inputHash": "3c94bb8ba4c359a0dc249ec4b13169b34b535503f15a1b27d71d5e1a0b74100a",
-    "outputHash": "28d95460846d6a0701ea82e7271e6b7995827e0ab035ecb91854cd58cd299665"
+    "sourceHash": "62fe2256fda5051dbaaa0ebdf570e15fcd6b3bed013f7f04aa366196bcb1fed7",
+    "inputHash": "62fe2256fda5051dbaaa0ebdf570e15fcd6b3bed013f7f04aa366196bcb1fed7",
+    "outputHash": "a05e9d5936ae6790e32faa9a8d7b5e75c46de4dcc16777115eadf326ff2259e6"
   },
   {
     "name": "browser-dialog-boundary",
@@ -2443,7 +2424,7 @@
     "order": 20,
     "module": "components/ui/dialog.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "1b39f8ff9ba7c31199cc6572256c5c666ce8cdf6699f1db2b6fbbd26a2e069f3",
+    "sourceHash": "49eb2e3ea51980b3057f52f58cb7ef56f10a8d7bc67ad5aff1c3b2200e7b4ccf",
     "replacement": "src/upstream/browser-dialog.tsx",
     "importers": [
       "app/profiles/create-profile-dialog.tsx",
@@ -2480,7 +2461,7 @@
     "order": 20,
     "module": "sdk/index.ts",
     "sourceRoot": "renderer",
-    "sourceHash": "6029db6d9abf589ce2e19175385ec9300559802e9b7cc2e5c98b9e113c183b12",
+    "sourceHash": "17eabb42c7fc846c0ff464bbfbe888a2a416db07c160144191702be93abd7609",
     "replacement": "src/upstream/browser-dialog-sdk.ts",
     "importers": [
       "plugins/hermes-bots/create-dialog.tsx",
@@ -2504,9 +2485,9 @@
     "order": 20,
     "module": "app/settings/index.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "6ff4043b56fdfa69f7d17152e0c95128e385618a1482139392facb15ade8e689",
-    "inputHash": "6ff4043b56fdfa69f7d17152e0c95128e385618a1482139392facb15ade8e689",
-    "outputHash": "4fd5d1bc8b57c5163cea71fa3b0364c55292b2725f9d8132e48515ae9e51e52c",
+    "sourceHash": "6f04bcc99c31de6d67705487b605e4ea83cd236790cd7048a08c9aa7bc169247",
+    "inputHash": "6f04bcc99c31de6d67705487b605e4ea83cd236790cd7048a08c9aa7bc169247",
+    "outputHash": "269291a0472a9a05647b92a712ba3edd9e5ac2691330a60eb1a2bbb221554a0c",
     "handlers": [
       "useBrowserSettingsController"
     ],
@@ -2542,9 +2523,9 @@
     "order": 20,
     "module": "app/settings/use-settings-search.ts",
     "sourceRoot": "renderer",
-    "sourceHash": "f3ec3f7424088ab68e1e51ce8cd2cdf0f9ad5e9bf88a310d2a3d826813539707",
-    "inputHash": "f3ec3f7424088ab68e1e51ce8cd2cdf0f9ad5e9bf88a310d2a3d826813539707",
-    "outputHash": "dc1b81c9641510e21cf8ba4a2a94bf8a32bc90927933b1d0aa164026f163ee93",
+    "sourceHash": "3c417d7594f8c42768bcb7171f7a4c2c75d0fefd74966905e98169b0db77746b",
+    "inputHash": "3c417d7594f8c42768bcb7171f7a4c2c75d0fefd74966905e98169b0db77746b",
+    "outputHash": "85cf2e147de2fd6274c7c009df0c4532a603c9866c16c5e548d86e1a247f92b8",
     "handlers": [
       "filterBrowserSettingsSearch"
     ],
@@ -2568,9 +2549,9 @@
     "order": 20,
     "module": "app/command-palette/index.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "998be7b2109f58c6761a3f6d0960d306e2a6ae4706b73efb0a0433480465cea5",
-    "inputHash": "998be7b2109f58c6761a3f6d0960d306e2a6ae4706b73efb0a0433480465cea5",
-    "outputHash": "947ea1614ab664e537eebee15f48e5d5307d41f9fd1650cd8a9ee0cb9b4358b0",
+    "sourceHash": "c57a52a2a191c4b9fff0b3753cf16ba3e56e495e2f007dcd1f2364506fceabab",
+    "inputHash": "c57a52a2a191c4b9fff0b3753cf16ba3e56e495e2f007dcd1f2364506fceabab",
+    "outputHash": "c1c04d7f067df0c3d2aded5fcead0b0c7398c83569ba1628fca79a75e4e6826b",
     "handlers": [
       "filterBrowserSettingsPalette"
     ],
@@ -2594,9 +2575,9 @@
     "order": 20,
     "module": "app/settings/profile-scope.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "a4e3cffa5216b823f5c583919bc5fe3c719201d3362ba457c25e1e0240fee222",
-    "inputHash": "a4e3cffa5216b823f5c583919bc5fe3c719201d3362ba457c25e1e0240fee222",
-    "outputHash": "8d194358a934e69f9ff82e66a90f2011cd72636fd5ef589ba49ba0a9ac37e51c",
+    "sourceHash": "9b374aa25c831765797def61cd130fb1c9cd7a14f334e4afda0f807966534811",
+    "inputHash": "9b374aa25c831765797def61cd130fb1c9cd7a14f334e4afda0f807966534811",
+    "outputHash": "e256a7e2bb40659eead422a71ba547d1ebae0ed1c394997e4aacda29d4fef008",
     "handlers": [
       "useBrowserProfileScopeTabs"
     ],
@@ -2620,9 +2601,9 @@
     "order": 20,
     "module": "app/settings/appearance-settings.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "b969ac025807798d14cf1a99ef853db22bcc24a282292cdd2e649585d585164a",
-    "inputHash": "b969ac025807798d14cf1a99ef853db22bcc24a282292cdd2e649585d585164a",
-    "outputHash": "3ad30277649164166df609dda62175f314a78440ab6e86d0852aa56ce38f9aaa",
+    "sourceHash": "75758498fbe8c89a97ea1809bb73cb350d99ad04b18294b16bfeb65715551fff",
+    "inputHash": "75758498fbe8c89a97ea1809bb73cb350d99ad04b18294b16bfeb65715551fff",
+    "outputHash": "32a3c009969fe39391c80569937a864f3a5e98facf8823d967c213a8524dfa4e",
     "handlers": [
       "hideBrowserAppearanceOnlySettings"
     ],
@@ -2646,9 +2627,9 @@
     "order": 20,
     "module": "app/settings/sessions-settings.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "f76e4e549d8335ba046d04f4be1ff8f80d2554930b529fd6ec797d6c47c2d0b0",
-    "inputHash": "f76e4e549d8335ba046d04f4be1ff8f80d2554930b529fd6ec797d6c47c2d0b0",
-    "outputHash": "f7d04fba6a86593e2b14a97c6af80cb5b2c526538025034c6d5e42ebf9e5746b",
+    "sourceHash": "b76455f903f8ac79f8549bedba21bb46ee81a266c39d145a844c5e6bcb28c610",
+    "inputHash": "b76455f903f8ac79f8549bedba21bb46ee81a266c39d145a844c5e6bcb28c610",
+    "outputHash": "d145f2c60a98a6b090e9e2a03cf80ad1ee360494850d932b130284deac0fd630",
     "handlers": [
       "hideBrowserLocalProjectDirectory",
       "useBrowserArchivedSessionsTable"
@@ -2686,9 +2667,9 @@
     ],
     "removal": "Remove the private project row rewrite once the pinned Hermes release provides its presentation interface.",
     "sourceRoot": "renderer",
-    "sourceHash": "e2cba07ac9067e609b355d6c850597e7e06432210d6d583a7fa9ad97579ac268",
-    "inputHash": "e2cba07ac9067e609b355d6c850597e7e06432210d6d583a7fa9ad97579ac268",
-    "outputHash": "a7a8605bfd70b42c0a067e1095ff5c96d3118eed131dc6fa708f5c88d6c68765",
+    "sourceHash": "e9ab56cd2151fea1e19e78e0b9eecd6d812d8a2022f39df8b1283132710f65ba",
+    "inputHash": "e9ab56cd2151fea1e19e78e0b9eecd6d812d8a2022f39df8b1283132710f65ba",
+    "outputHash": "e7142159b6e787c3ab4270786bdfb35a201bda2296a9093bde1020f2545c1b50",
     "handlers": [
       "useBrowserProjectController"
     ]
@@ -2720,9 +2701,9 @@
     ],
     "removal": "Remove when upstream settings provides equivalent browser save lifecycle and browser-aware field visibility defaults.",
     "sourceRoot": "renderer",
-    "sourceHash": "f1cbcff02dce2e1ba12b96f94438a2d1d0b62350b4f11346f727353efe3ffa49",
-    "inputHash": "f1cbcff02dce2e1ba12b96f94438a2d1d0b62350b4f11346f727353efe3ffa49",
-    "outputHash": "b4d896e0576028b294a4a9563035c4eb93b24e78cf8dd2d0036baed49b16cf4f",
+    "sourceHash": "6331a96e724d5c3d64ece262363a841560beee39b949eda62fdfd30ced739005",
+    "inputHash": "6331a96e724d5c3d64ece262363a841560beee39b949eda62fdfd30ced739005",
+    "outputHash": "70de3fcac8057e29385049f8aa3042c4cbd84057eaeca988b1d27f9d8b532f3a",
     "handlers": [
       "trackBrowserSettingsSaves",
       "filterBrowserSettingsFields",
@@ -2730,36 +2711,14 @@
     ]
   },
   {
-    "name": "browser-remove-pet-avatar-tab",
-    "kind": "browser-transform",
-    "order": 20,
-    "module": "plugins/hermes-bots/avatar-picker.tsx",
-    "sourceRoot": "renderer",
-    "sourceHash": "60f9e73658afce3496dd86ae9073ea942f7836fb0f5c8d95fd1e62f9a9c0f39e",
-    "inputHash": "60f9e73658afce3496dd86ae9073ea942f7836fb0f5c8d95fd1e62f9a9c0f39e",
-    "outputHash": "427d446e56a4fa5750c76774277837b2811b31d3ffc7fa31b5007206cff44774",
-    "handlers": [
-      "removeBrowserPetAvatarTab"
-    ],
-    "reason": "Remove the pet avatar option from browser bot profile editing.",
-    "owner": "apps/web-desktop/build/renderer/transforms/settings.ts",
-    "tests": [
-      {
-        "file": "tests/browser/browser.spec.mjs",
-        "scenario": "settings and command center use one upstream overlay and preserve the chat"
-      }
-    ],
-    "removal": "Remove when Hermes no longer includes the desktop pet avatar tab or exposes browser capability flags for avatar choices."
-  },
-  {
     "name": "browser-remove-pet-slash-commands",
     "kind": "browser-transform",
     "order": 20,
     "module": "lib/desktop-slash-commands.ts",
     "sourceRoot": "renderer",
-    "sourceHash": "f36acf3ac7e35a4f2d0d5358944916ab5351546a5a77122987d4fb52bad45e8a",
-    "inputHash": "f36acf3ac7e35a4f2d0d5358944916ab5351546a5a77122987d4fb52bad45e8a",
-    "outputHash": "02e38a0f156ef2cdf646bd28cac765ba3ede63dd5d0775c36c94cd81c7168fd9",
+    "sourceHash": "640ec2373841256828d9a331bbdf96963f90a175a1a353de568e48407b27d2e7",
+    "inputHash": "640ec2373841256828d9a331bbdf96963f90a175a1a353de568e48407b27d2e7",
+    "outputHash": "be72eac9d6512437125bf6346b395b93d6e0812dea3f4a44713804837dd8abe0",
     "handlers": [
       "removeBrowserPetSlashCommands"
     ],
@@ -2824,9 +2783,9 @@
       "useBrowserFollowupSubmit"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "288304af38c50dfcbc69558899a7a3cadce918620dde4404b6d3f5669f26a210",
-    "inputHash": "288304af38c50dfcbc69558899a7a3cadce918620dde4404b6d3f5669f26a210",
-    "outputHash": "423b2c87ef5eb577509872e07325b8f5bc0cfc173b67b606262aac6bf88fc657"
+    "sourceHash": "6a059375c1d11cfb0f826e1065b9f4757c0898b6b7e92ba3e97c02858dab8bdb",
+    "inputHash": "6a059375c1d11cfb0f826e1065b9f4757c0898b6b7e92ba3e97c02858dab8bdb",
+    "outputHash": "b2f01383be29c41f148f62cbd1325911f86a7363f79e54ef1b44e022185529a7"
   },
   {
     "name": "browser-queued-followups",
@@ -2876,9 +2835,9 @@
     "order": 20,
     "module": "components/gateway-connecting-overlay.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "c2ca3c2ced991f66aa367fda46621a575003b79125abbb5e87f6e74f7714383d",
-    "inputHash": "c2ca3c2ced991f66aa367fda46621a575003b79125abbb5e87f6e74f7714383d",
-    "outputHash": "056afede6572c344d372ad4a53a0b072d9a33ebd46c7a3157dd6ff40c6ce2faf",
+    "sourceHash": "bf62673a8b4f59088808e8bae4aa1cb88feeef45238ce04c2d3e298fad625fd3",
+    "inputHash": "bf62673a8b4f59088808e8bae4aa1cb88feeef45238ce04c2d3e298fad625fd3",
+    "outputHash": "76b66f1bd6bef105e7f1ecf7990a6bd31e030f2aead164268f01d1b395c74451",
     "handlers": [
       "useBrowserConnectingVisual"
     ],
@@ -2924,9 +2883,9 @@
     "order": 20,
     "module": "components/assistant-ui/thread/user-message.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "fab389641f515728709fdad4308f59ffc04f6bb9ac8f4317250cff9b41a84015",
-    "inputHash": "fab389641f515728709fdad4308f59ffc04f6bb9ac8f4317250cff9b41a84015",
-    "outputHash": "79106a4426852d881e11828f3bbaef4b950f9dfaff80a207ef3d0433c0dc43fa",
+    "sourceHash": "d473fbfbab3f26485807b383465281124e456dea54d1fd16ca1ecacf1b983147",
+    "inputHash": "d473fbfbab3f26485807b383465281124e456dea54d1fd16ca1ecacf1b983147",
+    "outputHash": "83784e381bf3aac12c4bf16851c3562e8bfb514cc8f1ae9ea5179e29f539f1f3",
     "handlers": [
       "showFullBrowserUserMessage"
     ],
@@ -2946,9 +2905,9 @@
     "order": 20,
     "module": "app/profiles/index.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "170bf2a7703dfec5bfed97a908592ade0afdc7dbb37c556ad9a956af21ab0787",
-    "inputHash": "170bf2a7703dfec5bfed97a908592ade0afdc7dbb37c556ad9a956af21ab0787",
-    "outputHash": "fde9f210aa2a3ff591e327d92d8574239e0878456c741a054080a1be4cacdc42",
+    "sourceHash": "52a581c27529d6a6e386e3ae167eee0f80e48076ab37f08337d7d73dd2fa8e8e",
+    "inputHash": "52a581c27529d6a6e386e3ae167eee0f80e48076ab37f08337d7d73dd2fa8e8e",
+    "outputHash": "d5b21ed317afb8ea9cb964bb4d55208b1a58dd48eb375488c7142154f3adf3ab",
     "handlers": [
       "useBrowserProfileSettingsTabs"
     ],
@@ -2968,9 +2927,9 @@
     "order": 20,
     "module": "components/chat/code-editor.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "bb11e52f0bf02c11a64ee698b7c45d144a02a3ccbbb41450c2031d5b2e3e4c57",
-    "inputHash": "bb11e52f0bf02c11a64ee698b7c45d144a02a3ccbbb41450c2031d5b2e3e4c57",
-    "outputHash": "d60fa2e5006f316514395c3cf9f4e19e79c90c042fbcbe58e1f45f9ad07c4b70",
+    "sourceHash": "4cfcb56b05c0ccd01b2a67363ee97c24344b7559bd8da4af2b13137e48a4264a",
+    "inputHash": "4cfcb56b05c0ccd01b2a67363ee97c24344b7559bd8da4af2b13137e48a4264a",
+    "outputHash": "4fcb35078e88060990af98c9c10e85894b9809252bc50dba3867926b04a72629",
     "handlers": [
       "keepBrowserProfileTabFocus"
     ],
@@ -2990,7 +2949,7 @@
     "order": 20,
     "module": "app/session/new-session-route.ts",
     "sourceRoot": "renderer",
-    "sourceHash": "5faed6d5a71280ed4e214db983a333b7c8639a5c789b24e3233a6d12ee5f28b0",
+    "sourceHash": "8cadbe2ab7ac5ecf225650cfb83cfe95fdf8f8be44e2aa02aa2e197ddaf0366e",
     "replacement": "src/upstream/default-session-profile.ts",
     "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
     "reason": "Use the first enabled profile in saved order for generic new sessions while preserving explicit profile targets.",
@@ -3032,9 +2991,9 @@
       "useBrowserAlternateSubmit"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "dae0e9d9a7c7095886a4edebecd2bea3005d8f3eeef339f2195f37fdbe5fb0d3",
-    "inputHash": "dae0e9d9a7c7095886a4edebecd2bea3005d8f3eeef339f2195f37fdbe5fb0d3",
-    "outputHash": "ae72a9a6548dfe8ab86bc6ce5f6a7556b1edc201fe2041a37ccbd788bfb922bf"
+    "sourceHash": "36fbf91f21a7290549968ef067bacde75567ca3e629f4265af57ecfa6e1b2606",
+    "inputHash": "36fbf91f21a7290549968ef067bacde75567ca3e629f4265af57ecfa6e1b2606",
+    "outputHash": "f88464a722ea59ea27c292152cdd37082bbbe061cb2a99bd1581d9c0848aaa71"
   },
   {
     "name": "browser-workspace-owner-identity",
@@ -3092,9 +3051,9 @@
       }
     ],
     "removal": "Remove when upstream plugin settings can embed plugin management without navigating away from Settings.",
-    "sourceHash": "32edc08102b833bf666b6978cb590a516dfc6cabe726d86393d7ea3efc0bdf71",
-    "inputHash": "32edc08102b833bf666b6978cb590a516dfc6cabe726d86393d7ea3efc0bdf71",
-    "outputHash": "634c374447b6c38d6d30e620eda751c3947373cf6612b61c0779de8d6358f831",
+    "sourceHash": "8207789cf75e76dc010ba4ef684c20ebea195088ea4743f7989c8cdae6d83e65",
+    "inputHash": "8207789cf75e76dc010ba4ef684c20ebea195088ea4743f7989c8cdae6d83e65",
+    "outputHash": "c12676179fd6021c3eb132600295d398f616349c53614bb4fd5169526824e9a5",
     "handlers": [
       "keepBrowserPluginManagementInSettings"
     ],
@@ -3114,9 +3073,9 @@
       }
     ],
     "removal": "Remove when upstream plugin installation preserves an embedded Settings manager destination.",
-    "sourceHash": "2aa3fd15e434a99d17bfac90cc915abc2bc14dbdc5f64bb8f12a376a3d806fb8",
-    "inputHash": "2aa3fd15e434a99d17bfac90cc915abc2bc14dbdc5f64bb8f12a376a3d806fb8",
-    "outputHash": "d2c41a2dd20c7c09539d1a97eda577f27d8b175798f338c62852a27fd3d7a530",
+    "sourceHash": "3ca7e9b32f348f5b539fd179fcc4190d57c0823b1761e01d4bb90e27f144fcc0",
+    "inputHash": "3ca7e9b32f348f5b539fd179fcc4190d57c0823b1761e01d4bb90e27f144fcc0",
+    "outputHash": "a815d0b0b5a28cdad94144d20b712a6ff48f20454b799531e8e84de51f6c94d5",
     "handlers": [
       "keepBrowserPluginInstallInSettings"
     ],
@@ -3163,7 +3122,7 @@
     "order": 20,
     "module": "app/settings/index.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "6ff4043b56fdfa69f7d17152e0c95128e385618a1482139392facb15ade8e689",
+    "sourceHash": "6f04bcc99c31de6d67705487b605e4ea83cd236790cd7048a08c9aa7bc169247",
     "replacement": "src/experience/settings/settings-route.tsx",
     "bypassImporters": [
       "/upstream/settings-controller-api.tsx"
@@ -3184,7 +3143,7 @@
     "order": 20,
     "module": "app/settings/index.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "6ff4043b56fdfa69f7d17152e0c95128e385618a1482139392facb15ade8e689",
+    "sourceHash": "6f04bcc99c31de6d67705487b605e4ea83cd236790cd7048a08c9aa7bc169247",
     "specifier": "hermes:settings-controller",
     "owner": "scripts/renderer-adapter.mjs",
     "reason": "Read renderer-owned page controls and commands without re-entering the browser settings route replacement.",
@@ -3234,10 +3193,10 @@
       "useBrowserProfileControllers",
       "sessionReorderingGroups"
     ],
-    "sourceHash": "7499db0f9583cdcbadfe66f488cf2dea6562d2e4de0c73674c3013ebb951b83c",
+    "sourceHash": "7e46482983ac7ed673a19f4f67bce9dba10a44d5993593e395efa477023bc019",
     "sourceRoot": "renderer",
-    "inputHash": "7499db0f9583cdcbadfe66f488cf2dea6562d2e4de0c73674c3013ebb951b83c",
-    "outputHash": "bc99f46a4a0362971eda2f8adc80aa1d3ba3eed3318bf6b6ee0c0f68fd5e625b"
+    "inputHash": "7e46482983ac7ed673a19f4f67bce9dba10a44d5993593e395efa477023bc019",
+    "outputHash": "65d1caa519c46c5185eacc7400508fc3ad95df0eccb66edf85d96f6f1f3d4cd0"
   },
   {
     "name": "shared-gateway-profile-route",
@@ -3276,8 +3235,8 @@
       }
     ],
     "removal": "Remove when upstream handles the optional previous listener value.",
-    "sourceHash": "121be88ef4bfb4fa7a9779c83501db74e1bbd000ab0b89c0dec6441266ea3930",
-    "outputHash": "5ee287e7ddcb86d2c9424079e9dcc83f336a0f2c5c99e7fe03cc3a7e1ef4f7be",
+    "sourceHash": "c3f8bcf0ef4ed694efad56309284ec1a7ac2e493a0c0ee95f40126cd715ac727",
+    "outputHash": "aac8e02a047e2b7480bf7680acf03434224a19f27cfa83476b3bda611b60c7b5",
     "handler": "browser-connection-preferences",
     "sourceRoot": "renderer"
   },
@@ -3295,7 +3254,7 @@
       }
     ],
     "removal": "Remove if catalog prefetch no longer depends on idle scheduling.",
-    "sourceHash": "5624da24033d515d850c165f5ced6fc2ff21275181c0e0986882ab7a19276e75",
+    "sourceHash": "2b398f22c9904beacd2666b85e00559ca2960fc6d0d2741cc0f3d322d6b18c8c",
     "sourceRoot": "renderer"
   },
   {
@@ -3315,10 +3274,10 @@
     "handlers": [
       "useBrowserErrorFallback"
     ],
-    "sourceHash": "95c86078f8510f7ffdf558b9b147f387edadbc16f97dd23fa436dfe6c731559e",
+    "sourceHash": "aefdc7c871f848471024ff9eba715dfd3964e3a3e988f38ba1deca578379740a",
     "sourceRoot": "renderer",
-    "inputHash": "95c86078f8510f7ffdf558b9b147f387edadbc16f97dd23fa436dfe6c731559e",
-    "outputHash": "ecd1229c8ec2ce229c298d34d0f2b52cfaa06884e959c62bb7a190b0d3f357e2"
+    "inputHash": "aefdc7c871f848471024ff9eba715dfd3964e3a3e988f38ba1deca578379740a",
+    "outputHash": "85a194f708727cb834182c822b3122a95a022ff74cf31f1a48a2c87a899884ff"
   },
   {
     "name": "browser-single-stylesheet-owner",
@@ -3342,9 +3301,9 @@
       "useBrowserStylesheetOwner"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "710bfbec458e5fda8d724c424b05305ca6996f2372224f8d249a0c980c84afa4",
-    "inputHash": "710bfbec458e5fda8d724c424b05305ca6996f2372224f8d249a0c980c84afa4",
-    "outputHash": "a1907426493832d09ab424d0a2750d4118aa996adc78caa0e39f14fff8fc4e04"
+    "sourceHash": "39772259edc7b125f70c3a6c140a196954b3eae85b8ca3ff639eb64441195982",
+    "inputHash": "39772259edc7b125f70c3a6c140a196954b3eae85b8ca3ff639eb64441195982",
+    "outputHash": "6aaf0df053a0d578ba321d63522558a5d6beaa36011801b39eb5efc3adff9b8d"
   },
   {
     "name": "browser-messaging-presentation",
@@ -3364,9 +3323,9 @@
       "useBrowserMessagingPresentation"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "8a4a5e80c12b7c669c8428fafc33c3d40af0420a24808c0c3b2e6c9dde2386bf",
-    "inputHash": "8a4a5e80c12b7c669c8428fafc33c3d40af0420a24808c0c3b2e6c9dde2386bf",
-    "outputHash": "0048a26eb932d2dc31c8905a0d349284d92ed3a8b8c7533b6f5877764ec32fbb"
+    "sourceHash": "0541099f57c7cd6808487fe5ae2f3351bf5586b0ab3bad51fd23e0a0bc3603f9",
+    "inputHash": "0541099f57c7cd6808487fe5ae2f3351bf5586b0ab3bad51fd23e0a0bc3603f9",
+    "outputHash": "57379f4f390c2c1e7cbc8e9204f5623d23555f121e67882b2e5de4d002d2e1ce"
   },
   {
     "name": "browser-session-reference-links",
@@ -3386,9 +3345,9 @@
       "useBrowserSessionLinks"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "a45fb87126e1508cd6ddea44d871577066c41a127a00c2959c4fc8071d11627c",
-    "inputHash": "a45fb87126e1508cd6ddea44d871577066c41a127a00c2959c4fc8071d11627c",
-    "outputHash": "a81b2ce868632e9f16465f90c9ce9d281861d1e0f373771031d646057b1cbfa7"
+    "sourceHash": "67e1e45811e16e33605ef1f32c4e08ac9b8593625c5829a1e49f397e55729d5d",
+    "inputHash": "67e1e45811e16e33605ef1f32c4e08ac9b8593625c5829a1e49f397e55729d5d",
+    "outputHash": "1ad4f07c9fd7a5e4a908f7a4c1787488539c0888d0eea99ab2ae1f8f35590148"
   },
   {
     "name": "browser-zone-tab-controls",
@@ -3408,9 +3367,9 @@
       "removeBrowserZoneTabControls"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "1b487437546355ae0bac2ec39fb06532fe775e89818f67f4426799d7701a2123",
-    "inputHash": "1b487437546355ae0bac2ec39fb06532fe775e89818f67f4426799d7701a2123",
-    "outputHash": "be5fa566461d8e6d0b9e04dc8a660362f77998847a51df80ac6a4e77721c09ce"
+    "sourceHash": "161941a9ecea45203bbbb44b04dc0bf1a4a6b239f52def0bed01e3ed25363367",
+    "inputHash": "161941a9ecea45203bbbb44b04dc0bf1a4a6b239f52def0bed01e3ed25363367",
+    "outputHash": "0d92bc5f5f6f323860b91b9344181aba0715aad38c9ff4ac7d04b6364284702e"
   },
   {
     "name": "browser-shell-tab-control",
@@ -3430,9 +3389,9 @@
       "removeBrowserShellTabControl"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "79f8c711ca0e3b99e2991b69586a3fcf7ad830dac23941851acc628ab5ca15d1",
-    "inputHash": "79f8c711ca0e3b99e2991b69586a3fcf7ad830dac23941851acc628ab5ca15d1",
-    "outputHash": "4856cff802fd39f77aca63d8e8e1e8352eb3200804faa116454795e5a1bcabac"
+    "sourceHash": "d0149f3b9bb49192b69954899cfc56e0d87e1075123a692364d5e3bfd762f6a3",
+    "inputHash": "d0149f3b9bb49192b69954899cfc56e0d87e1075123a692364d5e3bfd762f6a3",
+    "outputHash": "280b77c7aaaff1f9de925540bf73485ca37a0b11d09051109c43026758902bae"
   },
   {
     "name": "browser-project-delete-owner",
@@ -3440,9 +3399,9 @@
     "order": 20,
     "module": "store/projects.ts",
     "sourceRoot": "renderer",
-    "sourceHash": "449905f256cdbfdff6a283ba224ea00955ce57df0a37f3d912694521ee965efe",
-    "inputHash": "449905f256cdbfdff6a283ba224ea00955ce57df0a37f3d912694521ee965efe",
-    "outputHash": "354e7f235f217fe5cf1a2732047f1d54f2a501ed8deb0f6df98197caa7bd9147",
+    "sourceHash": "c51a214cce1177b1a75450f473e0325c94ddb439d2fc8bd91fd021ca0aefcdd6",
+    "inputHash": "c51a214cce1177b1a75450f473e0325c94ddb439d2fc8bd91fd021ca0aefcdd6",
+    "outputHash": "7c3586e68cb4d91dc1f0938eac9910dd80edf86ed81dd024009018606fecca3a",
     "handlers": [
       "useBrowserProjectDeleteOwner",
       "useBrowserProjectCreateOwner",
@@ -3506,9 +3465,9 @@
     "order": 20,
     "module": "app/settings/config-field.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "77ae894827d5b7ff9fb93b02c2e6422a4bd351e324d6a6d61178251cc05c1b02",
-    "inputHash": "77ae894827d5b7ff9fb93b02c2e6422a4bd351e324d6a6d61178251cc05c1b02",
-    "outputHash": "4a8eab00ca8f0634530f25356eebb1fc9cc1b817ce4e0eb5d11cbe81dc37507e",
+    "sourceHash": "ed485ec6f9a4ebf2d9bc6a36ae718af50fc87511254d4c746092118f56d5a04b",
+    "inputHash": "ed485ec6f9a4ebf2d9bc6a36ae718af50fc87511254d4c746092118f56d5a04b",
+    "outputHash": "9d3a3fcf249b46e59a8f120a5c32627ad10fe65e0384f9c3d6ba3a21de620905",
     "handlers": [
       "exposeBrowserConfigFieldPresentation"
     ],
@@ -3536,9 +3495,9 @@
     "order": 20,
     "module": "app/settings/primitives.tsx",
     "sourceRoot": "renderer",
-    "sourceHash": "413a1da1d9c04f64203cd4733c608ced8692e2d57b2ac4f75b3c4cf9af63f30a",
-    "inputHash": "413a1da1d9c04f64203cd4733c608ced8692e2d57b2ac4f75b3c4cf9af63f30a",
-    "outputHash": "c2019981e129f609b35ca2847da1a8976ec0a84c9abea00c9950ff60774621a3",
+    "sourceHash": "dcfdf77c1bcae4a0a78bdace53556dd26bac7587f6de560bf8fe305dddcbaf21",
+    "inputHash": "dcfdf77c1bcae4a0a78bdace53556dd26bac7587f6de560bf8fe305dddcbaf21",
+    "outputHash": "e62666b40db7dfc82bf3d477813cf8c224732e55793423c7f26546c774ca7312",
     "handlers": [
       "exposeBrowserSettingsRowRefs"
     ],
@@ -3582,9 +3541,9 @@
       "useBrowserWorkspaceController"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "a3a0d4ca5b794f508f0df7f328ce632976d04376bd34347f4a5d9fab79f47141",
-    "inputHash": "a3a0d4ca5b794f508f0df7f328ce632976d04376bd34347f4a5d9fab79f47141",
-    "outputHash": "3ca06cf6a675975f3db2e2a4598b7070257448f46741577dd54c11d7262332a7"
+    "sourceHash": "2e66c699d5a4ee21d257a982b5eefaf692de2602e61b2d3152a1fc330c78a527",
+    "inputHash": "2e66c699d5a4ee21d257a982b5eefaf692de2602e61b2d3152a1fc330c78a527",
+    "outputHash": "b56440a3e387784e23e5546191ce7e1c2d57506f184ed79050e769800d8d646c"
   },
   {
     "name": "browser-workspace-controls",
@@ -3634,9 +3593,9 @@
       "useBrowserRepositoryController"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "1023cb3c8ab1ca55c6416f6f87ad75b7eb189a3cdc3589b042ce6c66ab39934b",
-    "inputHash": "1023cb3c8ab1ca55c6416f6f87ad75b7eb189a3cdc3589b042ce6c66ab39934b",
-    "outputHash": "310e5361dca5e96c14cc8a93fe5238ec3be871b4a3e3f714073b63654867728c"
+    "sourceHash": "33dd91f844bef5e4df1c4307ea00f003f3495d047eeab1dee303aca7fab812dc",
+    "inputHash": "33dd91f844bef5e4df1c4307ea00f003f3495d047eeab1dee303aca7fab812dc",
+    "outputHash": "e28ddd072cbf35e6e5a2c607cf67f88e0c3849933d26b3338286db74aba6ad0a"
   },
   {
     "name": "browser-timeline-scrubbing",
@@ -3668,9 +3627,9 @@
       }
     ],
     "removal": "Remove when the renderer exposes equivalent scoped pointer scrubbing through its timeline navigation owner.",
-    "sourceHash": "6f104cd714617622a569be35e4efb801ed6879889c908489316889443ff3cce7",
-    "inputHash": "6f104cd714617622a569be35e4efb801ed6879889c908489316889443ff3cce7",
-    "outputHash": "fcc0153af9ff5d3e900378db1ad7b60c70440f2d08aef97609e62ab2c57384e5",
+    "sourceHash": "9337c07de7efd8ee3bb5d8f1dc184e83266326d76657216144de09ce13baf61f",
+    "inputHash": "9337c07de7efd8ee3bb5d8f1dc184e83266326d76657216144de09ce13baf61f",
+    "outputHash": "4b90de3d080e5452752530e859cfbcadaaf49359f65fabb53a3db8401153b864",
     "handlers": [
       "useBrowserTimelineScrubbing"
     ],
@@ -3717,9 +3676,9 @@
       }
     ],
     "removal": "Remove when the renderer supports browser line breaks, transcript quote insertion, composer predictions, and explicit Send during touch keyboard composition.",
-    "sourceHash": "dae0e9d9a7c7095886a4edebecd2bea3005d8f3eeef339f2195f37fdbe5fb0d3",
-    "inputHash": "ae72a9a6548dfe8ab86bc6ce5f6a7556b1edc201fe2041a37ccbd788bfb922bf",
-    "outputHash": "c9e206fa06204979f00b451c53d5d6ec61a3deb1ef75f1d0725617cd5164e778",
+    "sourceHash": "36fbf91f21a7290549968ef067bacde75567ca3e629f4265af57ecfa6e1b2606",
+    "inputHash": "f88464a722ea59ea27c292152cdd37082bbbe061cb2a99bd1581d9c0848aaa71",
+    "outputHash": "ec31be92954689220f61706ff75cd3c0b4ffa6c5f834dce49cc49f3c33e9d2e1",
     "handlers": [
       "useBrowserComposerLineBreak",
       "useBrowserComposerCompositionSubmit",
@@ -3758,9 +3717,9 @@
       }
     ],
     "removal": "Remove when the renderer supplies a stable conversation owner, filters generation scaffolding, and condenses long timelines.",
-    "sourceHash": "723b1b9773a59fd2590e252ec9975a3b19abb3a3564162623f9c7ecb88350831",
-    "inputHash": "723b1b9773a59fd2590e252ec9975a3b19abb3a3564162623f9c7ecb88350831",
-    "outputHash": "908e7f34b8e3a1925aaae4b2eaa39e6f8b1d4caf7b1376b7a974e63f236200e5",
+    "sourceHash": "00a2ee6051551e56594b7992d4a7405de2f340caabfd9117d78c161fec9bc8c8",
+    "inputHash": "00a2ee6051551e56594b7992d4a7405de2f340caabfd9117d78c161fec9bc8c8",
+    "outputHash": "f97e5e1e635e6820d97a5d0d4553345a6ba819e953131b4b3d3a0140040f166c",
     "handlers": [
       "useBrowserTimelineOwner"
     ],
@@ -3827,9 +3786,9 @@
       "useBrowserTranscriptQuote"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "3b5c0ca769aec48b88852aa0f5f54409abbd46a515dd7f5c5558dd0071583202",
-    "inputHash": "3b5c0ca769aec48b88852aa0f5f54409abbd46a515dd7f5c5558dd0071583202",
-    "outputHash": "0f502beeca9c75ba15ce4d9ab3301fde199db02928a13727e1f3922dece8707a"
+    "sourceHash": "20a35ed71ae2f73681f8d473cb86903d1ed376bfeef7ecd07cc5f2a1c97736c5",
+    "inputHash": "20a35ed71ae2f73681f8d473cb86903d1ed376bfeef7ecd07cc5f2a1c97736c5",
+    "outputHash": "03b4435832f97dc156db46b635195487e59bbe642685eba8e0808678822544d8"
   },
   {
     "name": "browser-selected-session-owner",
@@ -3860,10 +3819,10 @@
     "handlers": [
       "useBrowserSelectedSessionOwner"
     ],
-    "sourceHash": "d59f6817fbc4fd866f9a6b81590276795c75c40aab34a05cfb265f0948ac0aba",
+    "sourceHash": "e8c390870d737202fab93e764684d0af1eac6ca4c27c4037032c32023e56e072",
     "sourceRoot": "renderer",
-    "inputHash": "d59f6817fbc4fd866f9a6b81590276795c75c40aab34a05cfb265f0948ac0aba",
-    "outputHash": "e33c9c163e2f0b870bd345667e87bfbb2f164e3afeaa525c3610125e9307b779"
+    "inputHash": "e8c390870d737202fab93e764684d0af1eac6ca4c27c4037032c32023e56e072",
+    "outputHash": "3a1ea9a4239b1dd0435d2c5672d3997e9c2eab447e8a26bcbd09fea0c31b20d1"
   },
   {
     "name": "browser-owned-session-rpc",
@@ -3894,10 +3853,10 @@
     "handlers": [
       "useBrowserOwnedSessionRpc"
     ],
-    "sourceHash": "60bbb2a1e63405d95a8639f6b8d78c9a4fa50f97e1b749493bcf9a3f2dafb8f6",
+    "sourceHash": "6ebc1c1cd4a72ddb100bb341d4f6db9b2387afbe56c9bb8ce3e91d40142f4c9e",
     "sourceRoot": "renderer",
-    "inputHash": "60bbb2a1e63405d95a8639f6b8d78c9a4fa50f97e1b749493bcf9a3f2dafb8f6",
-    "outputHash": "b61e58024e9e5b24dee0b9738ee39a3a69b0878661a1317b2607d36543260f4e"
+    "inputHash": "6ebc1c1cd4a72ddb100bb341d4f6db9b2387afbe56c9bb8ce3e91d40142f4c9e",
+    "outputHash": "a92565e36f53db1b27215ec3000841c364a6455f4dd65b94fda419ff0ece2884"
   },
   {
     "name": "browser-session-title-owner",
@@ -3916,10 +3875,10 @@
     "handlers": [
       "scopeBrowserSessionTitles"
     ],
-    "sourceHash": "3a2eb0348bcadbd5761f6a7116449775f99d7d375c6050f3644170fa15eb35de",
+    "sourceHash": "fe7f4453c2a49ccc176c221ebb7b9d07fbc5ef509203c4979f294a47d633998c",
     "sourceRoot": "renderer",
-    "inputHash": "3a2eb0348bcadbd5761f6a7116449775f99d7d375c6050f3644170fa15eb35de",
-    "outputHash": "18fb89f7efeefd8133c4e18c0ce2d4563f49f64504922a95205db3630a3a88ae"
+    "inputHash": "fe7f4453c2a49ccc176c221ebb7b9d07fbc5ef509203c4979f294a47d633998c",
+    "outputHash": "af1aff4bebdb6f50706ea65d4a7092110f1e8c573013ebae2f73b89808b339b8"
   },
   {
     "name": "browser-goal-resume-action",
@@ -3935,8 +3894,8 @@
       }
     ],
     "removal": "Remove when upstream goal headers expose a direct resume action.",
-    "sourceHash": "37e57aed06863a5622f4d6a1459bd7e0b793bc54d698801ff3c694e117158fed",
-    "outputHash": "73404223463b560545217196b1d41afc68a08466c61f556157fd7048cf543dbe",
+    "sourceHash": "776ce9dc4d6cf804f705dcdaaf18cfd769602cb21f6caac73251d764a2950d7f",
+    "outputHash": "03dd572b66dec22c6525b75e275dfab4eb58a7813acc6f5e18aad78af2ec690a",
     "handler": "browser-goal-resume-action",
     "sourceRoot": "renderer"
   },
@@ -3981,8 +3940,8 @@
     ],
     "removal": "Remove when the pinned renderer uses the assistant-ui client API instead of removed runtime hooks.",
     "sourceRoot": "renderer",
-    "sourceHash": "dd788330e0b20efd7e7776e3728f06bfacd93471bd3024642596f71702608035",
-    "outputHash": "f2ed59ce411813017c69be769a03f1ce0df5aa1ae78217c2e48cae6b411c5001"
+    "sourceHash": "c99d6e07ce3d3ef0b311f0b868cb17e7c693edcc4e5edbf809723faacdae33a2",
+    "outputHash": "533bebc55a33704c4477d00fa508c3a93a1cf446a203f694d6969a40a3de14fa"
   },
   {
     "name": "assistant-ui-reaction-runtime",
@@ -4067,9 +4026,9 @@
       "useBrowserResponseActivity"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "83b11fe725e5f48c322ebfe7a0d7fdc41e2bca9c97ea8779bb2bddf1af9b8f41",
-    "inputHash": "83b11fe725e5f48c322ebfe7a0d7fdc41e2bca9c97ea8779bb2bddf1af9b8f41",
-    "outputHash": "11ec8b04f161b82bdfdb9d2729eb594c67be7a99b3f7ca3aacc8548128ad8fa9"
+    "sourceHash": "12c3f730ded5fab25e342069f0e1007da3267b7aa8fc2b5610378ddea4cb9574",
+    "inputHash": "12c3f730ded5fab25e342069f0e1007da3267b7aa8fc2b5610378ddea4cb9574",
+    "outputHash": "e1ebac700d9b9d5156a8a1c49f1ff8638b7729a560cf769f5e550b577af5450f"
   },
   {
     "name": "browser-response-commentary",
@@ -4089,9 +4048,9 @@
       "markBrowserCommentaryParts"
     ],
     "sourceRoot": "renderer",
-    "sourceHash": "666b2868342351f25ff1c244cfeb01359a49fa671f3b3d38a27beb1e631b2dd2",
-    "inputHash": "666b2868342351f25ff1c244cfeb01359a49fa671f3b3d38a27beb1e631b2dd2",
-    "outputHash": "644c6db712db793411b2093a6509bca02b3bcd70a0c43bc50c119c8af6e62596"
+    "sourceHash": "de337840a99c790b3c3e715634abd0d7aa528b68dd473f89d2d9cc192009ea1d",
+    "inputHash": "de337840a99c790b3c3e715634abd0d7aa528b68dd473f89d2d9cc192009ea1d",
+    "outputHash": "6c61509987dee37672ff89010f190d44f0f22180cbf73582761ccc0d761e8fa6"
   },
   {
     "name": "browser-cloud-transfer-capability",
@@ -4130,5 +4089,71 @@
     "outputHash": "d838cb93fcde78f844d817c81202b61cf5884e5ff3faf1edd8dfba6f03c8afd3",
     "handler": "browser-cloud-transfer-palette",
     "sourceRoot": "renderer"
+  },
+  {
+    "name": "assistant-ui-tool-step-runtime",
+    "kind": "renderer-transform",
+    "order": 30,
+    "module": "components/assistant-ui/tool/tool-step.ts",
+    "reason": "Read the active thread through the same assistant-ui runtime adapter when retracting older tool drawers.",
+    "owner": "apps/web-desktop/build/renderer/transforms.ts",
+    "tests": [
+      {
+        "file": "tests/browser/browser.spec.mjs",
+        "scenario": "workspace snapshots remain stable through draft edits, session changes, and reload"
+      },
+      {
+        "file": "tests/browser/browser.spec.mjs",
+        "scenario": "message editing follows the current runtime after conversation switches without losing drafts"
+      }
+    ],
+    "removal": "Remove when the pinned renderer uses the assistant-ui client API instead of removed runtime hooks.",
+    "sourceRoot": "renderer",
+    "sourceHash": "8010d32a460af02295f51c181cd911a69d39a5ab4e5eb44f5625e46440d014b2",
+    "outputHash": "09b085d2e575f1fec75da6f2859595590c9b7673969ef87872a3cae35ecc48f3"
+  },
+  {
+    "name": "athena-shell-presentation",
+    "kind": "browser-transform",
+    "order": 20,
+    "module": "store/shell-variant.ts",
+    "reason": "Keep the Athena workspace and composer visible when Hermes enables its redesigned shell by default.",
+    "owner": "apps/web-desktop/build/renderer/transforms/host.ts",
+    "tests": [
+      {
+        "file": "scripts/browser.test.mjs",
+        "scenario": "Athena keeps its own shell when upstream defaults to the redesign"
+      }
+    ],
+    "removal": "Remove when Athena no longer mounts its own workspace shell.",
+    "handlers": [
+      "keepAthenaShell"
+    ],
+    "sourceHash": "02998b20cbb197ca4afe8470f8ed0ce2341cf16da3315b2e5487883ef4d8fa5a",
+    "sourceRoot": "renderer",
+    "inputHash": "02998b20cbb197ca4afe8470f8ed0ce2341cf16da3315b2e5487883ef4d8fa5a",
+    "outputHash": "691221d7a215302d24fb13b42b6b42b172b92131ff5364110acca884671e1ba7"
+  },
+  {
+    "name": "athena-profile-route-ownership",
+    "kind": "browser-transform",
+    "order": 20,
+    "module": "lib/browser-session-url.ts",
+    "reason": "Preserve the tab-level profile filter independently of the conversation owner in the hash route.",
+    "owner": "apps/web-desktop/build/renderer/transforms/host.ts",
+    "tests": [
+      {
+        "file": "tests/browser/session-routing.spec.mjs",
+        "scenario": "owned routes survive profile filtering and browser history"
+      }
+    ],
+    "removal": "Remove when the renderer can keep separate tab profile and conversation owners.",
+    "handlers": [
+      "keepAthenaProfileRoute"
+    ],
+    "sourceHash": "624b538aefd5d101eac0068a7acc538d2ba80b78d75828ed39fe6c753186e6e5",
+    "sourceRoot": "renderer",
+    "inputHash": "624b538aefd5d101eac0068a7acc538d2ba80b78d75828ed39fe6c753186e6e5",
+    "outputHash": "e56ddaf92d9dac112f37c7672b1842ce503ef7ec88f0e7ed0ff9d4fe49d6f7b0"
   }
 ]

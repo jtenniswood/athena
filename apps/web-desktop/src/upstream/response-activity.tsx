@@ -3,6 +3,7 @@ import { useStore } from '@nanostores/react'
 import { createContext, type PropsWithChildren, useContext, useId, useMemo, useState } from 'react'
 import { useSessionView } from '@/app/chat/session-view'
 import { formatElapsed, useElapsedSeconds } from '@/components/chat/activity-timer'
+import { threadMessageIndex } from '@/components/assistant-ui/thread/thread-message-index'
 import { compactPreview } from '@/components/assistant-ui/tool/fallback-model/format'
 import { summarizeToolRun, type ToolCallLike } from '@/components/assistant-ui/tool/run-summary'
 import { setThemeCall } from '@/components/assistant-ui/theme-picker/args'
@@ -26,13 +27,13 @@ export function BrowserCommentaryPart({ children }: PropsWithChildren) {
 }
 
 /** Project the mounted response's parts without changing the renderer's message runtimes. */
-export function BrowserResponseActivity({ children, indices }: PropsWithChildren<{ indices: readonly number[] }>) {
+export function BrowserResponseActivity({ children, ids }: PropsWithChildren<{ ids: readonly string[] }>) {
   const showAuxiliary = useShowAuxiliaryTranscriptContent()
   const showReasoning = useStore($showReasoning)
   const showTools = useStore($showToolActivity)
   const view = useSessionView()
   const busy = useStore(view.$busy)
-  const atTail = useAuiState(s => indices.at(-1) === s.thread.messages.length - 1)
+  const atTail = useAuiState(s => ids.at(-1) === s.thread.messages.at(-1)?.id)
   const active = atTail && busy
   const signature = useAuiState(s => {
     if (!showAuxiliary) return '{}'
@@ -43,7 +44,8 @@ export function BrowserResponseActivity({ children, indices }: PropsWithChildren
     let runningTool: ToolCallLike | undefined
     let commentary = ''
     let writing = false
-    const rows = indices.map(index => s.thread.messages[index])
+    const messages = s.thread.messages
+    const rows = ids.map(id => messages[threadMessageIndex(messages, id)])
     const lastReply = rows.findLast(row =>
       row?.role === 'assistant' && row.content.some(part => part.type === 'text' && part.text.trim())
     )

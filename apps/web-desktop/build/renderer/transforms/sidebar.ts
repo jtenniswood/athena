@@ -84,7 +84,7 @@ export function SidebarSessionsSection({ browserSectionId, ...props }: SidebarSe
         sensors={dndSensors}`]
   ])
   source = projectRendererController(source, 'SidebarSessionsSection', `<BrowserSidebarSection model={{
-    id: browserSectionId, label, open: sectionOpen, collapsible, toggle: onToggle,
+    id: browserSectionId, label: label ?? '', open: sectionOpen, collapsible, toggle: onToggle,
     icon: labelIcon, meta: labelMeta, actions: headerAction, className: rootClassName,
     contentClassName: resolvedContentClassName, pinned
   }} footer={footer}>{inner}</BrowserSidebarSection>`)
@@ -113,8 +113,8 @@ export function ProjectOverviewRow(props: ProjectOverviewRowProps) {
     project, isActive, open, toggleOpen, onEnter, onNewSession, onNewSessionSplit, newSessionPath,
     rowRef, reorderable, dragging, dragHandleProps, hasRows: recent.length > 0,
     rows: renderRows?.(recent)
-  }} />`, ['lead', 'labelLink', 'shell', 'showAllSessions', '[expanded, setExpanded]', '[expanding, setExpanding]',
-    'limit', 'fetched', 'visible', 'preview', 'page', 'rows', 'total', 'hiddenCount', 'offerShowAll', 'showAll'])
+  }} />`, ['lead', 'labelLink', 'shell', 'showAllSessions', '{ activeCursor, expanded, expanding, loadingMore, loadOlder, showAll }',
+    'limit', 'fetched', 'visible', 'preview', 'page', 'rows', 'total', 'hiddenCount', 'offerShowAll'])
   return `import { BrowserProjectControllerSurface } from ${JSON.stringify(path.join(root, 'src/upstream/sidebar-project'))}\n` + source
 }
 
@@ -222,7 +222,7 @@ export function EnteredProjectContent(props: EnteredProjectContentProps) {
       setWorkspaceNodeOpen(repo.id, true)
       onNewSessionSplit(placement.dir, { anchor: placement.anchor, before: placement.before, cwd: repo.path })
     }, event, { cwd: repo.path, label: s.newSessionIn(repo.label) }) : undefined} />
-  }} dialogs={removeDialog}>{body}</BrowserRepository>`)
+  }} dialogs={null}>{body}</BrowserRepository>`)
   return `import { BrowserRepository } from ${JSON.stringify(path.join(root, 'src/experience/sidebar-tree'))}\n` + source
 }
 

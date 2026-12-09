@@ -8,7 +8,7 @@ export function useBrowserTimelineScrubbing(source: string, root: string): strin
     ['export function TimelineRail({ activeIndex, entries, loadingId, onJump }: TimelineRailProps)', 'export function TimelineRail({ browserOwner, activeIndex, entries, loadingId, onJump }: TimelineRailProps)'],
     ['  const root = useRef<HTMLDivElement>(null)', '  const root = useRef<HTMLDivElement>(null)\n  const track = useRef<HTMLDivElement>(null)'],
     ['  const [pitch, setPitch] = useState(7)', '  const [pitch, setPitch] = useState(7)\n  const scrubbing = useTimelineScrubbing({ track, owner: browserOwner, entries, onJump })'],
-    ['    const scroller = root.current\n\n    if (!scroller', '    const element = track.current\n\n    if (!element'],
+    ['    const scroller = root.current\n\n    if (!scroller || pointerY.current === null', '    const element = track.current\n\n    if (!element || pointerY.current === null'],
     [
       '    const y = pointerY.current - scroller.getBoundingClientRect().top + scroller.scrollTop\n    hover.current = Math.max(0, Math.min(entries.length - 1, y / pitch - 0.5))',
       '    const index = timelinePointerIndex(element, pointerY.current, entries.length)\n    hover.current = index === null ? null : Math.max(0, Math.min(entries.length - 1, index - 0.5))'
@@ -57,14 +57,13 @@ export function useBrowserTimelineOwner(source: string, root: string): string {
 
           if (progress < 1) {
             jumpFrame.current = requestAnimationFrame(step)
-          }`,
+          } else {`,
       `          if (progress < 1) {
             viewport.scrollTop = start + (destination - start) * (1 - (1 - progress) ** 3)
             jumpFrame.current = requestAnimationFrame(step)
           } else {
             // Earlier turns can finish laying out during the animation.
-            viewport.scrollTop = viewport.contains(turn) ? destinationFrom(viewport.scrollTop) : destination
-          }`
+            viewport.scrollTop = viewport.contains(turn) ? destinationFrom(viewport.scrollTop) : destination`
     ],
     ['  deriveTimelineEntries,\n', ''],
     ["  const storeIds = useStoreSelector(view.$messages, messages =>\n    messages\n      .filter(m => m.role === 'user')", "  const storeIds = useStoreSelector(view.$messages, messages =>\n    messages\n      .filter(m => m.role === 'user' && !m.hidden)"],

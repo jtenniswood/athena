@@ -100,6 +100,7 @@ test('browser connecting visual retains the boot owner and stays absent after co
     useStore: store => store, prefersReducedMotion: () => true,
     useRef: current => ({ current }), useState: value => [typeof value === 'function' ? value() : value, () => {}],
     useEffect() {}, createElement: (type, props) => ({ type, props }),
+    useIsCloudPrimary: () => false,
     $onboardingDecided: true, $introView: null, $introStartExit: null, $decideExit: null,
     isMainWindow: () => true
   }
@@ -121,6 +122,7 @@ test('Hermes first-run onboarding recognizes Athena as a browser host', () => {
   const { useFirstRunOnboarding } = evaluate(readRenderer('app/contrib/hooks/use-first-run-onboarding.ts'), () => ({
     ...platform,
     useEffect: effect => effect(),
+    useRef: current => ({ current }),
     useStore: () => null,
     useGatewayActivationEpoch: () => 0,
     isMainWindow: () => true,

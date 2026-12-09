@@ -15,9 +15,9 @@ export function resetBrowserPinWrites(): void { writes.clear() }
 /** All engine pin callers share backend ordering and one latest commit owner. */
 export function queueBrowserPinWrite(
   id: string, pinned: boolean, profile: string | null | undefined, confirmed: boolean,
-  settle: Intent['settle']
+  settle: Intent['settle'], connectionId?: string | null
 ): void {
-  const key = JSON.stringify([id, profile ?? null])
+  const key = JSON.stringify([id, profile ?? null, connectionId ?? null])
   const intent = { pinned, settle }
   const state = writes.get(key) ?? { id, tail: Promise.resolve(), confirmed, latest: intent }
   state.latest = intent
@@ -26,7 +26,8 @@ export function queueBrowserPinWrite(
     if (writes.get(key) !== state) return
     let failed = false
     try {
-      const result = await setSessionPinnedRemote(id, pinned, profile)
+      const scope = connectionId && profile ? { connectionId, profile } : profile
+      const result = await setSessionPinnedRemote(id, pinned, scope)
       if (result.ok !== true) throw new Error('Gateway did not confirm pinned status')
       state.confirmed = pinned
     } catch { failed = true }

@@ -59,7 +59,8 @@ test('project presentation shows all rows without expansion or paging', () => {
     assert.match(output, /presentation=\{BrowserProjectControllerSurface\}/)
   } else {
     assert.match(output, /rows: renderRows\?\.\(recent\)/)
-    assert.doesNotMatch(output, /const page =|const showAll =|offerShowAll|setExpanded/)
+    const browserRow = output.slice(output.indexOf('export function ProjectOverviewRow('))
+    assert.doesNotMatch(browserRow, /const page =|useOverviewProjectExpansion\(|offerShowAll|setExpanded/)
     assert.doesNotMatch(output, /const shell =|const labelLink =|const lead =/)
   }
 })
