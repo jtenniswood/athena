@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    runs-on: ubuntu-26.04
+    runs-on: [self-hosted, Linux, X64, athena, runner]
     permissions:
       contents: read
       packages: write
@@ -62,7 +62,7 @@ jobs:
   deploy-production:
     if: github.ref == 'refs/heads/main' && needs.build.outputs.deploy == 'true'
     needs: build
-    runs-on: ubuntu-26.04
+    runs-on: [self-hosted, Linux, X64, athena, runner]
     concurrency:
       group: production-deploy
       cancel-in-progress: false
