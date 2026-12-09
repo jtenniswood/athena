@@ -2704,7 +2704,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "6331a96e724d5c3d64ece262363a841560beee39b949eda62fdfd30ced739005",
     "inputHash": "6331a96e724d5c3d64ece262363a841560beee39b949eda62fdfd30ced739005",
-    "outputHash": "c0ec8a5ae8c1045425762d184110b40356081a5147894074b08da46a1ea10b58",
+    "outputHash": "70de3fcac8057e29385049f8aa3042c4cbd84057eaeca988b1d27f9d8b532f3a",
     "handlers": [
       "trackBrowserSettingsSaves",
       "filterBrowserSettingsFields",

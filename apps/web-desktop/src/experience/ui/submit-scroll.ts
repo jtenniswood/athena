@@ -29,7 +29,12 @@ function reserveResponseSpace(viewport: HTMLElement, content: HTMLElement, promp
   const resize = () => {
     if (!turn.isConnected || viewport.clientHeight === 0) return
     const scale = viewportScale(viewport)
-    const tail = content.lastElementChild
+    // The renderer's wheel shield is an overlay, even when it is visible.
+    // Measure the last laid-out child instead of treating the shield as content.
+    let tail = content.lastElementChild
+    while (tail && (tail.matches('[data-slot="aui_wheel-scroll-shield"]') || !tail.getClientRects().length)) {
+      tail = tail.previousElementSibling
+    }
     if (!tail) return
 
     // Measure actual trailing elements (including composer clearance). The

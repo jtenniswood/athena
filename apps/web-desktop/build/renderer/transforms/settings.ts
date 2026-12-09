@@ -355,7 +355,9 @@ export function trackBrowserSettingsSaves(source: string, root: string): string 
     ['  const mounted = useRef(true)', `  const browserWorkId = useId()
   const browserSettingsSave = useMemo(() => createBrowserSettingsSaveOwner(\`settings-config:\${browserWorkId}\`), [browserWorkId])
   const mounted = useRef(true)`],
-    ['    const t = window.setTimeout(() => {\n      // Chained onto the queue', '    browserSettingsSave.schedule(() => {\n      // Chained onto the queue'],
+    ['    draft.current = null\n    savedDiscoverySignatureRef.current', '    browserSettingsSave.resetScope()\n    draft.current = null\n    savedDiscoverySignatureRef.current'],
+    ['    const t = window.setTimeout(() => {\n      // Chained onto the queue', '    const browserSaveScope = browserSettingsSave.scope\n    browserSettingsSave.schedule(() => {\n      // Chained onto the queue'],
+    ['          hermesConfigCacheWriter(pending.writeScope)(snapshot)', '          if (browserSettingsSave.scope !== browserSaveScope) return\n          hermesConfigCacheWriter(pending.writeScope)(snapshot)'],
     ['      pending.queue = pending.queue.then(async () => {', '      pending.queue = pending.queue.catch(() => {}).then(async () => {'],
     ['            notifyError(err, c.autosaveFailed)\n          }\n        }\n      })\n    }, 550)\n\n    return () => window.clearTimeout(t)', '            notifyError(err, c.autosaveFailed)\n          }\n          throw err\n        }\n      })\n      return pending.queue\n    })'],
     ['  }, [config, draft, editsActiveAgent, onConfigSaved, owner, queryClient, saveVersion])', '  }, [browserSettingsSave, config, draft, editsActiveAgent, onConfigSaved, owner, queryClient, saveVersion])']
