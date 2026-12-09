@@ -116,3 +116,26 @@ export function keepAthenaShell(source: string): string {
   const target = '  return enabled ? (forced ?? choice) !== false : forced === true'
   return replaceBrowserContract(source, [[target, '  return false']])
 }
+
+/** Keep the tab's profile filter independent of the conversation's hash owner. */
+export function keepAthenaProfileRoute(source: string): string {
+  const start = source.indexOf('function windowSearchOwner(')
+  const open = 'export function sessionRouteOwnerForWindow('
+  const clear = 'export function clearStaleBrowserProfileSearch('
+  if (start < 0 || source.split(open).length !== 2 || source.split(clear).length !== 2) {
+    throw new Error('Browser profile URL ownership changed')
+  }
+  const module = replaceBrowserContract(source.slice(0, start), [
+    ["import { hostHas } from '@/lib/host-capabilities'\n", ''],
+    ["import { windowConnectionOverride, windowProfileOverride } from '@/store/windows'\n", '']
+  ])
+  return module + `
+export function sessionRouteOwnerForWindow(owner?: SessionRouteOwner | null): SessionRouteOwner | undefined {
+  return normalizedOwner(owner) ?? undefined
+}
+
+export function clearStaleBrowserProfileSearch(_owner?: SessionRouteOwner | null): boolean {
+  return false
+}
+`
+}

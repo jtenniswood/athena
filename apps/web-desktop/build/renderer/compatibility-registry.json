@@ -1003,7 +1003,6 @@
     "bypassImporters": [
       "/upstream/browser-titlebar.tsx",
       "/upstream/browser-statusbar.tsx",
-      "/desktop/src/app/contrib/wiring.tsx",
       "/desktop/src/app/redesign/portal-conversation-header.tsx"
     ]
   },
@@ -4134,5 +4133,27 @@
     "sourceRoot": "renderer",
     "inputHash": "02998b20cbb197ca4afe8470f8ed0ce2341cf16da3315b2e5487883ef4d8fa5a",
     "outputHash": "691221d7a215302d24fb13b42b6b42b172b92131ff5364110acca884671e1ba7"
+  },
+  {
+    "name": "athena-profile-route-ownership",
+    "kind": "browser-transform",
+    "order": 20,
+    "module": "lib/browser-session-url.ts",
+    "reason": "Preserve the tab-level profile filter independently of the conversation owner in the hash route.",
+    "owner": "apps/web-desktop/build/renderer/transforms/host.ts",
+    "tests": [
+      {
+        "file": "tests/browser/session-routing.spec.mjs",
+        "scenario": "owned routes survive profile filtering and browser history"
+      }
+    ],
+    "removal": "Remove when the renderer can keep separate tab profile and conversation owners.",
+    "handlers": [
+      "keepAthenaProfileRoute"
+    ],
+    "sourceHash": "624b538aefd5d101eac0068a7acc538d2ba80b78d75828ed39fe6c753186e6e5",
+    "sourceRoot": "renderer",
+    "inputHash": "624b538aefd5d101eac0068a7acc538d2ba80b78d75828ed39fe6c753186e6e5",
+    "outputHash": "e56ddaf92d9dac112f37c7672b1842ce503ef7ec88f0e7ed0ff9d4fe49d6f7b0"
   }
 ]

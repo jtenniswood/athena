@@ -105,7 +105,7 @@ export {
   useBrowserRosterSelection
 } from './transforms/roster'
 import {
-  keepAthenaShell, useBrowserMessagingPresentation,
+  keepAthenaProfileRoute, keepAthenaShell, useBrowserMessagingPresentation,
   useBrowserStylesheetOwner,
   useBrowserErrorFallback,
   useBrowserConnectingVisual,
@@ -282,7 +282,7 @@ export function previewBrowserTransform(code: string, id: string, root: string, 
 
 function renderBrowserTransform(code: string, root: string, entry: NonNullable<ReturnType<typeof browserTransformEntry>>): string {
   const handlers: Record<string, (source: string) => string> = {
-    keepAthenaShell,
+    keepAthenaProfileRoute, keepAthenaShell,
     useBrowserSelectedSessionOwner, keepBrowserRenameProfile, scopeBrowserSessionTitles, scopeBrowserProjectTitles,
     useBrowserOwnedSessionRpc: source => useBrowserOwnedSessionRpc(source, root),
     exposeBrowserTimelineHistoryOwner,
