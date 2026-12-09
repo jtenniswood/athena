@@ -85,6 +85,7 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
     const configProfile = params.profile || profile
     if (method === 'config.set' && ['approvals.mode', 'approval_mode', 'display.in_app_tips', 'display.in_app_tours', 'display.message_reactions'].includes(params.key)) return config.set(configProfile, params.key, params.value)
     if (method === 'config.get' && ['approvals.mode', 'approval_mode'].includes(params.key)) return { value: config.read(configProfile).approvals.mode }
+    if (method === 'config.get' && params.key === 'busy') return { value: config.read(configProfile).display.busy_input_mode ?? 'queue' }
     if (method === 'config.get' && params.key === 'full') return { config: config.read(configProfile) }
     // Explicit optional startup probes from the pinned renderer. These have no
     // provider, running process, local pet, or speech service in the fixture.
@@ -126,6 +127,7 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
       return session
     }
     if (method === 'session.resume' || method === 'session.activate') return snapshot(id)
+    if (method === 'session.worktrees' && sessions.has(params.session_id)) return { worktrees: [] }
     if (method === 'session.usage') return { calls: 1, input: 48, output: 120, total: 168 }
     if (method === 'session.context_breakdown') return { context_used: 168, context_max: 128000, context_estimated: true, categories: [] }
     if (method === 'projects.tree') return { projects: [], active_id: null, scoped_session_ids: [] }
@@ -191,6 +193,8 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
       if (req.method === 'GET' && pathname === '/api/config/schema') return send(config.schema())
       if (req.method === 'GET' && pathname === '/api/config') return send(config.read(url.searchParams.get('profile') || 'default', url.searchParams.get('include_defaults') !== 'false'))
       if (req.method === 'PUT' && pathname === '/api/config') return send(config.write(parsed.profile || url.searchParams.get('profile') || 'default', parsed.config))
+      if (req.method === 'GET' && pathname === '/api/actions/hermes-update/status') return send({ name: 'hermes-update', running: false, pid: null, exit_code: null, lines: [] })
+      if (req.method === 'GET' && pathname === '/api/config/issues') return send({ issues: [] })
       if (req.method === 'GET' && pathname === '/api/env') return send({})
       if (pathname === '/api/audio/voice-live/status') return send({ mode: 'chained', available: false, reason: 'Synthetic fixture has no voice service', model: '', voice: '' })
       if (pathname === '/api/audio/elevenlabs/voices') return send({ voices: [] })

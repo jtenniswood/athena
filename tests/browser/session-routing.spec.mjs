@@ -216,7 +216,7 @@ test('owned routes survive profile filtering and browser history', async ({ page
   expect((await popup.evaluate(() => window.hermesDesktop.getConnection())).profile).toBe('writer')
   await popup.getByRole('button', { name: 'All profiles', exact: true }).click()
   await popup.getByRole('button', { name: 'Plan a calmer working week', exact: true }).click()
-  await expect(popup).toHaveURL(/#\/preview-week$/)
+  await expect(popup).toHaveURL(/\?profile=writer#\/preview-week\?connection=web-single&profile=default$/)
   await editor(popup).fill('Other conversation draft')
   await popup.goBack()
   await expect(popup.getByText('research copied transcript', { exact: true })).toBeVisible()
