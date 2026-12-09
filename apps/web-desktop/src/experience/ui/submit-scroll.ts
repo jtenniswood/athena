@@ -10,6 +10,17 @@ function latestUserMessage(viewport: HTMLElement): HTMLElement | null {
   return messages.item(messages.length - 1) ?? null
 }
 
+function addsUserMessage(record: MutationRecord): boolean {
+  for (const node of record.addedNodes) {
+    if (node instanceof Element && (node.matches(USER_MESSAGE) || node.querySelector(USER_MESSAGE))) return true
+  }
+  return false
+}
+
+function promptText(prompt: HTMLElement) {
+  return (prompt.querySelector('[data-slot="aui_user-message-text"]') ?? prompt).textContent
+}
+
 function viewportScale(viewport: HTMLElement): number {
   return viewport.getBoundingClientRect().height / viewport.offsetHeight || 1
 }
@@ -24,7 +35,6 @@ function reserveResponseSpace(viewport: HTMLElement, content: HTMLElement, promp
 
   let turn = initialTurn
   let previousMinHeight = turn.style.minHeight
-  const promptText = (element: HTMLElement) => (element.querySelector('[data-slot="aui_user-message-text"]') ?? element).textContent
   const submittedText = promptText(prompt)
   const resize = () => {
     if (!turn.isConnected || viewport.clientHeight === 0) return
@@ -45,8 +55,11 @@ function reserveResponseSpace(viewport: HTMLElement, content: HTMLElement, promp
     if (turn.style.minHeight !== minimum) turn.style.minHeight = minimum
   }
   const sizes = new ResizeObserver(resize)
-  const changes = new MutationObserver(() => {
+  const changes = new MutationObserver(records => {
     if (!viewport.isConnected) { dispose(); return }
+    // Streaming markdown adds nodes throughout the reply. Only a new prompt
+    // or removal of the reserved one can change which turn owns the space.
+    if (content.contains(prompt) && !records.some(addsUserMessage)) return
     const latest = latestUserMessage(viewport)
     if (!latest || latest === prompt) return
 
@@ -116,7 +129,7 @@ function installConversationSubmitScroll(surfaceId: string, viewport: HTMLElemen
 
     if (!viewport.isConnected || !viewport.getClientRects().length) return
     const prompt = latestUserMessage(viewport)
-    if (!prompt || (prompt.querySelector('[data-slot="aui_user-message-text"]') ?? prompt).textContent !== detail.text) return
+    if (!prompt || promptText(prompt) !== detail.text) return
 
     clearPending()
     space?.dispose()

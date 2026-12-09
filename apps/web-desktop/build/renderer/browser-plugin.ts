@@ -231,25 +231,6 @@ export function browserPlugin(root: string): Plugin {
       }
       assertBrowserRoot(root)
     },
-    async resolveId(source, importer) {
-      const virtual = registry.find(entry => entry.kind === 'virtual-module' && entry.specifier === source)
-      if (virtual) return path.join(sourceRoot, virtual.module!)
-      const normalizedImporter = importer?.replaceAll('\\', '/').split('?')[0]
-      const replacements = registry.filter(entry => entry.kind === 'replacement' && entry.owner.endsWith('/browser-plugin.ts') &&
-        (!entry.importers || entry.importers.some(module => normalizedImporter?.endsWith('/desktop/src/' + module))))
-      if (replacements.some(entry => entry.bypassImporters?.some(suffix => importer?.replaceAll('\\', '/').endsWith(suffix)))) return null
-      const stem = source.replace(/\.tsx?$/, '')
-      if (!replacements.some(entry => {
-        const parts = entry.module!.replace(/\.tsx?$/, '').split('/')
-        const names = parts.at(-1) === 'index' ? [parts.at(-2)!, parts.slice(-2).join('/')] : [parts.at(-1)!]
-        return entry.specifier === source || names.some(name => stem === name || stem.endsWith('/' + name))
-      })) return null
-      const resolved = await this.resolve(source, importer, { skipSelf: true })
-      const id = resolved?.id.replaceAll('\\', '/')
-      const replacement = replacements.find(entry => id?.endsWith('/desktop/src/' + entry.module))
-      if (replacement) return path.join(root, replacement.replacement!)
-      return null
-    },
     transform(code, id) {
       return applyBrowserTransform(code, id, root, 20)
     }
@@ -265,11 +246,13 @@ function applyBrowserTransform(code: string, id: string, root: string, order: nu
   const entry = browserTransformEntry(id, order)
   if (!entry) return null
   const digest = (value: string) => createHash('sha256').update(root ? value.replaceAll(root, '<web-root>') : value).digest('hex')
-  if (digest(code) === entry.outputHash) return { code, map: null }
-  if (digest(code) !== entry.inputHash) throw new Error(`Browser compatibility changed: ${entry.name} (${entry.module}). Review this registry entry.`)
+  const inputHash = digest(code)
+  if (inputHash === entry.outputHash) return { code, map: null }
+  if (inputHash !== entry.inputHash) throw new Error(`Browser compatibility changed: ${entry.name} (${entry.module}). Review this registry entry.`)
   const output = renderBrowserTransform(code, root, entry)
-  if (digest(output) !== entry.outputHash) {
-    throw new Error(`Incomplete browser compatibility transform: ${entry.name} (expected ${entry.outputHash}, got ${digest(output)})`)
+  const outputHash = digest(output)
+  if (outputHash !== entry.outputHash) {
+    throw new Error(`Incomplete browser compatibility transform: ${entry.name} (expected ${entry.outputHash}, got ${outputHash})`)
   }
   return { code: output, map: null }
 }

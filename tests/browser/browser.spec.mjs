@@ -71,10 +71,10 @@ const openNavigation = async page => {
   await page.getByRole('button', { name: /^(Open navigation|Back to home|Back to chat history)$/ }).click()
   await expect(page.locator('.browser-navigation.is-open')).toBeVisible()
   await expect(page.getByRole('main', { name: 'Conversation and workspace' })).toBeHidden()
-  await expect(page.getByRole('dialog', { name: 'Navigation' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Back to chat', exact: true })).toBeFocused()
-  // Let the full-page transition finish before measuring touch targets.
-  await page.waitForTimeout(200)
+  const drawer = page.getByRole('dialog', { name: 'Navigation' })
+  await expect(drawer).toBeVisible()
+  await expect(drawer).toBeFocused()
+  await drawer.evaluate(node => Promise.all(node.getAnimations().map(animation => animation.finished)))
 }
 const settingsTrigger = async page => {
   for (const dismiss of await page.getByRole('button', { name: 'Dismiss notification', exact: true }).all()) await dismiss.click()
@@ -1360,14 +1360,14 @@ test('short touch landscape uses phone surfaces while a taller touch tablet keep
   await expect(editor(phone)).toBeVisible()
   await openNavigation(phone)
   expect(await phone.locator('.browser-navigation').boundingBox()).toMatchObject({ x: 0, y: 0, width: 844, height: 390 })
-  await phone.getByRole('button', { name: 'Back to chat', exact: true }).tap()
+  await phone.getByRole('button', { name: 'Plan a calmer working week', exact: true }).tap()
   await phone.getByRole('button', { name: 'Chat actions', exact: true }).tap()
-  const menu = phone.locator('[data-slot="dropdown-menu-content"]:visible').last()
+  const menu = phone.getByRole('dialog', { name: 'Chat actions', exact: true })
   await expect(menu).toBeVisible()
+  await expect.poll(() => menu.evaluate(node => node.getBoundingClientRect().bottom)).toBe(390)
   const menuBounds = await menu.boundingBox()
   expect(menuBounds.x).toBe(0)
   expect(menuBounds.width).toBe(844)
-  expect(menuBounds.y + menuBounds.height).toBe(390)
   await phone.keyboard.press('Escape')
   await phoneContext.close()
 
@@ -2673,9 +2673,13 @@ for (const width of [390, 820, 1440]) {
       await expect(page.getByRole('navigation', { name: 'Settings categories' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Appearance', exact: true })).toBeFocused()
       await page.getByRole('button', { name: 'AI Connections', exact: true }).click()
-      const providerCategories = page.getByRole('navigation', { name: 'AI Connections categories' })
-      await providerCategories.getByRole('button', { name: 'API keys', exact: true }).click()
-      await expect(providerCategories.getByRole('button', { name: 'API keys', exact: true })).toHaveAttribute('aria-current', 'page')
+      // With no OAuth accounts the renderer opens API keys directly.
+      const providers = frame.getByRole('main', { name: 'AI Connections' })
+      await expect(providers.getByText('No provider API keys available.', { exact: true })).toBeVisible()
+      const research = providers.getByRole('button', { name: 'Research', exact: true })
+      await research.click()
+      await expect(research).toHaveAttribute('aria-pressed', 'true')
+      await expect(providers.getByText('No provider API keys available.', { exact: true })).toBeVisible()
     } else {
       await expect(page.getByRole('navigation', { name: 'Settings categories' })).toBeVisible()
       await expect(page.locator('.browser-settings-detail')).toBeVisible()
@@ -3630,9 +3634,11 @@ for (const scenario of [
         const bounds = button.getBoundingClientRect(), glyph = icon?.getBoundingClientRect()
         return { width: bounds.width, height: bounds.height, icon: glyph?.width, centered: glyph ? Math.abs(glyph.x + glyph.width / 2 - bounds.x - bounds.width / 2) < 1 && Math.abs(glyph.y + glyph.height / 2 - bounds.y - bounds.height / 2) < 1 : false }
       }))
-      expect(controls).toHaveLength(2)
+      // Compact chats expose Archive alongside navigation and chat actions.
+      expect(controls).toHaveLength(compact ? 3 : 2)
+      const buttonSize = hasTouch ? Math.max(36 * scale / 100, 44) : 28 * scale / 100
       for (const control of controls) {
-        expect(control.width).toBeCloseTo(Math.max(36 * scale / 100, hasTouch ? 44 : 0), 0)
+        expect(control.width).toBeCloseTo(buttonSize, 0)
         expect(control.height).toBeCloseTo(control.width, 0)
         expect(control.icon).toBeCloseTo(16 * scale / 100, 0)
         expect(control.centered).toBe(true)
@@ -3651,7 +3657,7 @@ for (const scenario of [
       })
       expect(appearance.background).not.toBe('rgba(0, 0, 0, 0)')
       expect(appearance.width).toBeGreaterThan(0)
-      expect(appearance.rowHeight).toBeCloseTo(hasTouch ? 44 : 24 * scale / 100, 0)
+      expect(appearance.rowHeight).toBeCloseTo(hasTouch ? 44 : 28 * scale / 100, 0)
       const bounds = await actions.boundingBox()
       expect(bounds.x).toBeGreaterThanOrEqual(-1)
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width + 1)
