@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef } from 'react'
+import { isMobileBrowser } from './use-compact-browser'
 
 const restoredFocus = new WeakSet<HTMLElement>()
 
 /** Mobile chat selection should not open the on-screen keyboard implicitly. */
 export function browserShouldSkipAutomaticComposerFocus() {
-  return window.matchMedia('(pointer: coarse)').matches &&
-    window.matchMedia('(width < 48rem), (pointer:coarse) and (max-height:27rem)').matches
+  return isMobileBrowser()
 }
 
 /** Close the on-screen keyboard when a mobile user selects another chat. */

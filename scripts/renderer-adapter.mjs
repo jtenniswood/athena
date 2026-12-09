@@ -69,18 +69,28 @@ export function createRendererAdapter(root = path.join(repositoryRoot, 'apps/web
     const alias = roots.find(root => normalized.startsWith(root.actual + '/'))
     return alias ? alias.logical + normalized.slice(alias.actual.length) : normalized
   }
-  const virtual = specifier => {
-    const entry = registry.find(entry => entry.kind === 'virtual-module' && entry.specifier === specifier)
-    return entry ? path.resolve(root, '../desktop/src', entry.module) : null
-  }
+  // Index the reviewed policy once per adapter. A module can have several
+  // ordered replacements with different importer scopes.
+  const virtualModules = new Map(registry.filter(entry => entry.kind === 'virtual-module')
+    .map(entry => [entry.specifier, path.resolve(root, '../desktop/src', entry.module)]))
+  const replacements = Map.groupBy(
+    registry.filter(entry => entry.kind === 'replacement').sort((a, b) => a.order - b.order),
+    entry => entry.module
+  )
+  const virtual = specifier => virtualModules.get(specifier) ?? null
   const replacement = (id, importer) => {
-    const resolved = logicalId(id), owner = importer ? logicalId(importer) : ''
-    const entry = registry.filter(entry => entry.kind === 'replacement').sort((a, b) => a.order - b.order).find(entry =>
-      resolved.endsWith('/desktop/src/' + entry.module) &&
-      (!entry.importers || entry.importers.some(module => owner.endsWith('/desktop/src/' + module))) &&
+    const resolved = logicalId(id)
+    const prefix = '/desktop/src/'
+    const start = resolved.lastIndexOf(prefix)
+    if (start < 0) return id
+    const candidates = replacements.get(resolved.slice(start + prefix.length))
+    if (!candidates) return id
+
+    const owner = importer ? logicalId(importer) : ''
+    const entry = candidates.find(entry =>
+      (!entry.importers || entry.importers.some(module => owner.endsWith(prefix + module))) &&
       !entry.bypassImporters?.some(suffix => owner.endsWith(suffix)))
-    if (entry) return path.resolve(root, entry.replacement)
-    return id
+    return entry ? path.resolve(root, entry.replacement) : id
   }
   const alias = specifier => {
     for (const entry of aliases) {
