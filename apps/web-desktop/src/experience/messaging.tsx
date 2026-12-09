@@ -27,7 +27,7 @@ export function BrowserMessagingLayout({ children }: { children: ReactNode }) {
   return <div className="browser-messaging-layout">{children}</div>
 }
 
-export function BrowserMessagingList({ children, empty }: { children: ReactNode; empty: boolean }) {
+export function BrowserMessagingList({ children, empty = false }: { children: ReactNode; empty?: boolean }) {
   return <aside className="browser-messaging-list" aria-label="Messaging platforms">
     <div className="browser-messaging-list-heading">Platforms</div>
     <div className="browser-messaging-list-scroll">

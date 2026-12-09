@@ -27,7 +27,8 @@
   "include": [
     "src",
     "vite.config.ts",
-    "build/renderer"
+    "build/renderer",
+    "../desktop/src/vite-env.d.ts"
   ],
   "exclude": [
     "../desktop/src/debug/**",

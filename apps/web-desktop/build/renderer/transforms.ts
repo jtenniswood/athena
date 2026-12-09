@@ -67,7 +67,7 @@ function rewrite(code: string, id: string): { code: string; map: null } | null {
 `
       return { code: code.slice(0, start) + route + code.slice(start), map: null }
     }
-    if (normalizedId.endsWith('/desktop/src/components/assistant-ui/thread/assistant-message.tsx') || normalizedId.endsWith('/desktop/src/components/assistant-ui/thread/use-message-reactions.ts')) {
+    if (normalizedId.endsWith('/desktop/src/components/assistant-ui/thread/assistant-message.tsx') || normalizedId.endsWith('/desktop/src/components/assistant-ui/thread/use-message-reactions.ts') || normalizedId.endsWith('/desktop/src/components/assistant-ui/tool/tool-step.ts')) {
       return { code: redirectAssistantRuntimeHooks(code), map: null }
     }
     if (normalizedId.endsWith('/desktop/src/app/chat/composer/status-stack/session-control-goal.tsx')) {
@@ -171,9 +171,9 @@ ${switchTarget}`)
       const appliedTarget = 'desktop.onConnectionApplied?.(detail => void softSwitch(detail))'
       if (patched.split(appliedTarget).length !== 2) throw new Error('Browser connection completion no longer matches gateway boot')
       patched = patched.replace(appliedTarget, 'desktop.onConnectionApplied?.(detail => softSwitch(detail))')
-      const importTarget = 'type GatewayReconnectOptions, reconnectGateway, registerGatewayReconnect'
+      const importTarget = '  reconnectGateway,\n  registerGatewayReconnect,'
       if (patched.split(importTarget).length !== 2) throw new Error('Browser reconnect imports no longer match gateway boot')
-      patched = patched.replace(importTarget, 'type GatewayReconnectOptions, reconnectGateway, reconnectGatewayAfterPending, registerGatewayReconnect')
+      patched = patched.replace(importTarget, '  reconnectGateway,\n  reconnectGatewayAfterPending,\n  registerGatewayReconnect,')
       return { code: patched, map: null }
     }
     if (normalizedId.endsWith('/desktop/src/components/boot-failure-overlay.tsx')) {

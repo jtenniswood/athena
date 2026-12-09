@@ -20,6 +20,16 @@ export const TITLEBAR_FIXED_TOOLS = {
   sidebar: {}
 } satisfies Record<string, Tiered>
 
+type FixedToolId = keyof typeof TITLEBAR_FIXED_TOOLS
+export type BandToolId = FixedToolId | 'agent-settings' | 'history-back' | 'history-forward'
+
+const bandTools: Record<BandToolId, Tiered> = {
+  ...TITLEBAR_FIXED_TOOLS,
+  'agent-settings': {},
+  'history-back': {},
+  'history-forward': {}
+}
+
 const codec: Codec<TitlebarAppActionsSide> = {
   decode: raw => (raw === 'left' || raw === 'right' ? raw : TITLEBAR_APP_ACTIONS_DEFAULT),
   encode: value => value
@@ -40,14 +50,15 @@ export function titlebarAppActionsClusterCounts(
   side: TitlebarAppActionsSide,
   leftExtras = 0,
   rightExtras = 0,
-  mode: InterfaceMode = DEFAULT_INTERFACE_MODE
+  mode: InterfaceMode = DEFAULT_INTERFACE_MODE,
+  bandHidden?: ReadonlySet<BandToolId>
 ): { left: number; right: number } {
   const isShown = shownInMode(mode)
-  const appActionIds: (keyof typeof TITLEBAR_FIXED_TOOLS)[] = ['settings', 'layout']
-  const rightFixedIds: (keyof typeof TITLEBAR_FIXED_TOOLS)[] = ['flip-panes', 'right-sidebar']
-  const sidebar = 1
-  const appActions = appActionIds.filter(id => isShown(TITLEBAR_FIXED_TOOLS[id])).length
-  const rightFixed = rightFixedIds.filter(id => isShown(TITLEBAR_FIXED_TOOLS[id])).length
+  const count = (ids: readonly BandToolId[]) =>
+    ids.filter(id => !bandHidden?.has(id) && isShown(bandTools[id])).length
+  const sidebar = bandHidden ? count(['history-back', 'history-forward', 'sidebar']) : 1
+  const appActions = bandHidden ? 0 : count(['settings', 'layout'])
+  const rightFixed = count(bandHidden ? ['flip-panes', 'right-sidebar', 'agent-settings'] : ['flip-panes', 'right-sidebar'])
 
   return side === 'left'
     ? { left: sidebar + appActions + leftExtras, right: rightFixed + rightExtras }

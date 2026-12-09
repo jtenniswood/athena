@@ -17,8 +17,8 @@ export function useBrowserArchiveUndo(source: string, root: string): string {
   ])
   source = source.slice(0, start) + archive + source.slice(end)
   source = replaceBrowserContract(source, [
-    ['        await setSessionArchived(storedSessionId, true, profile)', `        const offerUndo = prepareBrowserArchiveUndo(storedSessionId, profile, archived)
-        const result = await setSessionArchived(storedSessionId, true, profile)
+    ['        await setSessionArchived(storedSessionId, true, sessionOwnerRouteFromRow(archived) ?? profile)', `        const offerUndo = prepareBrowserArchiveUndo(storedSessionId, profile, archived)
+        const result = await setSessionArchived(storedSessionId, true, sessionOwnerRouteFromRow(archived) ?? profile)
         if (!result.ok) throw new Error('Gateway did not confirm the archive')`],
     ["        notify({ durationMs: 2_000, kind: 'success', message: copy.archived })", '        offerUndo()']
   ])

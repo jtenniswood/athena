@@ -18,6 +18,7 @@ function harness({ all = true, profiles = ['default', 'research'], order = ['res
     readHiddenProfiles: () => hidden,
     WEB_CONNECTION_ID: 'web-single',
     $newChatRoute: { set: value => calls.push(['route', value]) },
+    captureNewChatSource() {},
     pinNewChatProfile: name => calls.push(['pin', name]),
     ensureGatewayAgent: (connection, profile) => {
       calls.push(['open', connection, profile])
@@ -51,7 +52,7 @@ test('single-profile sessions and unavailable enabled profiles retain their exis
 test('a failed default-profile activation reports the error without discarding the captured owner', async () => {
   const { prepare, calls } = harness({ fail: true })
   prepare()
-  await Promise.resolve()
+  await new Promise(resolve => setImmediate(resolve))
   assert.equal(calls[1][1].profile, 'research')
   assert.equal(calls.at(-1)[0], 'error')
 })

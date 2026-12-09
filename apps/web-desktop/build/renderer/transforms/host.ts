@@ -5,7 +5,7 @@ export function useBrowserMessagingPresentation(source: string, root: string): s
   const owner = JSON.stringify(path.join(root, 'src/experience/messaging'))
   return replaceBrowserContract(source, [
     ["import { DetailColumn, ListColumn, MasterDetail } from '../master-detail'", `import { BrowserMessagingDetail as DetailColumn, BrowserMessagingList as ListColumn, BrowserMessagingLayout as MasterDetail, BrowserMessagingShell as PageSearchShell } from ${owner}`],
-    ["import { PageSearchShell } from '../page-search-shell'\n", ''],
+    ["import { PageSearchShell, PageStickyControls } from '../page-search-shell'\n", "import { PageStickyControls } from '../page-search-shell'\n"],
     ['              <ListColumn>', '              <ListColumn empty={visiblePlatforms.length === 0}>'],
     ['      onClick={onSelect}\n      type="button"', '      data-browser-messaging-platform={platform.id}\n      aria-current={active ? \'true\' : undefined}\n      onClick={onSelect}\n      type="button"'],
     ['        <span className="truncate text-[length:var(--conversation-text-font-size)] font-normal">{platform.name}</span>', '<span className="browser-messaging-platform-label"><span>{platform.name}</span><span>{stateLabel(platform.state, t.messaging)}</span></span>'],
@@ -109,4 +109,10 @@ export function omitBrowserDesktopTips(source: string): string {
     ["import { TipHost } from '@/components/tips'\n", ''],
     ["    {!isHudWindow() && !isBrowserWindow() && <TipHost />}\n", '']
   ])
+}
+
+/** Athena provides its own shell, including the built-in navigation. */
+export function keepAthenaShell(source: string): string {
+  const target = '  return enabled ? (forced ?? choice) !== false : forced === true'
+  return replaceBrowserContract(source, [[target, '  return false']])
 }

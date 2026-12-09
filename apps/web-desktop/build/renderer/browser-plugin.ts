@@ -23,7 +23,6 @@ import {
   useBrowserProfileScopeTabs,
   filterBrowserSettingsSearch,
   filterBrowserSettingsPalette,
-  removeBrowserPetAvatarTab,
   removeBrowserPetSlashCommands,
   trackBrowserSettingsSaves,
   useBrowserSettingsFrame,
@@ -45,7 +44,6 @@ export {
   useBrowserProfileScopeTabs,
   filterBrowserSettingsSearch,
   filterBrowserSettingsPalette,
-  removeBrowserPetAvatarTab,
   removeBrowserPetSlashCommands,
   trackBrowserSettingsSaves,
   useBrowserSettingsFrame,
@@ -107,7 +105,7 @@ export {
   useBrowserRosterSelection
 } from './transforms/roster'
 import {
-  useBrowserMessagingPresentation,
+  keepAthenaShell, useBrowserMessagingPresentation,
   useBrowserStylesheetOwner,
   useBrowserErrorFallback,
   useBrowserConnectingVisual,
@@ -156,7 +154,6 @@ import {
   scopeBrowserStorage,
   filterBrowserNarrowNavigation,
   closeBrowserWorkspacePanels,
-  exportBrowserStatusbarItem,
   useBrowserProjectDeleteOwner,
   filterBrowserSessionMenu,
   useBrowserSessionReordering,
@@ -181,7 +178,6 @@ export {
   scopeBrowserStorage,
   filterBrowserNarrowNavigation,
   closeBrowserWorkspacePanels,
-  exportBrowserStatusbarItem,
   useBrowserProjectDeleteOwner,
   filterBrowserSessionMenu,
   useBrowserSessionReordering,
@@ -286,6 +282,7 @@ export function previewBrowserTransform(code: string, id: string, root: string, 
 
 function renderBrowserTransform(code: string, root: string, entry: NonNullable<ReturnType<typeof browserTransformEntry>>): string {
   const handlers: Record<string, (source: string) => string> = {
+    keepAthenaShell,
     useBrowserSelectedSessionOwner, keepBrowserRenameProfile, scopeBrowserSessionTitles, scopeBrowserProjectTitles,
     useBrowserOwnedSessionRpc: source => useBrowserOwnedSessionRpc(source, root),
     exposeBrowserTimelineHistoryOwner,
@@ -333,7 +330,6 @@ function renderBrowserTransform(code: string, root: string, entry: NonNullable<R
     keepBrowserMessageBubblesSolid,
     hideBrowserLocalProjectDirectory,
     useBrowserArchivedSessionsTable: source => useBrowserArchivedSessionsTable(source, root),
-    removeBrowserPetAvatarTab,
     removeBrowserPetSlashCommands,
     filterBrowserSettingsSearch: source => filterBrowserSettingsSearch(source, root),
     filterBrowserSettingsPalette: source => filterBrowserSettingsPalette(source, root),
@@ -350,7 +346,7 @@ function renderBrowserTransform(code: string, root: string, entry: NonNullable<R
     scopeBrowserStorage, filterBrowserNarrowNavigation: source => filterBrowserNarrowNavigation(source, root), closeBrowserWorkspacePanels,
     useBrowserProjectDeleteOwner: source => useBrowserProjectDeleteOwner(source, root),
     useBrowserProjectCreateOwner, useBrowserProjectDialogOwner: source => useBrowserProjectDialogOwner(source, root),
-    exportBrowserStatusbarItem, filterBrowserActivityToasts,
+    filterBrowserActivityToasts,
     removeBrowserNewBotChatAction, removeBrowserOpenBotChatAction,
     useBrowserBotsPullRefresh: source => useBrowserBotsPullRefresh(source, root),
     useBrowserMicrophoneCapture, useBrowserComposerLayoutWidth,

@@ -5,7 +5,7 @@ export function useBrowserRosterDialogFocus(source: string, root: string): strin
   const owner = JSON.stringify(path.join(root, 'src/experience/ui/dialog-focus'))
   const targets = [
     ['export function GroupDialog({ bot, onClose, onCreated }: GroupDialogProps) {', 'true', '      <DialogContent className="max-w-sm">', '      <DialogContent className="max-w-sm" data-browser-bot-dialog="section" onCloseAutoFocus={browserReturnFocus}>'],
-    ['export function EditProfileDialog({ bot, open, onClose }: EditProfileDialogProps) {', 'open', '      <DialogContent\n', '      <DialogContent\n        data-browser-bot-dialog={advanced ? \'advanced\' : \'section\'}\n        onCloseAutoFocus={browserReturnFocus}\n'],
+    ['export function EditProfileDialog({ bot, open, onClose }: EditProfileDialogProps) {', 'open', '      <DialogContent className={AGENT_DIALOG_CLASS}>', '      <DialogContent\n        className={AGENT_DIALOG_CLASS}\n        data-browser-bot-dialog={advanced ? \'advanced\' : \'section\'}\n        onCloseAutoFocus={browserReturnFocus}\n      >'],
     ['}: ConfirmDialogProps) {', 'open', '      <DialogContent\n', '      <DialogContent\n        data-browser-bot-dialog="confirm"\n        onCloseAutoFocus={browserReturnFocus}\n']
   ]
   const target = targets.find(([start]) => source.includes(start))
@@ -21,7 +21,7 @@ export function useBrowserBotDialogFocus(source: string, root: string): string {
   const changes = [
     ['export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: CreateAgentDialogProps) {', 'export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: CreateAgentDialogProps) {\n  const browserReturnFocus = useBrowserDialogReturnFocus(open)'],
     ['export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }: CreateGroupChatDialogProps) {', 'export function CreateGroupChatDialog({ open, roster, onClose, onCreated, seed }: CreateGroupChatDialogProps) {\n  const browserReturnFocus = useBrowserDialogReturnFocus(open)'],
-    ['      <DialogContent\n', '      <DialogContent\n        data-browser-bot-dialog={advanced ? \'advanced\' : \'create\'}\n        onCloseAutoFocus={browserReturnFocus}\n'],
+    ['      <DialogContent className={AGENT_DIALOG_CLASS}>', '      <DialogContent\n        className={AGENT_DIALOG_CLASS}\n        data-browser-bot-dialog={advanced ? \'advanced\' : \'create\'}\n        onCloseAutoFocus={browserReturnFocus}\n      >'],
     ['      <DialogContent className="max-w-md">', '      <DialogContent className="max-w-md" data-browser-bot-dialog="group" onCloseAutoFocus={browserReturnFocus}>']
   ]
   for (const [before, after] of changes) {
@@ -33,7 +33,7 @@ export function useBrowserBotDialogFocus(source: string, root: string): string {
 
 export function useBrowserSectionDialogFocus(source: string, root: string): string {
   const owner = JSON.stringify(path.join(root, 'src/experience/ui/dialog-focus'))
-  const start = 'export function SectionNameDialog({ initialName, mode, onOpenChange, onSubmit, open }: SectionNameDialogProps) {'
+  const start = '}: SectionNameDialogProps) {'
   const content = '      <DialogContent className="max-w-sm">'
   if (source.split(start).length !== 2 || source.split(content).length !== 2) throw new Error('Browser section dialog focus boundary changed')
   return `import { useBrowserDialogReturnFocus } from ${owner}\n` + source
