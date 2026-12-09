@@ -118,6 +118,41 @@ for (const [width, height, scale, bot] of [[1100, 800, 1, false], [390, 844, 1.2
 }
 
 
+test('streamed reply nodes skip transcript scans and a new prompt releases the previous turn', async ({ page }) => {
+  await page.setViewportSize({ width: 1100, height: 800 })
+  await page.goto(`${origin}/tests/browser/fixtures/submit-scroll.html`)
+  await page.locator('[contenteditable]').fill('A repeated question')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  const turn = page.locator('[data-slot="aui_turn-pair"]').nth(1)
+  await expect.poll(() => turn.evaluate(node => node.style.minHeight)).not.toBe('')
+
+  const scans = await turn.evaluate(async node => {
+    const viewport = node.closest('[data-slot="aui_thread-viewport"]')
+    const reply = node.querySelector('[data-reply]')
+    const query = viewport.querySelectorAll
+    let count = 0
+    viewport.querySelectorAll = function (selector) {
+      count++
+      return query.call(this, selector)
+    }
+    try {
+      for (let i = 0; i < 20; i++) {
+        const part = document.createElement('span')
+        part.textContent = 'Chunk '
+        reply.append(part)
+        await Promise.resolve()
+      }
+      return count
+    } finally {
+      delete viewport.querySelectorAll
+    }
+  })
+  expect(scans).toBe(0)
+  expect(await turn.evaluate(node => node.style.minHeight)).not.toBe('')
+  await page.evaluate(() => window.chats.main.appendPrompt('A repeated question'))
+  await expect.poll(() => turn.evaluate(node => node.style.minHeight)).toBe('')
+})
+
 test('accepted commands and reservations belong to the mounted transcript surface', async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 800 })
   await page.goto(`${origin}/tests/browser/fixtures/submit-scroll.html?multiple=1`)

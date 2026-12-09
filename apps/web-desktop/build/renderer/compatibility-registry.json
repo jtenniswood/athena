@@ -901,7 +901,7 @@
     "order": 10,
     "module": "app/settings/gateway-settings.tsx",
     "reason": "Replace native backend settings with the server-configured gateway surface.",
-    "owner": "apps/web-desktop/build/renderer/overrides.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "tests/browser/safety.spec.mjs",
@@ -931,7 +931,7 @@
     "order": 10,
     "module": "plugins/hermes-bots/roster-pane-toolbar.tsx",
     "reason": "Own browser Bot filters, activity settings, and add controls.",
-    "owner": "apps/web-desktop/build/renderer/overrides.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "scripts/browser.test.mjs",
@@ -949,7 +949,7 @@
     "order": 10,
     "module": "app/shell/approval-mode-menu.tsx",
     "reason": "Own approval presentation and surface confirmed-state failures.",
-    "owner": "apps/web-desktop/build/renderer/overrides.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "tests/browser/interruptions.spec.mjs",
@@ -967,7 +967,7 @@
     "order": 20,
     "module": "app/index.tsx",
     "reason": "Select the browser shell while retaining shared upstream registrations.",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "tests/browser/browser.spec.mjs",
@@ -989,7 +989,7 @@
     "order": 20,
     "module": "app/shell/titlebar-controls.tsx",
     "reason": "Adapt contributed titlebar controls for the browser shell.",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "tests/browser/browser.spec.mjs",
@@ -1012,7 +1012,7 @@
     "order": 20,
     "module": "app/shell/statusbar-controls.tsx",
     "reason": "Hide desktop statusbar chrome while browser controls live in navigation, the composer, and Settings.",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "tests/browser/browser.spec.mjs",
@@ -1600,7 +1600,7 @@
     "order": 20,
     "module": "app/shell/statusbar-controls.tsx",
     "reason": "Expose the original shared statusbar item renderer without re-entering the wrapper replacement.",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "tests/browser/browser.spec.mjs",
@@ -1702,7 +1702,7 @@
     "order": 10,
     "module": "store/session-unread-remote.ts",
     "reason": "Serialize persisted unread writes and prevent obsolete failures from rolling back newer browser intent.",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "tests/browser/interruptions.spec.mjs",
@@ -2434,7 +2434,7 @@
       "components/ui/confirm-dialog.tsx"
     ],
     "reason": "Adapt dialog open state and content props for browser focus restoration and scaled viewport bounds, retaining upstream forms, commands, and primitives.",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "scripts/compatibility-registry.test.mjs",
@@ -2469,7 +2469,7 @@
       "plugins/hermes-bots/user-sections-ui.tsx"
     ],
     "reason": "Expose the browser dialog adapter through the SDK for registered Bot and section forms while retaining upstream SDK commands and controls.",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "tests": [
       {
         "file": "scripts/compatibility-registry.test.mjs",
@@ -2951,7 +2951,7 @@
     "sourceRoot": "renderer",
     "sourceHash": "8cadbe2ab7ac5ecf225650cfb83cfe95fdf8f8be44e2aa02aa2e197ddaf0366e",
     "replacement": "src/upstream/default-session-profile.ts",
-    "owner": "apps/web-desktop/build/renderer/browser-plugin.ts",
+    "owner": "scripts/renderer-adapter.mjs",
     "reason": "Use the first enabled profile in saved order for generic new sessions while preserving explicit profile targets.",
     "tests": [
       {

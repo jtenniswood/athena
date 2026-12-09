@@ -1,26 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { useBrowserSettingsEscapeClose } from '../../upstream/settings-interactions'
 import { OverlayView } from '../../upstream/browser-api'
+import { useCompactBrowser } from '../ui/use-compact-browser'
 import { useBrowserOverlayFocus } from '../ui/overlay-focus'
 import '../ui/fullscreen-overlay.css'
 import './fullscreen-overlay.css'
 
 export type SettingsFrameVariant = 'fullscreen' | 'embedded'
-const queries: Record<SettingsFrameVariant, string> = {
-  fullscreen: '(width < 56rem), (pointer: coarse) and (max-height: 27rem)',
-  embedded: '(width < 48rem), (pointer: coarse) and (max-height: 27rem)'
-}
 
 /** Both frame variants share destination, compact navigation, and focus behavior. */
 export function useSettingsFrame(variant: SettingsFrameVariant, activeIdentity: string) {
   const location = useLocation()
-  const query = queries[variant]
-  const compact = useSyncExternalStore(change => {
-    const media = window.matchMedia(query)
-    media.addEventListener('change', change)
-    return () => media.removeEventListener('change', change)
-  }, () => window.matchMedia(query).matches, () => false)
+  const compact = useCompactBrowser(variant === 'fullscreen' ? '56rem' : '48rem')
   const navigation = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const focus = useRef(false)
