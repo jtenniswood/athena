@@ -21,7 +21,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   plan:
-    runs-on: ubuntu-26.04
+    runs-on: [self-hosted, Linux, X64, athena, runner]
     outputs:
       modes: ${{ steps.matrix.outputs.modes }}
     steps:
@@ -43,7 +43,7 @@ jobs:
       fail-fast: false
       matrix:
         mode: ${{ fromJSON(needs.plan.outputs.modes) }}
-    runs-on: ubuntu-26.04
+    runs-on: [self-hosted, Linux, X64, athena, runner]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
