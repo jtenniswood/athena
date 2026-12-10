@@ -1,10 +1,4 @@
 // Renderer visual primitives and presentation helpers stay at this boundary.
-import { useStore } from '@nanostores/react'
-import { $inboxAvailable } from '@/store/inbox'
-
-export { InboxNavBadge } from '@/app/chat/sidebar/inbox-nav-badge'
-export function useBrowserInboxAvailable() { return useStore($inboxAvailable) }
-
 export type { PageSearchShell } from '@/app/page-search-shell'
 export { ErrorState } from '@/components/ui/error-state'
 export { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, SearchField } from '@hermes/plugin-sdk'

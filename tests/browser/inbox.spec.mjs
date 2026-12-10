@@ -8,10 +8,9 @@ for (const width of [1440, 390]) {
     const mobile = width === 390
     test.use({ viewport: { width, height: 900 }, hasTouch: mobile })
 
-    test('sidebar opens Inbox and Scheduled jobs over the same draft', async ({ page }) => {
+    test('sidebar hides Inbox and preserves drafts when editing Scheduled jobs', async ({ page }) => {
       const app = await createBuiltApplication()
       try {
-        let inboxEmpty = false
         await page.routeWebSocket(/\/api\/ws/, socket => {
           const server = socket.connectToServer()
           socket.onMessage(message => {
@@ -22,8 +21,8 @@ for (const width of [1440, 390]) {
             }
             socket.send(JSON.stringify({
               jsonrpc: '2.0', id: frame.id, result: {
-                unread_count: inboxEmpty ? 0 : 1,
-                items: inboxEmpty ? [] : [{
+                unread_count: 1,
+                items: [{
                   session_id: 'scheduled-inbox-fixture', job_id: 'job-fixture', job_name: 'Morning digest',
                   delivered_at: Math.floor(Date.now() / 1000), preview: 'Scheduled fixture result',
                   unread: true, running: false
@@ -52,12 +51,8 @@ for (const width of [1440, 390]) {
         if (mobile) await page.evaluate(() => window.hermesDesktop.zoom.setPercent(150))
 
         const shortcuts = page.getByRole('navigation', { name: mobile ? 'App shortcuts' : 'App navigation', exact: true })
-        const showShortcuts = async () => {
-          if (mobile) await page.getByRole('button', { name: 'Back to chat history', exact: true }).click()
-        }
-        await showShortcuts()
-        const inbox = shortcuts.getByRole('button', { name: 'Inbox', exact: true })
-        await expect(page.getByRole('button', { name: 'Inbox', exact: true })).toHaveCount(1)
+        if (mobile) await page.getByRole('button', { name: 'Back to chat history', exact: true }).click()
+        await expect(page.getByRole('button', { name: 'Inbox', exact: true })).toHaveCount(0)
         if (mobile) {
           const settings = shortcuts.getByRole('button', { name: 'Settings', exact: true })
           await expect.poll(async () => {
@@ -65,15 +60,6 @@ for (const width of [1440, 390]) {
             return bounds && bounds.x + bounds.width
           }).toBeLessThanOrEqual(width)
         }
-        await expect(inbox.getByRole('status')).toHaveText('1')
-        await inbox.click()
-        await expect(page).toHaveURL(/#\/inbox$/)
-        await expect(page.getByText('Morning digest', { exact: true })).toBeVisible()
-        await page.getByRole('button', { name: 'Close Inbox' }).click()
-        await expect(page).toHaveURL(/#\/preview-week$/)
-        await expect(editor).toHaveText(draft)
-
-        await showShortcuts()
         const scheduledJobs = shortcuts.getByRole('button', { name: 'Scheduled jobs', exact: true })
         await expect(page.getByRole('button', { name: 'Scheduled jobs', exact: true })).toHaveCount(1)
         await scheduledJobs.click()
@@ -84,23 +70,10 @@ for (const width of [1440, 390]) {
         await expect(page).toHaveURL(/#\/preview-week$/)
         await expect(editor).toHaveText(draft)
 
-        await showShortcuts()
-        await scheduledJobs.click()
+        await page.evaluate(() => { window.location.hash = '/scheduled-tasks' })
+        await expect(page.getByRole('heading', { name: 'Scheduled tasks', exact: true })).toBeVisible()
+        await page.evaluate(() => { window.location.hash = '/cron' })
         await expect(page.getByRole('heading', { name: 'Scheduled jobs', exact: true })).toBeVisible()
-        await page.evaluate(() => { window.location.hash = '/inbox' })
-        await expect(page.getByText('Morning digest', { exact: true })).toBeVisible()
-        await page.getByRole('button', { name: 'Close Inbox' }).click()
-        await expect(page).toHaveURL(/#\/preview-week$/)
-        await expect(editor).toBeEditable()
-
-        inboxEmpty = true
-        await showShortcuts()
-        await inbox.click()
-        const inboxPanel = page.locator('[data-overlay-surface]').filter({
-          has: page.getByRole('button', { name: 'Close Inbox', exact: true })
-        })
-        await inboxPanel.getByRole('button', { name: 'Scheduled jobs', exact: true }).click()
-        await expect(page).toHaveURL(/#\/cron$/)
         const job = page.locator('[data-panel-row="job-fixture"]')
         await job.getByRole('button', { name: 'Manage', exact: true }).click()
         await page.getByRole('menuitem', { name: 'Edit cron', exact: true }).click()
@@ -114,6 +87,10 @@ for (const width of [1440, 390]) {
         await page.getByRole('button', { name: 'Close cron', exact: true }).click()
         await expect(page).toHaveURL(/#\/preview-week$/)
         await expect(editor).toHaveText(draft)
+
+        await page.goto(app.origin + '/#/inbox')
+        await expect(page).toHaveURL(/#\/preview-week$/)
+        await expect(page.getByRole('button', { name: 'Close Inbox', exact: true })).toHaveCount(0)
       } finally {
         await app.close()
       }

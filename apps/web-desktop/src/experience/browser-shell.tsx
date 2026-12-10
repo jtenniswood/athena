@@ -6,7 +6,7 @@ import { reorderableRailButton } from './app-rail'
 import { BrowserProfileNavigation } from './profile-navigation'
 import { isAndroidApp } from '../platform/android'
 import { BrowserToolModal } from './tool-modal'
-import { INBOX_ROUTE, KANBAN_ROUTE } from './tool-routes'
+import { KANBAN_ROUTE } from './tool-routes'
 import { MaterialIcon } from '../overrides/material-icons/material-icon'
 import { AppSettingsRegistration, SettingsLink } from './settings-menu'
 import { BrowserToolbarButton } from './ui/toolbar-button'
@@ -21,15 +21,15 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { BrowserSidebarNavigation } from './sidebar-extras'
 import { BrowserSessionsPane } from './sidebar-sections'
 import { installTranscriptPreferences } from './transcript-preferences'
-import { Codicon, CRON_ROUTE, InboxNavBadge, SidebarProvider, useBrowserInboxAvailable, useI18n } from '../upstream/browser-api'
+import { Codicon, CRON_ROUTE, SidebarProvider, useI18n } from '../upstream/browser-api'
 import { BrowserChatActionsMenu } from './chat-actions-menu'
 import { currentPwaUpdate, subscribePwaUpdate, type PwaUpdateNotice } from '../pwa/register'
 
 export function BrowserShell() {
   const { surfaces: { Host } } = useBrowserEngine()
   const { pathname } = useLocation()
-  // Old Usage links would otherwise be interpreted as chat IDs.
-  if (pathname === '/usage' || pathname === '/usage/') return <Navigate to="/" replace />
+  // Redirect bookmarks for retired pages to chat.
+  if (/^\/(?:usage|inbox)\/?$/.test(pathname)) return <Navigate to="/" replace />
   return <SidebarProvider className="browser-provider" style={{ '--sidebar-width': '100%' } as CSSProperties}>
     <Host><BrowserLayout /></Host>
   </SidebarProvider>
@@ -42,9 +42,7 @@ function BrowserLayout() {
   const navigate = useNavigate(), location = useLocation()
   const kanban = location.pathname === KANBAN_ROUTE.path
   const settings = location.pathname === '/settings'
-  const inbox = location.pathname === INBOX_ROUTE.path
   const scheduledJobs = location.pathname === CRON_ROUTE
-  const inboxAvailable = useBrowserInboxAvailable()
   const { t } = useI18n()
   const chatSelected = !kanban && !settings
   const coversWorkspace = engine.navigation.coversWorkspace(location.pathname)
@@ -107,12 +105,6 @@ function BrowserLayout() {
     }}>
     <MaterialIcon symbol="smart_toy" />
   </BrowserToolbarButton>
-  const inboxButton = inboxAvailable ? <BrowserToolbarButton {...railButtonProps}
-    className="relative" tooltip={t.sidebar.nav.inbox} aria-label={t.sidebar.nav.inbox} data-tour="sidebar-nav-inbox"
-    aria-current={inbox ? 'page' : undefined} onClick={() => openRoute(INBOX_ROUTE.path)}>
-    <Codicon name="inbox" />
-    <span className="pointer-events-none absolute -top-0.5 -end-0.5 flex"><InboxNavBadge /></span>
-  </BrowserToolbarButton> : null
   const scheduledJobsButton = <BrowserToolbarButton {...railButtonProps}
     tooltip={t.sidebar.nav.cron} aria-label={t.sidebar.nav.cron} data-tour="sidebar-nav-cron"
     aria-current={scheduledJobs ? 'page' : undefined} onClick={() => openRoute(CRON_ROUTE)}>
@@ -125,13 +117,12 @@ function BrowserLayout() {
     <div className="browser-workspace">
       {!navigation.mobile && <nav id="browser-app-navigation" className="browser-app-navigation" aria-label="App navigation" ref={rail}>
         <img src="/athena.svg" alt="Athena" width={32} height={32} className="shrink-0" draggable={false} />
-        <BrowserProfileNavigation vertical combined={presentationMode} active={chatSelected && !botsSelected && !inbox && !scheduledJobs} onChat={openChat} onActivate={openProfileChat} controls={[
+        <BrowserProfileNavigation vertical combined={presentationMode} active={chatSelected && !botsSelected && !scheduledJobs} onChat={openChat} onActivate={openProfileChat} controls={[
           { key: 'bots', button: botsButton },
           { key: 'kanban', button: <BrowserToolbarButton {...reorderableRailButton} tooltip={KANBAN_ROUTE.label} aria-label={KANBAN_ROUTE.label}
             aria-current={kanban ? 'page' : undefined} onClick={() => { if (!kanban) openRoute(KANBAN_ROUTE.path) }}>
             <MaterialIcon symbol="view_kanban" />
           </BrowserToolbarButton> },
-          { key: 'inbox', button: inboxButton },
           { key: 'cron', button: scheduledJobsButton },
           { key: 'settings', button: <SettingsLink reorderable onOpenRoute={openRoute} triggerRef={navigation.actionsTrigger} active={settings} /> }
         ]} />
@@ -144,7 +135,6 @@ function BrowserLayout() {
           <BrowserToolbarButton tooltip={KANBAN_ROUTE.label} aria-label={KANBAN_ROUTE.label} onClick={() => openRoute(KANBAN_ROUTE.path)}>
             <MaterialIcon symbol="view_kanban" />
           </BrowserToolbarButton>
-          {inboxButton}
           {scheduledJobsButton}
           <SettingsLink onOpenRoute={openRoute} triggerRef={navigation.actionsTrigger} />
         </nav>}

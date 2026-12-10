@@ -1895,7 +1895,7 @@
     "tests": [
       {
         "file": "tests/browser/inbox.spec.mjs",
-        "scenario": "sidebar opens Inbox and Scheduled jobs over the same draft"
+        "scenario": "sidebar hides Inbox and preserves drafts when editing Scheduled jobs"
       }
     ],
     "removal": "Remove when the renderer can exclude Athena overlays from its saved return destination.",
