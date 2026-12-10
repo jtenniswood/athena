@@ -112,6 +112,11 @@ body > [data-radix-popper-content-wrapper] > [data-slot='tooltip-content'] [data
   height: calc(5px * var(--web-ui-scale, 1));
 }
 
+/* Keep the scheduled job form scrollable when display scaling enlarges the dialog. */
+[data-slot='dialog-content']:has(#cron-name) {
+  --dialog-max-h: calc(85dvh / max(1, var(--web-ui-scale, 1)));
+}
+
 /* Fan controls also portal directly to the body. Cancel the document zoom on
    their fixed positioning wrapper so its measured anchor coordinates remain
    aligned with the control that opened it. */

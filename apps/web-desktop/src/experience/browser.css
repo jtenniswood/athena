@@ -186,18 +186,19 @@
 }
 .browser-mobile-titlebar {
   --browser-toolbar-fade-color:var(--web-sidebar);
+  --mobile-titlebar-scale:max(1,var(--web-ui-scale,1));
   position:relative;
   z-index:2;
   display:flex;
   flex-shrink:0;
   align-items:center;
-  gap:var(--web-space-2);
+  gap:calc(var(--web-space-2) / var(--mobile-titlebar-scale));
   min-height:var(--mobile-titlebar-height);
-  padding-inline:var(--web-space-3);
+  padding-inline:calc(var(--web-space-3) / var(--mobile-titlebar-scale));
   pointer-events:none;
 }
-.browser-mobile-titlebar > img { margin-inline-end:auto; }
-.browser-mobile-titlebar > button { pointer-events:auto; }
+.browser-mobile-titlebar > img { margin-inline-end:auto; width:calc(2rem / var(--mobile-titlebar-scale)); height:auto; }
+.browser-mobile-titlebar > button { pointer-events:auto; width:var(--web-touch-target); }
 .browser-mobile-titlebar > button[aria-pressed="true"] { color:var(--web-text); background:var(--web-active); }
 /* Keep the first row and focused controls clear of the fade. Reserve the
    space on the sidebar itself when a notice or navigation precedes the list. */

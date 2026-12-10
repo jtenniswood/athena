@@ -9,10 +9,7 @@ export const BROWSER_TOOL_ROUTES = [
   SCHEDULED_TASKS_ROUTE
 ] as const
 
-// Inbox is exposed by the gateway-aware sidebar rather than the settings launcher.
-const INBOX_ROUTE = { path: '/inbox', label: 'Inbox' } as const
-export const BROWSER_MODAL_ROUTES = [...BROWSER_TOOL_ROUTES, INBOX_ROUTE] as const
-export const BROWSER_PAGE_ROUTES = [...BROWSER_MODAL_ROUTES, KANBAN_ROUTE] as const
+export const BROWSER_PAGE_ROUTES = [...BROWSER_TOOL_ROUTES, KANBAN_ROUTE] as const
 
 export function isBrowserPageRoute(pathname: string) {
   return BROWSER_PAGE_ROUTES.some(route => route.path === pathname)
