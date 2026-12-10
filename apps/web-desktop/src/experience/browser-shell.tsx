@@ -21,15 +21,15 @@ import { Navigate, useLocation, useNavigate } from 'react-router'
 import { BrowserSidebarNavigation } from './sidebar-extras'
 import { BrowserSessionsPane } from './sidebar-sections'
 import { installTranscriptPreferences } from './transcript-preferences'
-import { Codicon, SidebarProvider } from '../upstream/browser-api'
+import { Codicon, CRON_ROUTE, SidebarProvider, useI18n } from '../upstream/browser-api'
 import { BrowserChatActionsMenu } from './chat-actions-menu'
 import { currentPwaUpdate, subscribePwaUpdate, type PwaUpdateNotice } from '../pwa/register'
 
 export function BrowserShell() {
   const { surfaces: { Host } } = useBrowserEngine()
   const { pathname } = useLocation()
-  // Old Usage links would otherwise be interpreted as chat IDs.
-  if (pathname === '/usage' || pathname === '/usage/') return <Navigate to="/" replace />
+  // Redirect bookmarks for retired pages to chat.
+  if (/^\/(?:usage|inbox)\/?$/.test(pathname)) return <Navigate to="/" replace />
   return <SidebarProvider className="browser-provider" style={{ '--sidebar-width': '100%' } as CSSProperties}>
     <Host><BrowserLayout /></Host>
   </SidebarProvider>
@@ -42,6 +42,8 @@ function BrowserLayout() {
   const navigate = useNavigate(), location = useLocation()
   const kanban = location.pathname === KANBAN_ROUTE.path
   const settings = location.pathname === '/settings'
+  const scheduledJobs = location.pathname === CRON_ROUTE
+  const { t } = useI18n()
   const chatSelected = !kanban && !settings
   const coversWorkspace = engine.navigation.coversWorkspace(location.pathname)
   const lastChat = useRef<{ url: string; state: unknown }>({ url: '/', state: null })
@@ -91,7 +93,8 @@ function BrowserLayout() {
     } else openChat()
     profiles.select(profile)
   }
-  const botsButton = <BrowserToolbarButton {...(!navigation.mobile ? reorderableRailButton : {})}
+  const railButtonProps = navigation.mobile ? {} : reorderableRailButton
+  const botsButton = <BrowserToolbarButton {...railButtonProps}
     id="browser-bots-toggle" tooltip={navigation.mobile ? undefined : 'Bots'} aria-label="Bots"
     aria-pressed={botsSelected} aria-controls="browser-bots-pane" onClick={() => {
       if (coversWorkspace) {
@@ -102,6 +105,11 @@ function BrowserLayout() {
     }}>
     <MaterialIcon symbol="smart_toy" />
   </BrowserToolbarButton>
+  const scheduledJobsButton = <BrowserToolbarButton {...railButtonProps}
+    tooltip={t.sidebar.nav.cron} aria-label={t.sidebar.nav.cron} data-tour="sidebar-nav-cron"
+    aria-current={scheduledJobs ? 'page' : undefined} onClick={() => openRoute(CRON_ROUTE)}>
+    <Codicon name="watch" />
+  </BrowserToolbarButton>
   return <div className="browser-shell" data-browser-shell="" data-android-app={isAndroidApp() || undefined} data-browser-conversation-kind={conversation.kind} data-browser-conversation-id={conversation.id || undefined}>
     <BrowserActionError />
     <BrowserArchiveConfirmation />
@@ -109,12 +117,13 @@ function BrowserLayout() {
     <div className="browser-workspace">
       {!navigation.mobile && <nav id="browser-app-navigation" className="browser-app-navigation" aria-label="App navigation" ref={rail}>
         <img src="/athena.svg" alt="Athena" width={32} height={32} className="shrink-0" draggable={false} />
-        <BrowserProfileNavigation vertical combined={presentationMode} active={chatSelected && !botsSelected} onChat={openChat} onActivate={openProfileChat} controls={[
+        <BrowserProfileNavigation vertical combined={presentationMode} active={chatSelected && !botsSelected && !scheduledJobs} onChat={openChat} onActivate={openProfileChat} controls={[
           { key: 'bots', button: botsButton },
           { key: 'kanban', button: <BrowserToolbarButton {...reorderableRailButton} tooltip={KANBAN_ROUTE.label} aria-label={KANBAN_ROUTE.label}
             aria-current={kanban ? 'page' : undefined} onClick={() => { if (!kanban) openRoute(KANBAN_ROUTE.path) }}>
             <MaterialIcon symbol="view_kanban" />
           </BrowserToolbarButton> },
+          { key: 'cron', button: scheduledJobsButton },
           { key: 'settings', button: <SettingsLink reorderable onOpenRoute={openRoute} triggerRef={navigation.actionsTrigger} active={settings} /> }
         ]} />
       </nav>}
@@ -126,6 +135,7 @@ function BrowserLayout() {
           <BrowserToolbarButton tooltip={KANBAN_ROUTE.label} aria-label={KANBAN_ROUTE.label} onClick={() => openRoute(KANBAN_ROUTE.path)}>
             <MaterialIcon symbol="view_kanban" />
           </BrowserToolbarButton>
+          {scheduledJobsButton}
           <SettingsLink onOpenRoute={openRoute} triggerRef={navigation.actionsTrigger} />
         </nav>}
         {navigation.compact && !navigation.mobile && <div className="browser-sidebar-header">

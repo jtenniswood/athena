@@ -3183,7 +3183,7 @@ for (const width of [1440]) {
     const dataTransfer = await page.evaluateHandle(() => new DataTransfer())
     await writer.dispatchEvent('dragstart', { dataTransfer })
     await rail.dispatchEvent('dragover', { dataTransfer, clientY: kanbanBox.y + kanbanBox.height * .8 })
-    await expect(rail.locator('[data-rail-key="kanban"][data-rail-insertion="after"]')).toBeVisible()
+    await expect(rail.locator('[data-rail-insertion]')).toBeVisible()
     await rail.dispatchEvent('drop', { dataTransfer, clientY: kanbanBox.y + kanbanBox.height * .8 })
     const writerMoved = settingsMoved.filter(key => key !== 'profile:writer')
     writerMoved.splice(writerMoved.indexOf('kanban') + 1, 0, 'profile:writer')

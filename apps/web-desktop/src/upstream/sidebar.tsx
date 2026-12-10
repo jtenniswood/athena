@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
 import type { useSensors } from '@dnd-kit/core'
 import type { ChatSidebar } from '@/app/chat/sidebar'
-import { navItemActive, NavItemTrailing } from '@/app/chat/sidebar/nav-items'
+import { navItemActive } from '@/app/chat/sidebar/nav-items'
 import type { SidebarNavItem } from '@/app/types'
 import type { AppView } from '@/app/routes'
 import type { DesktopConnectionsRegistry, HermesGitWorktree } from '@/global'
@@ -136,7 +136,6 @@ export function BrowserSidebarControllerSurface({ model: c }: { model: SidebarCo
   ).map(item => ({
     id: item.id, label: s.nav[item.id] ?? item.label, icon: <item.icon className="size-4 shrink-0 text-[color-mix(in_srgb,currentColor_72%,transparent)]" />,
     active: navItemActive(item, c.currentView, c.pathname), disabled: !item.action && !item.route,
-    trailing: <NavItemTrailing item={item} />,
     run: () => { if (item.keybindActionId) recordAction(item.keybindActionId, 'click'); c.onNavigate(item) }
   }))
   const model: BrowserSidebarModel = {
