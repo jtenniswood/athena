@@ -11,5 +11,5 @@ import { registry } from '@/contrib/registry'
 registry.register({
   area: SIDEBAR_NAV_PREFS_AREA,
   id: 'athena:sidebar-nav',
-  data: { hide: ['new-session', 'skills', 'messaging', 'artifacts'] } satisfies SidebarNavPrefsContribution
+  data: { hide: ['new-session', 'skills', 'messaging', 'artifacts', 'inbox', 'cron'] } satisfies SidebarNavPrefsContribution
 })

@@ -1,4 +1,10 @@
 // Renderer visual primitives and presentation helpers stay at this boundary.
+import { useStore } from '@nanostores/react'
+import { $inboxAvailable } from '@/store/inbox'
+
+export { InboxNavBadge } from '@/app/chat/sidebar/inbox-nav-badge'
+export function useBrowserInboxAvailable() { return useStore($inboxAvailable) }
+
 export type { PageSearchShell } from '@/app/page-search-shell'
 export { ErrorState } from '@/components/ui/error-state'
 export { Button, cn, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, SearchField } from '@hermes/plugin-sdk'
@@ -9,7 +15,7 @@ export { ActionsMenu, ActionsContextMenu } from '@/components/ui/actions-menu'
 export type { ActionItemSpec, MenuKit } from '@/components/ui/actions-menu'
 export { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 export type { OverlayNavGroup } from '@/app/overlays/overlay-split-layout'
-export { contributedRoutes, ROUTES_AREA, APP_ROUTES } from '@/app/routes'
+export { contributedRoutes, ROUTES_AREA, APP_ROUTES, CRON_ROUTE } from '@/app/routes'
 export { botRosterMeta } from '@/plugins/hermes-bots/routing'
 export { displayName } from '@/plugins/hermes-bots/labels'
 export { avatarColor, botAppearance, BotFace } from '@/plugins/hermes-bots/avatar'
