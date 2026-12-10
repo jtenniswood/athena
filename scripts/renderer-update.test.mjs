@@ -24,14 +24,18 @@ const canonicalSource = adapter('transforms.ts').transformRenderer(readFileSync(
 function canonicalHarness(lookup) {
   const opens = [], requests = []
   const host = {
-    api: request => { requests.push(request); return lookup(request) },
+    api: () => ({ sessions: [{ id: 'ordinary', title: 'Ordinary conversation' }] }),
     openSession: async (id, options) => { opens.push({ id, options }) }
   }
   const dependencies = {
     botOwner: owner => ({ bot: owner, name: owner.name, key: owner.name, route: null }),
     botWorkspaceOwnerKey: bot => bot.name,
     backendTargetProfile: (_route, name) => name,
-    requestForBot: () => { throw Error('Unexpected profile RPC: browser lookup must use REST') }
+    requestForBot: (bot, method, params) => {
+      requests.push({ bot, method, params })
+      if (method === 'session.list' && params.limit > 200) throw Error('invalid_params')
+      return lookup(params)
+    }
   }
   const module = evaluate(canonicalSource, name => name === '@hermes/plugin-sdk' ? { host } : dependencies,
     { window: { __HERMES_WEB_BRIDGE__: true, hermesDesktop: host, setTimeout } })
@@ -47,8 +51,8 @@ test('background Bot refresh preserves refreshInPlace and cannot swallow a foreg
   const background = h.openBotCanonicalChat(owner, { background: true })
   const foreground = h.openBotCanonicalChat(owner, { openingStillCurrent: () => true })
   assert.equal(h.requests.length, 2)
-  assert.equal(h.requests[0].profile, 'writer')
-  assert.match(h.requests[0].path, /include_hidden=true&title=Bot%20Chat/)
+  assert.equal(h.requests[0].method, 'session.list')
+  assert.deepEqual({ ...h.requests[0].params }, { profile: 'writer', title: 'Bot Chat', limit: 200, include_hidden: true })
   release({ sessions: [row] })
   await Promise.all([background, foreground])
   assert.equal(h.opens.length, 2)
@@ -78,7 +82,8 @@ test('the browser queries the live Bot Chat registry even when the roster has a 
   const owner = { name: 'writer', canonical_session: { id: 'stale-chat' } }
 
   assert.equal((await h.openBotCanonicalChat(owner)).openedId, 'tip')
-  assert.equal(h.requests[0].profile, 'writer')
+  assert.equal(h.requests.length, 1)
+  assert.equal(h.requests[0].params.profile, 'writer')
   assert.equal(h.opens[0].id, 'tip')
 })
 

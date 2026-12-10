@@ -158,11 +158,15 @@
       {
         "file": "scripts/renderer-update.test.mjs",
         "scenario": "background Bot lookup never creates a chat and failed lookups fail closed"
+      },
+      {
+        "file": "tests/browser/interruptions.spec.mjs",
+        "scenario": "Bot Mode reopens hidden chat history in each selected profile"
       }
     ],
     "removal": "Remove when upstream canonical lookup and deduplicated opens support the single-gateway browser route.",
     "sourceHash": "215367dbaf75b14e531d100cdbae5723d3533e626924b69b820f79065efad5c5",
-    "outputHash": "1b88904c69ac1d9db03b8946347b7ba2e000e62f50f02d5f1da54eabfd8b7c35",
+    "outputHash": "18a5899435b1e9381a702ccce3d32dee0ed4888aa21549042e7bcc441ffcd2c9",
     "handler": "canonical-bot-chat",
     "sourceRoot": "renderer"
   },

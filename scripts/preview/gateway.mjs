@@ -120,7 +120,17 @@ export function createPreviewGateway({ log = () => {}, delay = 95, strict = fals
       owner.ui_meta = { ...owner.ui_meta, 'hermes-bots': structuredClone(metadata) }
       return { applied: { ui_meta: true } }
     }
-    if (method === 'session.list') return page(params.profile || 'all', true)
+    if (method === 'session.list') {
+      if (params.limit !== undefined && (!Number.isInteger(params.limit) || params.limit < 1 || params.limit > 200)) {
+        throw Object.assign(new Error('invalid_params'), { code: 4001 })
+      }
+      if (params.title !== undefined) {
+        const targetProfile = params.profile || profile
+        const match = [...sessions.values()].find(row => row.profile === targetProfile && row.title === params.title && !row.archived)
+        return { sessions: match ? [{ ...match, resolved_id: match.resolved_id || match.id }] : [], scope: 'stored' }
+      }
+      return page(params.profile || 'all', true)
+    }
     if (method === 'session.info') {
       const session = sessions.get(id)
       if (!session) throw Object.assign(new Error('Session not found'), { code: 4001 })
