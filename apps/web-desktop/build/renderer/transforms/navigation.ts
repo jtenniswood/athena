@@ -121,6 +121,15 @@ export function keepBrowserWorkspaceRoute(source: string, root: string): string 
   return source.replace(target, `import { Navigate, Route, useLocation, useParams } from 'react-router'\nimport { BrowserWorkspaceRoutes as Routes } from ${owner}`)
 }
 
+export function classifyBrowserOverlaysForClose(source: string, root: string): string {
+  const target = 'const overlayOpen = isOverlayView(currentView)'
+  if (source.split(target).length !== 2) throw new Error('Browser overlay return route changed')
+  const owner = JSON.stringify(path.join(root, 'src/upstream/browser-routes'))
+  return `import { browserRouteIsOverlay } from ${owner}\n` + source
+    .replace('  isOverlayView,\n', '')
+    .replace(target, 'const overlayOpen = browserRouteIsOverlay(location.pathname)')
+}
+
 export function useBrowserOverlayFocusOwner(source: string, root: string): string {
   const start = '}: OverlayViewProps) {', element = '    <div\n      className={cn('
   if (source.split(start).length !== 2 || source.split(element).length !== 2) throw new Error('Browser overlay focus owner changed')

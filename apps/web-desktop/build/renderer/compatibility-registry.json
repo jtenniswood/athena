@@ -1883,6 +1883,28 @@
     "outputHash": "04ded41e7f00f505200802cff23f97b80800c028cb06fbc7436f9cf5e196a0b7"
   },
   {
+    "name": "browser-overlay-return-route",
+    "kind": "browser-transform",
+    "order": 20,
+    "module": "app/shell/hooks/use-overlay-routing.ts",
+    "handlers": [
+      "classifyBrowserOverlaysForClose"
+    ],
+    "reason": "Keep the workspace as the return destination when navigating between Athena and Hermes overlays.",
+    "owner": "apps/web-desktop/build/renderer/transforms/navigation.ts",
+    "tests": [
+      {
+        "file": "tests/browser/inbox.spec.mjs",
+        "scenario": "sidebar opens Inbox and Scheduled jobs over the same draft"
+      }
+    ],
+    "removal": "Remove when the renderer can exclude Athena overlays from its saved return destination.",
+    "sourceRoot": "renderer",
+    "sourceHash": "b17470aa6f466ea6d05b54d1ecf47b2615364ce187c79ed5ee38d0b01a5666b2",
+    "inputHash": "b17470aa6f466ea6d05b54d1ecf47b2615364ce187c79ed5ee38d0b01a5666b2",
+    "outputHash": "fa1e0d6c653eb933313c89ba16845615de285e1f8a13ebabae4ea053ca8c9752"
+  },
+  {
     "name": "browser-bot-dialog-return-focus",
     "kind": "browser-transform",
     "order": 20,

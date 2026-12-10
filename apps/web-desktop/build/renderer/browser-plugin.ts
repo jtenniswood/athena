@@ -143,6 +143,7 @@ export {
   replaceBrowserContract
 } from './transforms/contract'
 import {
+  classifyBrowserOverlaysForClose,
   useBrowserPinWrites,
   useBrowserOpenSessionOwner,
   useBrowserFreshSessionOwner,
@@ -299,6 +300,7 @@ function renderBrowserTransform(code: string, root: string, entry: NonNullable<R
     useBrowserBotDialogFocus: source => useBrowserBotDialogFocus(source, root),
     useBrowserSectionDialogFocus: source => useBrowserSectionDialogFocus(source, root),
     keepBrowserWorkspaceRoute: source => keepBrowserWorkspaceRoute(source, root),
+    classifyBrowserOverlaysForClose: source => classifyBrowserOverlaysForClose(source, root),
     respectBrowserOverlayFocusReturn: source => respectBrowserOverlayFocusReturn(source, root),
     useBrowserOverlayFocusOwner: source => useBrowserOverlayFocusOwner(source, root),
     useBrowserSettingsToolActions: source => useBrowserSettingsToolActions(source, root),

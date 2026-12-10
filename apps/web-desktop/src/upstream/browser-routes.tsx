@@ -3,7 +3,7 @@ import { Routes, useLocation, type Location } from 'react-router'
 import { appViewForPath, isOverlayView, ROUTES_AREA } from '@/app/routes'
 import { registry } from '@/contrib/registry'
 import { BrowserKanbanSetup } from './browser-kanban-setup'
-import { isBrowserPageRoute, KANBAN_ROUTE, SCHEDULED_TASKS_ROUTE } from '../experience/tool-routes'
+import { BROWSER_MODAL_ROUTES, KANBAN_ROUTE, SCHEDULED_TASKS_ROUTE } from '../experience/tool-routes'
 
 const ScheduledTasksPage = lazy(() => import('../experience/scheduled-tasks-page'))
 // Register before wiring mounts so the session router never treats this path as a chat ID.
@@ -30,8 +30,12 @@ if (import.meta.hot) import.meta.hot.dispose(() => {
 
 const PageSurface = createContext(false)
 
+export function browserRouteIsOverlay(pathname: string) {
+  return isOverlayView(appViewForPath(pathname)) || BROWSER_MODAL_ROUTES.some(route => route.path === pathname)
+}
+
 export function browserRouteCoversWorkspace(pathname: string) {
-  return isBrowserPageRoute(pathname) || isOverlayView(appViewForPath(pathname))
+  return pathname === KANBAN_ROUTE.path || browserRouteIsOverlay(pathname)
 }
 
 /** The page and the conversation have separate route contexts and one live instance each. */

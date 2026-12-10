@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { OverlayView } from '../upstream/browser-api'
+import { browserRouteIsOverlay } from '../upstream/browser-routes'
 import { useBrowserEngine } from './engine'
 import { BROWSER_MODAL_ROUTES, KANBAN_ROUTE } from './tool-routes'
 import './ui/fullscreen-overlay.css'
@@ -13,10 +14,10 @@ export function BrowserToolModal({ mobile, chatUrl }: { mobile: boolean; chatUrl
   const route = fullScreenKanban ? KANBAN_ROUTE : BROWSER_MODAL_ROUTES.find(item => item.path === location.pathname)
   const previous = useRef('/')
   useLayoutEffect(() => {
-    // Settings can launch a tool panel. Return to the underlying workspace so
-    // the renderer does not record that tool as Settings' own return target.
-    if (!route && location.pathname !== '/settings') previous.current = location.pathname + location.search + location.hash
-  }, [location, route])
+    if (!fullScreenKanban && !browserRouteIsOverlay(location.pathname)) {
+      previous.current = location.pathname + location.search + location.hash
+    }
+  }, [fullScreenKanban, location])
   if (!route) return null
   const closeLabel = `Close ${route.label}`
   const close = () => { void navigate(fullScreenKanban ? chatUrl : previous.current, { replace: true }) }
