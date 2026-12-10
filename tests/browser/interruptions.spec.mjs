@@ -31,6 +31,29 @@ test.extend({ contextOptions: { hasTouch: true } })('phone navigation closes for
   await expect(page.locator('#browser-navigation')).toBeHidden()
 })
 
+test('Bot Mode reopens hidden chat history in each selected profile', async ({ page, gatewayApp }) => {
+  for (const profile of ['research', 'writer']) {
+    const botChat = gatewayApp.sessions.get('preview-' + profile)
+    const id = 'ordinary-' + profile
+    gatewayApp.sessions.set(id, { ...botChat, id, title: 'Ordinary conversation', hidden: false })
+  }
+  await openConversation(page, gatewayApp.origin)
+  await page.getByRole('navigation', { name: 'App navigation', exact: true }).getByRole('button', { name: 'Bots', exact: true }).click()
+  const sidebar = page.locator('#browser-navigation')
+
+  for (const [agent, profile, history] of [
+    ['Research', 'research', /I can help you investigate a question/],
+    ['Writer', 'writer', /Bring a rough outline or a first draft/]
+  ]) {
+    await sidebar.getByRole('button', { name: new RegExp(agent + ' · @') }).click()
+    await expect(page).toHaveURL(new RegExp('#/preview-' + profile + '\\?connection=web-single&profile=' + profile + '$'))
+    await expect(page.getByText(history).first()).toBeVisible()
+    expect(gatewayApp.controls.calls.some(call => call.method === 'session.list' &&
+      call.params.title === 'Bot Chat' && call.params.include_hidden && (call.params.profile || call.profile) === profile)).toBe(true)
+  }
+  expect(gatewayApp.controls.calls.filter(call => call.method === 'session.create')).toEqual([])
+})
+
 test('reconnect preserves the selected conversation and its draft', async ({ page, gatewayApp }) => {
   await openConversation(page, gatewayApp.origin)
   await editor(page).fill('Keep this draft across reconnect')

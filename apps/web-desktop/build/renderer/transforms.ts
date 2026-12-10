@@ -473,35 +473,23 @@ ${withoutStaleFront.slice(lineStart)}`
     if (webScopedBotCode === botCode) {
       throw new Error('Bot Mode web owner route no longer matches the renderer source')
     }
-    const listing = "  try {\n    const res = await requestForBot<{ sessions?: CanonicalChatRow[] }>("
-    if (webScopedBotCode.split(listing).length !== 2) throw new Error('Browser Bot Chat listing owner changed')
-    const webCanonicalLookup = webScopedBotCode
-      .replace('awaitHydration: !background,', 'awaitHydration: window.__HERMES_WEB_BRIDGE__ ? false : !background,')
-      .replace(listing, `  try {
-    const desktop = typeof window !== 'undefined' ? window.hermesDesktop : null
-
-    if (window.__HERMES_WEB_BRIDGE__ && query.title && typeof desktop?.api === 'function') {
-      const response = await desktop.api<{ sessions?: CanonicalChatRow[] } | CanonicalChatRow[]>({
-        path: '/api/profiles/sessions?limit=' + query.limit + '&offset=0&min_messages=0&archived=exclude&order=created&include_hidden=true&title=' + encodeURIComponent(query.title),
-        profile: backendTargetProfile(route, name)
-      })
-
-      return Array.isArray(response) ? response : response.sessions ?? []
-    }
-
-    const res = await requestForBot<{ sessions?: CanonicalChatRow[] }>(`)
-    const startMatch = /(?:export\s+)?async function openBotCanonicalChat\s*\(/.exec(webCanonicalLookup)
+    // Hermes resolves the exact title, including hidden chats, on the owner's
+    // gateway. The sidebar REST listing only returns visible conversations.
+    const webBotCode = webScopedBotCode.replace(
+      'awaitHydration: !background,', 'awaitHydration: window.__HERMES_WEB_BRIDGE__ ? false : !background,'
+    )
+    const startMatch = /(?:export\s+)?async function openBotCanonicalChat\s*\(/.exec(webBotCode)
     const start = startMatch?.index ?? -1
-    const end = start < 0 ? -1 : webCanonicalLookup.slice(start).search(/(?:export\s+)?async function prepareBotSource/) + start
+    const end = start < 0 ? -1 : webBotCode.slice(start).search(/(?:export\s+)?async function prepareBotSource/) + start
     if (start < 0 || end < start) {
       return null
     }
 
-    const functionSource = webCanonicalLookup
+    const functionSource = webBotCode
       .slice(start, end)
       .replace(/(?:export\s+)?async function openBotCanonicalChat\s*\(/, 'async function openBotCanonicalChatImpl(')
     const wrapper = `${functionSource}\n\nexport async function openBotCanonicalChat(owner: RosterRow | string, options: OpenCanonicalChatOptions = {}) {\n  const { background = false, openingStillCurrent = null } = options\n  const { key: ownerKey } = botOwner(owner)\n  const key = ownerKey + (background ? ':background' : ':foreground')\n  const pending = canonicalChatOpens.get(key)\n\n  if (pending) {\n    return pending\n  }\n\n  const run = openBotCanonicalChatImpl(owner, options)\n  canonicalChatOpens.set(key, run)\n  const clear = () => {\n    if (canonicalChatOpens.get(key) === run) {\n      canonicalChatOpens.delete(key)\n    }\n  }\n  run.then(clear, clear)\n\n  return run\n}\n`
-    const transformed = `${webCanonicalLookup.slice(0, start)}const canonicalChatOpens = new Map()\n\n${wrapper}${webCanonicalLookup.slice(end)}`
+    const transformed = `${webBotCode.slice(0, start)}const canonicalChatOpens = new Map()\n\n${wrapper}${webBotCode.slice(end)}`
 
     const guarded = transformed.replace(
       `  if (pending) {
