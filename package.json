@@ -24,7 +24,7 @@
   },
   "packageManager": "pnpm@12.28.0",
   "devDependencies": {
-    "@playwright/test": "1.65.2",
+    "@playwright/test": "1.66.0",
     "web-push": "4.0.0",
     "ws": "8.23.1",
     "yaml": "2.9.1"
