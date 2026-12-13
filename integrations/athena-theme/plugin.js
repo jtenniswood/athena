@@ -75,6 +75,15 @@ const customCSS = `
     display: none;
   }
 
+  @media (hover: none), (pointer: coarse) {
+    :root[data-hermes-theme='athena'][data-shell='portal'] .portal-sidebar .portal-agent-new {
+      display: inline-flex;
+      width: var(--portal-touch-target);
+      height: var(--portal-touch-target);
+      opacity: 1;
+    }
+  }
+
   :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='agent-section'] > .portal-section-header .portal-section-count {
     display: none;
   }
