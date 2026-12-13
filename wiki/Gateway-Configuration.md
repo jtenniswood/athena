@@ -71,8 +71,9 @@ container-reachable listener or proxy before Athena can use it.
 If the same Hermes installation already serves its authenticated API on port
 9119, point `HERMES_GATEWAY_URL` there and recreate only Athena with
 `docker compose up -d athena`. Keep the existing `HERMES_GATEWAY_IDENTITY_URL`.
-If it was unset, set it to the previous gateway origin to preserve Athena's
-storage identity. Recheck `/api/status` through Athena and sign in.
+If it was unset, use the last working gateway origin when it differs from the
+new target. This preserves Athena's storage identity. Recheck `/api/status`
+through Athena and sign in.
 
 If sign-in or WebSockets fail after the status check succeeds, check Hermes's
 public URL and ensure the reverse proxy forwards `/api`, `/auth`, `/login` and
