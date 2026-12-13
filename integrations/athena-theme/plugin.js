@@ -1,5 +1,8 @@
 import { THEMES_AREA } from '@hermes/plugin-sdk'
 
+// The Webapp loads the theme as one file. This is the 64 px version of public/athena.png.
+const railLogo = 'data:image/png;base64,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'
+
 const lightColors = {
   background: '#f7f8fa',
   foreground: '#17202b',
@@ -54,6 +57,18 @@ const customCSS = `
     --portal-font-body: var(--dt-font-sans);
     --portal-sidebar-row-selected: color-mix(in srgb, var(--theme-primary) 16%, transparent);
     --portal-sidebar-chat-radius: .5rem;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='global-nav-badge'] {
+    background-color: transparent;
+    background-image: url("${railLogo}");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='global-nav-badge'] .portal-nav-wing-glyph {
+    display: none;
   }
 
   :root[data-hermes-theme='athena'][data-shell='portal']:not([data-portal-accent]) {
