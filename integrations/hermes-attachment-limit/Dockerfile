@@ -1,5 +1,5 @@
 # Attachment limit patch baseline: official Hermes v0.23.6.
-ARG HERMES_GATEWAY_IMAGE=nousresearch/hermes-agent@sha256:0e964bd756f03328d591d12e5457259fdc494f014defc800dfe36798f9d392a8
+ARG HERMES_GATEWAY_IMAGE=nousresearch/hermes-agent@sha256:a573bcc2879965f535d2f4be4dae7165df041f162872afde5ad5d87064682761
 FROM ${HERMES_GATEWAY_IMAGE}
 WORKDIR /opt/hermes
 COPY attachment-limit.patch /tmp/athena-attachment-limit.patch
