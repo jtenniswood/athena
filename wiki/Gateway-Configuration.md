@@ -61,10 +61,22 @@ endpoint is also available through the UI origin:
 curl --fail http://localhost:4174/api/status
 ```
 
-If the server cannot be reached, check the Compose target, listening interface,
-published port and network access. If sign-in or WebSockets fail after the page
-loads, check Hermes's public URL and ensure the reverse proxy forwards `/api`,
-`/auth`, `/login` and WebSocket upgrades to Athena.
+If Athena loads but `/api/status` returns HTTP 502 and nginx logs
+`connect() failed (111: Connection refused)`, check whether Hermes listens at
+the exact host and port in `HERMES_GATEWAY_URL`. On the Hermes host,
+`hermes webapp --status` reports whether and where the native Webapp is serving.
+Port 9120 is its default. An enabled Webapp bound to loopback still needs a
+container-reachable listener or proxy before Athena can use it.
+
+If the same Hermes installation already serves its authenticated API on port
+9119, point `HERMES_GATEWAY_URL` there and recreate only Athena with
+`docker compose up -d athena`. Keep the existing `HERMES_GATEWAY_IDENTITY_URL`.
+If it was unset, set it to the previous gateway origin to preserve Athena's
+storage identity. Recheck `/api/status` through Athena and sign in.
+
+If sign-in or WebSockets fail after the status check succeeds, check Hermes's
+public URL and ensure the reverse proxy forwards `/api`, `/auth`, `/login` and
+WebSocket upgrades to Athena.
 
 Keep the preference volume and browser storage while fixing connectivity.
 Return to [Docker Compose setup](Run-with-Docker-Compose) for start/update commands.
