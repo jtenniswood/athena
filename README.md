@@ -27,6 +27,8 @@ On first use, select **Enable Kanban** to load the bundled plugin.
 The Athena theme plugin brings the Athena sidebar logo, slate surfaces, blue
 accents, and matching chat and composer styling to the redesigned Webapp in
 Hermes Agent v1.0.0. It supports the Webapp’s light, dark, and system modes.
+The sidebar puts the device menu and New agent button in the Agents header
+when the only listed device is expanded.
 
 On the machine or container that serves the Webapp, copy
 [`plugin.js`](integrations/athena-theme/plugin.js) from this checkout into the

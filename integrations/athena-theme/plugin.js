@@ -71,6 +71,96 @@ const customCSS = `
     display: none;
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='agent-section'] > .portal-section-header .portal-section-count {
+    display: none;
+  }
+
+  /* Keep the real Hermes actions and their popovers. When one expanded device is
+     listed, the section header serves as its toolbar and the agent list still scrolls. */
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='agent-section']:has(> .portal-section-body > .portal-section-scroll > [data-slot='gateway-group']:only-child[data-open='true']) {
+    --athena-device-action-size: 1.75rem;
+    --athena-agent-heading-size: var(--portal-sidebar-label-line);
+    --athena-device-action-space: calc(2 * var(--athena-device-action-size) + var(--portal-device-heading-gap));
+
+    position: relative;
+
+    @media (hover: none), (pointer: coarse) {
+      &:is([data-hermes-desktop-host='browser'] *) {
+        --athena-device-action-size: var(--portal-touch-target);
+        --athena-agent-heading-size: var(--portal-touch-target);
+      }
+    }
+
+    > .portal-section-header {
+      padding-inline-end: calc(0.5rem + var(--athena-device-action-space));
+    }
+
+    > .portal-section-body > .portal-section-scroll {
+      /* The absolutely positioned toolbar belongs to the section, outside this scrolling mask. */
+      mask-image: none;
+    }
+
+    > .portal-section-body > .portal-section-scroll > [data-slot='gateway-group'] {
+      position: static;
+      background: none;
+    }
+
+    > .portal-section-body [data-slot='gateway-heading'] {
+      position: absolute;
+      inset-block-start: calc(var(--portal-sidebar-label-top) + (var(--athena-agent-heading-size) - var(--athena-device-action-size)) / 2);
+      inset-inline-end: 0.25rem;
+      gap: var(--portal-device-heading-gap);
+      margin: 0;
+      padding: 0;
+      background: none;
+    }
+
+    > .portal-section-body [data-slot='gateway-heading'] > :is(.portal-machine-row, .portal-device-caret),
+    > .portal-section-body .portal-status-value {
+      display: none;
+    }
+
+    > .portal-section-body :is(.portal-machine-status, .portal-status-more, .portal-device-add) {
+      width: var(--athena-device-action-size);
+      height: var(--athena-device-action-size);
+    }
+
+    > .portal-section-body .portal-status-more {
+      color: var(--portal-sidebar-label);
+      opacity: 1;
+    }
+
+    > .portal-section-body .portal-device-add {
+      margin-block: 0;
+    }
+
+    /* Agents can still fold. Keep only the device toolbar available when it does,
+       and suppress the extra New agent button Hermes adds to a folded section. */
+    &[data-open='false'] {
+      > .portal-section-header > .portal-section-action:has([data-pixel-icon='plus']) {
+        display: none;
+      }
+
+      > .portal-section-body[hidden] > .portal-section-scroll {
+        display: contents;
+      }
+
+      > .portal-section-body :is(.portal-machine-agents-clip, .portal-hidden-agents) {
+        display: none;
+      }
+    }
+  }
+
+  /* Match Tailwind preflight's layer for its !important [hidden] rule. */
+  @layer base {
+    :root[data-hermes-theme='athena'][data-shell='portal']
+      [data-slot='agent-section'][data-open='false']:has(> .portal-section-body > .portal-section-scroll > [data-slot='gateway-group']:only-child[data-open='true'])
+      > .portal-section-body[hidden] {
+      display: contents !important;
+    }
+  }
+
   :root[data-hermes-theme='athena'][data-shell='portal']:not([data-portal-accent]) {
     --portal-raw-accent: var(--theme-primary);
     --portal-raw-accent-on: var(--dt-primary-foreground);
