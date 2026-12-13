@@ -22,6 +22,30 @@ to cancel. Destinations need a working folder, so Home is not a drop target.
 Open **Kanban** in the Sessions sidebar to view your Hermes task board.
 On first use, select **Enable Kanban** to load the bundled plugin.
 
+## Athena theme for Hermes Webapp
+
+The Athena theme plugin brings the Athena sidebar logo, smooth Material Symbols,
+slate surfaces, blue accents, and matching chat and composer styling to the
+redesigned Webapp in Hermes Agent v1.0.0. It supports the Webapp’s light, dark,
+and system modes.
+The sidebar puts the device menu and New agent button in the Agents header
+when the only listed device is expanded.
+
+On the machine or container that serves the Webapp, copy
+[`plugin.js`](integrations/athena-theme/plugin.js) from this checkout into the
+Hermes data directory:
+
+```sh
+plugin_dir="${HERMES_HOME:-$HOME/.hermes}/desktop-plugins/athena-theme"
+mkdir -p "$plugin_dir"
+cp integrations/athena-theme/plugin.js "$plugin_dir/plugin.js"
+```
+
+Open **Settings → Appearance** in the Webapp, expand **Advanced**, and select
+**Athena** in the **Theme** section. If you replaced a previously installed
+copy, run **Reload desktop plugins** from the command palette first. To switch
+back, choose another theme from the same section.
+
 ## Deliver scheduled results to a dedicated chat
 
 With the optional gateway extension installed, set **Cron Jobs → Deliver to**
