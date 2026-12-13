@@ -71,6 +71,10 @@ const customCSS = `
     display: none;
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal'] .portal-sidebar [data-slot='new-session-split'] {
+    display: none;
+  }
+
   :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='agent-section'] > .portal-section-header .portal-section-count {
     display: none;
   }
