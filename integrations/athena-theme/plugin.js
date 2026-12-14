@@ -1,4 +1,5 @@
-import { THEMES_AREA } from '@hermes/plugin-sdk'
+import { Button, Codicon, SESSION_ROW_AREAS, THEMES_AREA, useI18n, useTheme } from '@hermes/plugin-sdk'
+import { jsx } from 'react/jsx-runtime'
 
 // The Webapp loads the theme as one file. This is the 64 px version of public/athena.png.
 const railLogo = 'data:image/png;base64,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'
@@ -242,6 +243,7 @@ const mappedIcons = smoothIcons.flatMap(([names]) => names.map(pixelIcon)).join(
 const iconMasks = smoothIcons.map(([names, shape, viewBox = '0 0 24 24']) => {
   const selectors = names.map(pixelIcon)
   if (names.includes('robot')) selectors.push('.portal-rail-robot')
+  if (names.includes('dock')) selectors.push('.athena-status-bar-icon')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${shape}"/></svg>`
   return `${selectors.join(', ')} { --athena-icon-mask: url("data:image/svg+xml,${encodeURIComponent(svg)}"); }`
 }).join('\n')
@@ -270,6 +272,34 @@ const customCSS = `
     --portal-sidebar-chat-radius: .5rem;
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal'] .athena-status-bar-icon {
+    background-color: currentColor;
+    mask: var(--athena-icon-mask) center / contain no-repeat;
+    forced-color-adjust: none;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='athena-rail-status-bar-toggle'][aria-expanded='true'] {
+    background-color: var(--portal-nav-fill-selected);
+    color: var(--portal-nav-ink-active);
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']:has([data-slot='athena-rail-status-bar-toggle'])
+    :is([data-slot='portal-status-bar']:not([data-open]), [data-slot='portal-status-bar-toggle']) {
+    display: none;
+  }
+
+  @media (max-width: 639.98px), (max-height: 30rem) {
+    :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='athena-rail-status-bar-toggle'] {
+      display: none;
+    }
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']:is([data-viewport-short], [data-virtual-keyboard='open'])
+    [data-slot='athena-rail-status-bar-toggle'] {
+    display: none;
+  }
+
   :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='global-nav-badge'] {
     background-color: transparent;
     background-image: url("${railLogo}");
@@ -282,7 +312,18 @@ const customCSS = `
     display: none;
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='portal-sidebar-head-actions']
+    :is([data-slot='portal-sidebar-filter-toggle'], .portal-sidebar-search-toggle[aria-expanded]) {
+    --portal-sidebar-action: transparent;
+  }
+
   :root[data-hermes-theme='athena'][data-shell='portal'] .portal-sidebar [data-slot='new-session-split'] {
+    display: none;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='portal-sidebar-head-actions'] > button:has(> .codicon-check-all) {
     display: none;
   }
 
@@ -297,6 +338,55 @@ const customCSS = `
 
   :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='agent-section'] > .portal-section-header .portal-section-count {
     display: none;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal'] .portal-sidebar .athena-archive-chat {
+    display: none;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal'] .portal-sidebar
+    .portal-session-item[data-actions]:has(> .portal-session-row:not([data-provisional='true']) .athena-archive-chat) {
+    --athena-chat-action-size: 1.75rem;
+    --athena-chat-action-end: 0.375rem;
+    --athena-chat-action-gap: 0.125rem;
+    --athena-chat-actions-inset: calc(var(--athena-chat-action-end) + 2 * var(--athena-chat-action-size) + 2 * var(--athena-chat-action-gap));
+
+    .athena-archive-chat {
+      display: inline-flex;
+      inset-inline-end: calc(var(--athena-chat-action-end) + var(--athena-chat-action-size) + var(--athena-chat-action-gap));
+    }
+
+    &:is(:hover, :has(:focus-visible), [data-state='open'], :has(> .portal-row-action[data-state='open'])) {
+      > .portal-session-row {
+        padding-inline-end: var(--athena-chat-actions-inset);
+      }
+
+      .athena-archive-chat {
+        opacity: 1;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      &:is(:hover, :has(:focus-visible), [data-state='open'], :has(> .portal-row-action[data-state='open']))
+        .portal-session-meta {
+        display: none;
+      }
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      &:is([data-hermes-desktop-host='browser'] *) {
+        --athena-chat-action-size: var(--portal-touch-target);
+        --athena-chat-action-end: 0px;
+      }
+
+      > .portal-session-row {
+        padding-inline-end: var(--athena-chat-actions-inset);
+      }
+
+      .athena-archive-chat {
+        opacity: 1;
+      }
+    }
   }
 
   /* Keep the real Hermes actions and their popovers. When one expanded device is
@@ -393,8 +483,36 @@ const customCSS = `
   }
 
   :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-zone-tabstrip]
+    [role='tab'][data-active='true']:is([data-tree-tab='workspace'], [data-tree-tab^='session-tile:']) {
+    background-color: transparent;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']
     :is([data-slot='aui_thread-content'], [data-room-transcript]) {
     --portal-conversation-fill: var(--theme-bubble-seed);
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal'] .portal-composer-edge[aria-hidden] {
+    display: none;
+  }
+
+  /* Extend the composer backing into the space reserved for the accent strip. */
+  :root[data-hermes-theme='athena'][data-shell='portal'] .portal-composer-edge + [aria-hidden] {
+    bottom: 0;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='portal-chat-bar-tools']
+    :is([data-slot='portal-side-panel-toggle'], .portal-chat-view) {
+    &:not([aria-expanded='true']) {
+      --portal-surface-chrome: transparent;
+    }
+
+    &:focus-visible {
+      outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
+      outline-offset: var(--portal-focus-ring-offset);
+    }
   }
 
   :root[data-hermes-theme='athena'][data-shell='portal'] [data-redesigned-composer] {
@@ -409,12 +527,80 @@ const customCSS = `
     --portal-stroke-field: var(--dt-composer-ring);
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-portal-composer]
+    :is([data-slot='portal-composer-voice'], .portal-composer-talk, .portal-composer-more-slot) {
+    display: none;
+  }
+
+  /* Keep effort on the toolbar at widths where Hermes moves it to the overflow menu. */
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-portal-composer]
+    .portal-composer-model [data-testid='reasoning-pill'] {
+    display: inline-flex;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-portal-composer]
+    [data-testid='model-pill'][data-caret-hidden='true'] .portal-composer-pill-caret {
+    display: none;
+  }
+
   @media (min-width: 1024px) {
     :root[data-hermes-theme='athena'][data-shell='portal']:not([data-portal-reading-width]) {
       --portal-column-conversation: 52rem;
     }
   }
 `
+
+// The row slot exposes an id alone. The native menu keeps the actual row and
+// its profile or machine attached to the archive action.
+function archiveChat(event) {
+  event.stopPropagation()
+  const row = event.currentTarget.closest('.portal-session-item[data-actions]')
+  const trigger = row?.querySelector(':scope > button.portal-row-action[aria-haspopup="menu"]')
+  const rowKey = row?.dataset.sessionKey
+  if (!rowKey || !trigger || trigger.getAttribute('aria-expanded') === 'true') return
+
+  function selectArchive() {
+    if (!trigger.isConnected || row.dataset.sessionKey !== rowKey) {
+      stop()
+      return
+    }
+
+    const menuId = trigger.getAttribute('aria-controls')
+    const menu = menuId ? document.getElementById(menuId) : null
+    if (menu?.getAttribute('data-state') !== 'open') return
+
+    stop()
+    menu.querySelector('[role="menuitem"]:not([data-disabled]):not([aria-disabled="true"]):has(.codicon-archive)')?.click()
+  }
+
+  function stop() {
+    observer.disconnect()
+    window.clearTimeout(timeout)
+  }
+
+  const observer = new MutationObserver(selectArchive)
+  const timeout = window.setTimeout(stop, 500)
+  observer.observe(document.body, { childList: true, subtree: true })
+  trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }))
+  selectArchive()
+}
+
+function ArchiveChatButton() {
+  const { themeName, defaultThemeName } = useTheme()
+  const { t } = useI18n()
+  if (themeName !== 'athena' || defaultThemeName !== 'portal') return null
+
+  return jsx(Button, {
+    'aria-label': t.sidebar.row.archive,
+    title: t.sidebar.row.archive,
+    className: 'portal-row-action athena-archive-chat',
+    variant: 'ghost',
+    size: 'icon-xs',
+    onPointerDown: event => event.stopPropagation(),
+    onClick: archiveChat,
+    children: jsx(Codicon, { name: 'archive' }),
+  })
+}
 
 const theme = {
   name: 'athena',
@@ -428,10 +614,73 @@ const theme = {
   customCSS,
 }
 
+function mountStatusBarRailToggle() {
+  const root = document.documentElement
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'portal-nav-row'
+  button.dataset.slot = 'athena-rail-status-bar-toggle'
+
+  const icon = document.createElement('span')
+  icon.className = 'portal-nav-row-icon athena-status-bar-icon'
+  icon.setAttribute('aria-hidden', 'true')
+  const label = document.createElement('span')
+  label.className = 'portal-nav-row-label'
+  button.append(icon, label)
+
+  let nativeToggle
+  // Keep Hermes in charge of the status bar state and its localized labels.
+  button.addEventListener('click', () => nativeToggle?.click())
+
+  const sync = () => {
+    if (root.dataset.hermesTheme !== 'athena' || root.dataset.shell !== 'portal') {
+      nativeToggle = undefined
+      button.remove()
+      return
+    }
+
+    nativeToggle = document.querySelector('[data-slot="portal-status-bar-toggle"]')
+    const footer = document.querySelector('[data-slot="global-nav"] .portal-rail-foot')
+    if (!nativeToggle || !footer) {
+      button.remove()
+      return
+    }
+
+    const text = nativeToggle.getAttribute('aria-label')
+    button.setAttribute('aria-label', text)
+    button.setAttribute('aria-expanded', nativeToggle.getAttribute('aria-expanded'))
+    button.title = text
+    if (label.textContent !== text) label.textContent = text
+    if (footer.lastElementChild !== button) footer.append(button)
+  }
+
+  const observer = new MutationObserver(records => {
+    if (records.some(record =>
+      record.target === root || record.target === nativeToggle ||
+      (record.type === 'childList' && (!nativeToggle?.isConnected || !button.isConnected ||
+        record.target === button.parentElement))
+    )) sync()
+  })
+  observer.observe(root, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['data-hermes-theme', 'data-shell', 'aria-label', 'aria-expanded'],
+  })
+  sync()
+
+  return () => {
+    observer.disconnect()
+    button.remove()
+  }
+}
+
 export default {
   id: 'athena-theme',
   name: 'Athena Theme',
   register(ctx) {
     ctx.register({ id: 'athena', area: THEMES_AREA, data: theme })
+    ctx.register({ id: 'archive-chat', area: SESSION_ROW_AREAS.trailing, data: { render: ArchiveChatButton } })
+    ctx.onDispose(mountStatusBarRailToggle())
   },
 }
