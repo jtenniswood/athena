@@ -36,8 +36,9 @@ function reserveResponseSpace(viewport: HTMLElement, content: HTMLElement, promp
   let turn = initialTurn
   let previousMinHeight = turn.style.minHeight
   const submittedText = promptText(prompt)
+  let disposed = false
   const resize = () => {
-    if (!turn.isConnected || viewport.clientHeight === 0) return
+    if (disposed || !turn.isConnected || viewport.clientHeight === 0) return
     const scale = viewportScale(viewport)
     // The renderer's wheel shield is an overlay, even when it is visible.
     // Measure the last laid-out child instead of treating the shield as content.
@@ -83,6 +84,8 @@ function reserveResponseSpace(viewport: HTMLElement, content: HTMLElement, promp
     if (following) viewport.scrollTop = viewport.scrollHeight - viewport.clientHeight
   })
   const dispose = () => {
+    if (disposed) return
+    disposed = true
     sizes.disconnect()
     changes.disconnect()
     turn.style.minHeight = previousMinHeight
@@ -98,7 +101,8 @@ function reserveResponseSpace(viewport: HTMLElement, content: HTMLElement, promp
   return {
     dispose,
     align() {
-      if (!prompt.isConnected) return
+      // A new prompt can release this reservation before the queued frame runs.
+      if (disposed || !prompt.isConnected) return
       resize()
       // The prompt is sticky; its containing turn gives its natural position.
       const delta = (turn.getBoundingClientRect().top - viewport.getBoundingClientRect().top) / viewportScale(viewport)
