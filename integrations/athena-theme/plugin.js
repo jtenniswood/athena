@@ -397,6 +397,19 @@ const customCSS = `
     --portal-conversation-fill: var(--theme-bubble-seed);
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='portal-chat-bar-tools']
+    :is([data-slot='portal-side-panel-toggle'], .portal-chat-view) {
+    &:not([aria-expanded='true']) {
+      --portal-surface-chrome: transparent;
+    }
+
+    &:focus-visible {
+      outline: var(--portal-focus-ring-width) solid var(--portal-focus-ring-color);
+      outline-offset: var(--portal-focus-ring-offset);
+    }
+  }
+
   :root[data-hermes-theme='athena'][data-shell='portal'] [data-redesigned-composer] {
     --portal-spectrum-red: var(--portal-surface-brand);
     --portal-spectrum-yellow: var(--portal-surface-brand);
