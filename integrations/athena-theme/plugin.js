@@ -443,6 +443,12 @@ const customCSS = `
   }
 
   :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-zone-tabstrip]
+    [role='tab'][data-active='true']:is([data-tree-tab='workspace'], [data-tree-tab^='session-tile:']) {
+    background-color: transparent;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']
     :is([data-slot='aui_thread-content'], [data-room-transcript]) {
     --portal-conversation-fill: var(--theme-bubble-seed);
   }
