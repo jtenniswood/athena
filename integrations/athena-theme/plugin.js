@@ -283,6 +283,12 @@ const customCSS = `
     display: none;
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='portal-sidebar-head-actions']
+    :is([data-slot='portal-sidebar-filter-toggle'], .portal-sidebar-search-toggle[aria-expanded]) {
+    --portal-sidebar-action: transparent;
+  }
+
   :root[data-hermes-theme='athena'][data-shell='portal'] .portal-sidebar [data-slot='new-session-split'] {
     display: none;
   }
