@@ -286,6 +286,11 @@ const customCSS = `
     display: none;
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='portal-sidebar-head-actions'] > button:has(> .codicon-check-all) {
+    display: none;
+  }
+
   @media (hover: none), (pointer: coarse) {
     :root[data-hermes-theme='athena'][data-shell='portal'] .portal-sidebar .portal-agent-new {
       display: inline-flex;
