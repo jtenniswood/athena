@@ -522,6 +522,22 @@ const customCSS = `
     --portal-stroke-field: var(--dt-composer-ring);
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-portal-composer]
+    :is([data-slot='portal-composer-voice'], .portal-composer-talk, .portal-composer-more-slot) {
+    display: none;
+  }
+
+  /* Keep effort on the toolbar at widths where Hermes moves it to the overflow menu. */
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-portal-composer]
+    .portal-composer-model [data-testid='reasoning-pill'] {
+    display: inline-flex;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal'] [data-portal-composer]
+    [data-testid='model-pill'][data-caret-hidden='true'] .portal-composer-pill-caret {
+    display: none;
+  }
+
   @media (min-width: 1024px) {
     :root[data-hermes-theme='athena'][data-shell='portal']:not([data-portal-reading-width]) {
       --portal-column-conversation: 52rem;
