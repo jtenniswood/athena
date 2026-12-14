@@ -243,6 +243,7 @@ const mappedIcons = smoothIcons.flatMap(([names]) => names.map(pixelIcon)).join(
 const iconMasks = smoothIcons.map(([names, shape, viewBox = '0 0 24 24']) => {
   const selectors = names.map(pixelIcon)
   if (names.includes('robot')) selectors.push('.portal-rail-robot')
+  if (names.includes('dock')) selectors.push('.athena-status-bar-icon')
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}"><path d="${shape}"/></svg>`
   return `${selectors.join(', ')} { --athena-icon-mask: url("data:image/svg+xml,${encodeURIComponent(svg)}"); }`
 }).join('\n')
@@ -269,6 +270,34 @@ const customCSS = `
     --portal-font-body: var(--dt-font-sans);
     --portal-sidebar-row-selected: color-mix(in srgb, var(--theme-primary) 16%, transparent);
     --portal-sidebar-chat-radius: .5rem;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal'] .athena-status-bar-icon {
+    background-color: currentColor;
+    mask: var(--athena-icon-mask) center / contain no-repeat;
+    forced-color-adjust: none;
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']
+    [data-slot='athena-rail-status-bar-toggle'][aria-expanded='true'] {
+    background-color: var(--portal-nav-fill-selected);
+    color: var(--portal-nav-ink-active);
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']:has([data-slot='athena-rail-status-bar-toggle'])
+    :is([data-slot='portal-status-bar']:not([data-open]), [data-slot='portal-status-bar-toggle']) {
+    display: none;
+  }
+
+  @media (max-width: 639.98px), (max-height: 30rem) {
+    :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='athena-rail-status-bar-toggle'] {
+      display: none;
+    }
+  }
+
+  :root[data-hermes-theme='athena'][data-shell='portal']:is([data-viewport-short], [data-virtual-keyboard='open'])
+    [data-slot='athena-rail-status-bar-toggle'] {
+    display: none;
   }
 
   :root[data-hermes-theme='athena'][data-shell='portal'] [data-slot='global-nav-badge'] {
@@ -551,11 +580,73 @@ const theme = {
   customCSS,
 }
 
+function mountStatusBarRailToggle() {
+  const root = document.documentElement
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'portal-nav-row'
+  button.dataset.slot = 'athena-rail-status-bar-toggle'
+
+  const icon = document.createElement('span')
+  icon.className = 'portal-nav-row-icon athena-status-bar-icon'
+  icon.setAttribute('aria-hidden', 'true')
+  const label = document.createElement('span')
+  label.className = 'portal-nav-row-label'
+  button.append(icon, label)
+
+  let nativeToggle
+  // Keep Hermes in charge of the status bar state and its localized labels.
+  button.addEventListener('click', () => nativeToggle?.click())
+
+  const sync = () => {
+    if (root.dataset.hermesTheme !== 'athena' || root.dataset.shell !== 'portal') {
+      nativeToggle = undefined
+      button.remove()
+      return
+    }
+
+    nativeToggle = document.querySelector('[data-slot="portal-status-bar-toggle"]')
+    const footer = document.querySelector('[data-slot="global-nav"] .portal-rail-foot')
+    if (!nativeToggle || !footer) {
+      button.remove()
+      return
+    }
+
+    const text = nativeToggle.getAttribute('aria-label')
+    button.setAttribute('aria-label', text)
+    button.setAttribute('aria-expanded', nativeToggle.getAttribute('aria-expanded'))
+    button.title = text
+    if (label.textContent !== text) label.textContent = text
+    if (footer.lastElementChild !== button) footer.append(button)
+  }
+
+  const observer = new MutationObserver(records => {
+    if (records.some(record =>
+      record.target === root || record.target === nativeToggle ||
+      (record.type === 'childList' && (!nativeToggle?.isConnected || !button.isConnected ||
+        record.target === button.parentElement))
+    )) sync()
+  })
+  observer.observe(root, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ['data-hermes-theme', 'data-shell', 'aria-label', 'aria-expanded'],
+  })
+  sync()
+
+  return () => {
+    observer.disconnect()
+    button.remove()
+  }
+}
+
 export default {
   id: 'athena-theme',
   name: 'Athena Theme',
   register(ctx) {
     ctx.register({ id: 'athena', area: THEMES_AREA, data: theme })
     ctx.register({ id: 'archive-chat', area: SESSION_ROW_AREAS.trailing, data: { render: ArchiveChatButton } })
+    ctx.onDispose(mountStatusBarRailToggle())
   },
 }
