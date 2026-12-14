@@ -397,6 +397,15 @@ const customCSS = `
     --portal-conversation-fill: var(--theme-bubble-seed);
   }
 
+  :root[data-hermes-theme='athena'][data-shell='portal'] .portal-composer-edge[aria-hidden] {
+    display: none;
+  }
+
+  /* Extend the composer backing into the space reserved for the accent strip. */
+  :root[data-hermes-theme='athena'][data-shell='portal'] .portal-composer-edge + [aria-hidden] {
+    bottom: 0;
+  }
+
   :root[data-hermes-theme='athena'][data-shell='portal'] [data-redesigned-composer] {
     --portal-spectrum-red: var(--portal-surface-brand);
     --portal-spectrum-yellow: var(--portal-surface-brand);
