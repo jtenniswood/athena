@@ -48,7 +48,7 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 dependencies {
     implementation("com.google.android.material:material:1.14.0")
     implementation("androidx.activity:activity:1.13.0")
-    implementation("androidx.fragment:fragment:1.9.1")
+    implementation("androidx.fragment:fragment:1.9.2")
     implementation("androidx.browser:browser:1.10.0")
     implementation("androidx.webkit:webkit:1.18.0")
     implementation("com.google.firebase:firebase-messaging:26.0.3")
