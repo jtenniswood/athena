@@ -22,7 +22,7 @@
     "update:hermes": "node scripts/hermes-release.mjs",
     "sync:renderer-dependencies": "node scripts/renderer-dependencies.mjs --sync"
   },
-  "packageManager": "pnpm@12.29.0",
+  "packageManager": "pnpm@12.31.0",
   "devDependencies": {
     "@playwright/test": "1.66.1",
     "web-push": "4.0.0",
